@@ -22,7 +22,9 @@
   - 레이저 변위센서·카메라로 테이블 높이(+1~+6 mm)·모서리 확인 전에는 밀기 금지, 트레이 적재 시 0.6 m/s·0.3 m/s² 제한(국물 기울기 ≤ 3°)
 - 공통: ROVER-X 6모드 수동 주행, 리프트·회전·모듈 수동 조작, 상부 카메라 PIP, 실시간 무게중심·ZMP·전도 여유, 설계 검토표
 
-실행(three.js는 CDN에서 불러오므로 인터넷 필요):
+- **GitHub Pages 웹 배포**: https://hsh3167.github.io/amr_project_lifting_rotating_conveyor/
+
+실행(로컬, three.js는 CDN에서 불러오므로 인터넷 필요):
 ```powershell
 python -m http.server 8771
 ```
