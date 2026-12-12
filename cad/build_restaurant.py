@@ -16,14 +16,14 @@ import time
 from collections import OrderedDict
 from pathlib import Path
 
-from build123d import Box, Compound, Cylinder, Pos, Rot, export_gltf, export_step
+from build123d import Axis, Box, Compound, Cylinder, Pos, Rot, Vector, chamfer, export_gltf, export_step
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_cad as B  # noqa: E402
 import geom as G  # noqa: E402
 import geom_r as R  # noqa: E402
-from build_cad import (CAM_LENSES, PROF, Part, bx, cx, cy, cz, prof_kg, rgbd_body, ring_z, slewing_outer,  # noqa: E402,F401
-                       status_tower, tslot, yr)
+from build_cad import (CAM_LENSES, PROF, Part, bx, cx, cy, cz, plate_xz, plate_yz, prof_kg, rgbd_body, ring_z,  # noqa: E402,F401
+                       shcs, slewing_outer, status_tower, tslot, yr)
 
 ROOT = G.ROOT
 OUT = ROOT / "cad-output" / "restaurant"
@@ -32,6 +32,46 @@ RT, CAM = G.RT, G.CAM
 TR, BP, ER, DK, EX, PU, LP, GD, CM = R.TR, R.BP, R.ER, R.DK, R.EX, R.PU, R.LP, R.GD, R.CM
 B.COL.update({"tray": (0.30, 0.20, 0.14), "food": (0.95, 0.93, 0.88), "uhmw": (0.93, 0.94, 0.95), "deckc": (0.70, 0.73, 0.77),
               "fence": (0.20, 0.55, 0.85), "lip": (0.98, 0.55, 0.15)})
+
+
+def mgn_rail_x(x0, x1, yc, z0, rw, rh, pitch=40.0, cb_r=3.0, cb_d=3.2, hole_r=1.75):
+    """HIWIN MGNR 계열 프로파일 레일 (X축 길이방향, 양측 고딕아치 볼 전동홈 + 카운터보어 장착홀 + 체결볼트)."""
+    rail = chamfer(bx(x0, x1, yc - rw / 2, yc + rw / 2, z0, z0 + rh).edges().filter_by(Axis.X), min(0.8, rh * 0.1))
+    gw, gh0, gh1 = rw * 0.11, z0 + rh * 0.34, z0 + rh * 0.68
+    for sy in (-1, 1):
+        gy0, gy1 = (yc + rw / 2 - gw, yc + rw / 2 + 0.2) if sy > 0 else (yc - rw / 2 - 0.2, yc - rw / 2 + gw)
+        rail = rail - bx(x0 - 1, x1 + 1, gy0, gy1, gh0, gh1)
+    bolts = []
+    xm = (x0 + x1) / 2
+    n_half = int((x1 - x0 - 24) / (2 * pitch))
+    for i in range(-n_half, n_half + 1):
+        xh = xm + i * pitch
+        rail = rail - cz(xh, yc, cb_r, z0 + rh - cb_d, z0 + rh + 0.5) - cz(xh, yc, hole_r, z0 - 0.5, z0 + rh)
+        bolts.append(cz(xh, yc, cb_r * 0.86, z0 + rh - cb_d + 0.2, z0 + rh - 0.5))
+    return rail, Compound(children=bolts)
+
+
+def mgn_block_x(xc, yc, z_rail0, rw, rh, blen, bw, z_top, end_len=5.8, seal_len=1.4):
+    """HIWIN MGN 계열 블록 (강재 본체 + 볼 전동 리브 + 녹색 순환 엔드캡 + 적색/흑색 와이퍼 씰)."""
+    xs0, xs1 = xc - blen / 2 + end_len + seal_len, xc + blen / 2 - end_len - seal_len
+    zb0 = z_rail0 + rh * 0.22
+    gw = rw * 0.11
+
+    def saddle_cut(xa, xb):
+        c = bx(xa, xb, yc - rw / 2 - 0.35, yc + rw / 2 + 0.35, z_rail0 - 0.5, z_rail0 + rh + 0.35)
+        for sy in (-1, 1):
+            ry0, ry1 = (yc + rw / 2 - gw + 0.35, yc + rw / 2 + 0.4) if sy > 0 else (yc - rw / 2 - 0.4, yc - rw / 2 + gw - 0.35)
+            c = c - bx(xa, xb, ry0, ry1, z_rail0 + rh * 0.38, z_rail0 + rh * 0.64)
+        return c
+
+    body = chamfer(bx(xs0, xs1, yc - bw / 2, yc + bw / 2, zb0, z_top).edges().filter_by(Axis.X), 1.0) - saddle_cut(xs0 - 0.5, xs1 + 0.5)
+    caps = []
+    for sx in (-1, 1):
+        ce0 = xs1 + 0.1 if sx > 0 else xs0 - end_len - 0.1
+        ce1 = ce0 + end_len
+        cap = bx(ce0, ce1, yc - bw / 2 + 0.5, yc + bw / 2 - 0.5, zb0 + 0.3, z_top - 0.4) - saddle_cut(ce0 - 0.3, ce1 + 0.3)
+        caps.append(cap)
+    return body, Compound(children=caps)
 
 
 # ============================================================ 회전부 (턴테이블 + 베이스 + 익스텐션 구동 + 비전)
@@ -57,12 +97,17 @@ def g_r_rot():
     yb_ = EX["belt_y"]
     base = base - cz(pxd, yb_, 6, z0 - 1, z1 + 1)
     parts.append(Part(base, "serve_base_plate", "plate", "al", ko="서빙 베이스판", spec=BP["spec"]))
-    # 익스텐션 LM 레일 2열
+    # 익스텐션 LM 레일 2열 (HIWIN MGNR15R 상세 프로파일 + 카운터보어 체결볼트)
     rx0, rx1 = ER["x"]
+    rail_bolts = []
     for s, t in ((1, "L"), (-1, "R")):
         y = s * ER["y"]
-        parts.append(Part(bx(rx0, rx1, y - ER["rail_w"] / 2, y + ER["rail_w"] / 2, z1, R.Z_RAIL1), f"ext_rail_{t}", "steel", "steel",
-                          ko="익스텐션 LM 레일", spec=ER["type"] + f", L{rx1 - rx0}", src="구매"))
+        rl_shape, rb_shape = mgn_rail_x(rx0, rx1, y, z1, ER["rail_w"], ER["rail_h"], pitch=40.0, cb_r=3.0, cb_d=3.5, hole_r=1.75)
+        parts.append(Part(rl_shape, f"ext_rail_{t}", "steel", "steel",
+                          ko="익스텐션 LM 레일", spec=ER["type"] + f", L{rx1 - rx0} (M3 카운터보어 P40)", src="구매"))
+        rail_bolts.extend(rb_shape.solids())
+    parts.append(Part(Compound(children=rail_bolts), "ext_rail_bolts", "dark_steel", "steel",
+                      ko="익스텐션 LM 레일 체결볼트", spec="SCM435 M3×10 렌치볼트", src="구매"))
     # 익스텐션 벨트 구동 (수평 루프, 구동풀리 후방 / 아이들 전방)
     rp = EX["pulley_pd"] / 2
     zb0, zb1 = z1 + 2, R.Z_DECK0 - 2
@@ -80,46 +125,124 @@ def g_r_rot():
     # 회전부 I/O 박스 (−Y 외측)
     parts.append(Part(bx(-290, -190, -300, -yb - 2, 25, 95), "rot_io_box", "cabinet", mass=1.2, ko="회전부 I/O 박스",
                       spec="CAN I/O, 모터 드라이버 2, 립 서보 버스, 변위센서·센서 단자", src="구매/조립"))
-    # 카메라 거치대 (−Y 외측): 4080 마스트(80=Y) + 4040 수평암 + 3030 니브레이스 + 전후 3030 브레이스(→ 수평암 중간)
+    # 카메라 거치대 (−Y 외측): 4080 마스트(80=Y) + 4040 수평암 + 3030 니브레이스 + 전후 3030 삼각 브레이스(바닥 밀착 + 클레비스·거셋 체결)
     MT = CM["mount"]
     mx, my = CM["mast_x"], CM["mast_y"]
     pw, pd = PROF[MT["post"]]["w"], PROF[MT["post"]]["h"]          # X 40 / Y 80
     ah = PROF[MT["arm"]]["h"]
-    zp0, za = z1 + 10, R.ARM_Z0 + ah / 2                            # 마스트 아랫면, 수평암 중심선
+    zp0, za = z1 + 10, R.ARM_Z0 + ah / 2                            # 마스트·브레이스 지지 선반 윗면(93), 수평암 중심선(778)
     ztop = R.ARM_Z0 + ah
-    y_in = my + pd / 2                                              # 마스트 안쪽 면
+    y_in = my + pd / 2                                              # 마스트 안쪽 면 (-275)
     yk = my + MT["knee"]                                            # 브레이스 상단 절점 (수평암 중간)
     cb = CAM["body"]
     post_env = bx(mx - pw / 2, mx + pw / 2, my - pd / 2, y_in, zp0, ztop)
     arm_env = bx(mx - ah / 2, mx + ah / 2, y_in, 20, R.ARM_Z0, ztop)
-    parts.append(Part(bx(mx - 50, mx + 50, my - pd / 2 - 8, -yb, z0 - 10, zp0), "mast_base_bracket", "steel", "steel",
-                      ko="마스트 베이스 브래킷", spec="SS400 t18 + 거셋 2, 베이스판 측면 M8×4"))
+    r_fasteners = []
+
+    # 1) 마스트 베이스 브래킷: 베이스판 하부 랩 플랜지(Z 65..74.9) + 외측 선반(Z 65..93) + 양측 삼각 보강리브 + 포스트 칼라
+    m_base = (bx(mx - 50, mx + 50, my - pd / 2 - 8, -yb - 0.1, z0 - 10, zp0)
+              + bx(mx - 50, mx + 50, -yb - 2.0, -yb + 28.0, z0 - 10, z0 - 0.1)
+              + bx(mx - 18, mx + 18, my - pd / 2 - 6, my - pd / 2 - 0.1, zp0, zp0 + 36)
+              + bx(mx - 18, mx + 18, y_in + 0.1, -yb - 0.2, zp0, zp0 + 32))
+    m_rib_pts = [(-yb - 0.2, zp0), (-yb - 0.2, zp0 + 52), (-yb - 12.0, zp0 + 52), (my - pd / 2 - 6, zp0 + 8), (my - pd / 2 - 6, zp0)]
+    m_base = m_base + plate_yz(m_rib_pts, mx - 50, mx - 42) + plate_yz(m_rib_pts, mx + 42, mx + 50)
+    parts.append(Part(m_base, "mast_base_bracket", "steel", "steel",
+                      ko="마스트 베이스 브래킷", spec="SS400 t18 하부 랩 플랜지 + 양측 삼각 거셋 리브 + 포스트 클램프, M8×6"))
+    for bx_m in (mx - 34, mx, mx + 34):
+        r_fasteners.append(shcs(bx_m, -yb + 14.0, z1, "+Z", d=8))
+    r_fasteners.append(shcs(mx, my - pd / 2 - 6, zp0 + 20, "-Y", d=8))
+
     post, Lp = tslot((mx, my, zp0), (mx, my, ztop), MT["post"])
     parts.append(Part(post, f"camera_mast_{MT['post']}", "alu", mass=prof_kg(MT["post"], Lp), ko="카메라 마스트",
                       spec=f"알루미늄 프로파일 {MT['post']} (80=좌우) L{Lp:.0f}", src="구매(재단)"))
     arm, La = tslot((mx, y_in, za), (mx, 20, za), MT["arm"])
     parts.append(Part(arm, f"camera_arm_{MT['arm']}", "alu", mass=prof_kg(MT["arm"], La), ko="카메라 수평암",
                       spec=f"알루미늄 프로파일 {MT['arm']} L{La:.0f}", src="구매(재단)"))
-    kn, Lk = tslot((mx, my, za - MT["knee"]), (mx, yk, za), MT["brace"])
-    parts.append(Part(kn - post_env - arm_env, "camera_knee_brace", "alu", mass=prof_kg(MT["brace"], Lk), ko="수평암 니브레이스",
-                      spec=f"알루미늄 프로파일 {MT['brace']} L{Lk:.0f}, 45° 커넥터", src="구매(재단)"))
-    yn = yk + MT["node_dy"]                                         # 전후 브레이스 상단 연결 블록 (수평암 하면)
-    node = bx(mx - 35, mx + 35, yn - 22, yn + 22, R.ARM_Z0 - 26, R.ARM_Z0)
-    parts.append(Part(node, "brace_node_block", "steel", "al", ko="브레이스 연결 블록", spec="A6061 70×44×26, 수평암 T너트 M8×2 + 브레이스 M6×4"))
+
+    # 2) 45° 니브레이스 (마스트 내면·수평암 하면 완전 밀착 마이터 절단) + 양면 코너/니 거셋 플레이트
+    p_kn0, p_kn1 = Vector(mx, my, za - MT["knee"]), Vector(mx, yk, za)
+    u_kn = (p_kn1 - p_kn0).normalized()
+    kn, Lk = tslot(tuple(p_kn0 - 35.0 * u_kn), tuple(p_kn1 + 35.0 * u_kn), MT["brace"])
+    kn = (kn
+          - bx(mx - 30, mx + 30, my - 60, y_in, za - MT["knee"] - 60, ztop + 20)
+          - bx(mx - 30, mx + 30, y_in - 10, 40, R.ARM_Z0, ztop + 30))
+    parts.append(Part(kn, "camera_knee_brace", "alu", mass=prof_kg(MT["brace"], Lk), ko="수평암 니브레이스",
+                      spec=f"알루미늄 프로파일 {MT['brace']} L{Lk:.0f}, 양단 45° 밀착 마이터 + 양면 거셋 체결", src="구매(재단)"))
+    kn_gus_pts = [(my - 15, ztop), (my - 15, R.ARM_Z0 - 75), (y_in, R.ARM_Z0 - 75), (y_in + 75, R.ARM_Z0), (y_in + 75, ztop)]
+    kn_gus = plate_yz(kn_gus_pts, mx - pw / 2 - 5.1, mx - pw / 2 - 0.1) + plate_yz(kn_gus_pts, mx + pw / 2 + 0.1, mx + pw / 2 + 5.1)
+    parts.append(Part(kn_gus, "camera_mast_arm_gusset", "steel", "steel",
+                      ko="마스트-수평암 양면 코너 거셋", spec="SS400 t5 양면 5각형 거셋, M8 T너트 체결"))
+    for sx_g in (-1, 1):
+        xf_g = mx + sx_g * (pw / 2 + 5.1)
+        nd_g = "+X" if sx_g > 0 else "-X"
+        for gy_g, gz_g in ((my + 20, ztop - 20), (y_in - 18, R.ARM_Z0 - 25), (y_in - 18, R.ARM_Z0 - 58), (y_in + 28, ztop - 20), (y_in + 58, ztop - 20)):
+            r_fasteners.append(shcs(xf_g, gy_g, gz_g, nd_g, d=8))
+
+    # 3) 전후 삼각 대각 브레이스 상부 연결 블록 + 하부 밀착 발 브래킷(하부 랩 플랜지 + 클레비스 새들 리브)
+    yn = yk + MT["node_dy"]
+    node = (bx(mx - 35, mx + 35, yn - 22, yn + 22, R.ARM_Z0 - 26, R.ARM_Z0 - 0.1)
+            + bx(mx - pw / 2 - 5.1, mx - pw / 2 - 0.1, yn - 22, yn + 22, R.ARM_Z0 - 26, ztop - 4)
+            + bx(mx + pw / 2 + 0.1, mx + pw / 2 + 5.1, yn - 22, yn + 22, R.ARM_Z0 - 26, ztop - 4))
+    parts.append(Part(node, "brace_node_block", "steel", "al", ko="삼각 브레이스 상부 연결 클램프 블록",
+                      spec="A6061-T6 70×44×26 + 수평암 양면 T슬롯 클램프 일체형, M8×4 + 브레이스 M6×4"))
+    for sx_g in (-1, 1):
+        for ny_b in (yn - 12, yn + 12):
+            r_fasteners.append(shcs(mx + sx_g * (pw / 2 + 5.1), ny_b, za, "+X" if sx_g > 0 else "-X", d=8))
+
     for xf, tg in zip(MT["brace_foot_x"], ("f", "r")):
-        xe = mx + (35 if xf > mx else -35)                          # 연결 블록 측면에서 끝남
-        foot = bx(xf - 25, xf + 25, my - 22, -yb, z0 - 10, zp0)
-        parts.append(Part(foot, f"brace_foot_{tg}", "steel", "steel", ko="브레이스 발 브래킷", spec="SS400 t18, 베이스판 측면 M8×2"))
-        br, Lb = tslot((xf, my, zp0 + 15), (xe, yn, R.ARM_Z0 - 13), MT["brace"])
-        br = br - post_env - arm_env - bx(xf - 45, xf + 45, my - 40, -yb, z0 - 20, zp0) - bx(mx - 35, mx + 35, yn - 60, yn + 60, R.ARM_Z0 - 26, R.ARM_Z0 + 50)
-        parts.append(Part(br, f"camera_brace_{tg}", "alu", mass=prof_kg(MT["brace"], Lb), ko="마스트 전후 대각 브레이스(→ 수평암)",
-                          spec=f"알루미늄 프로파일 {MT['brace']} L{Lb:.0f}, 양끝 각도 커넥터", src="구매(재단)"))
+        xe = mx + (35 if xf > mx else -35)
+        p_bot_v = Vector(xf, my, zp0 + 15)
+        p_top_v = Vector(xe, yn, R.ARM_Z0 - 13)
+        u_br = (p_top_v - p_bot_v).normalized()
+        br, Lb = tslot(tuple(p_bot_v - 45.0 * u_br), tuple(p_top_v + 45.0 * u_br), MT["brace"])
+        top_x_cut = bx(mx - 80, xe, yn - 75, yn + 75, R.ARM_Z0 - 85, ztop + 30) if xf > mx else bx(xe, mx + 80, yn - 75, yn + 75, R.ARM_Z0 - 85, ztop + 30)
+        br = (br
+              - post_env
+              - arm_env
+              - bx(xf - 85, xf + 85, my - 75, -yb + 30, z0 - 40, zp0)
+              - top_x_cut
+              - bx(mx - 90, mx + 90, yn - 75, yn + 75, R.ARM_Z0 - 0.1, ztop + 40))
+        parts.append(Part(br, f"camera_brace_{tg}", "alu", mass=prof_kg(MT["brace"], Lb),
+                          ko="마스트 전후 삼각 대각 브레이스(→ 수평암)",
+                          spec=f"알루미늄 프로파일 {MT['brace']} L{Lb:.0f}, 상·하 3D 마이터 밀착 가공 + 클레비스 체결", src="구매(재단)"))
+
+        f_rib_pts = [(-yb - 2.0, zp0), (-338.0, zp0), (-338.0, zp0 + 34.0), (-345.0, zp0 + 34.0), (-345.0, zp0)]
+        foot = (bx(xf - 30, xf + 30, -345.0, -yb - 0.1, z0 - 10, zp0)
+                + bx(xf - 30, xf + 30, -yb - 2.0, -yb + 26.0, z0 - 10, z0 - 0.1)
+                + bx(xf - 30, xf + 30, -345.0, -338.0, zp0, zp0 + 34.0)
+                + plate_yz(f_rib_pts, xf - 30.0, xf - 24.5)
+                + plate_yz(f_rib_pts, xf + 24.5, xf + 30.0))
+        parts.append(Part(foot, f"brace_foot_{tg}", "steel", "steel", ko="삼각 브레이스 하부 클레비스 발 브래킷",
+                          spec="SS400 t18 하부 랩 플랜지 + 후면 스톱월 + 양측 거셋 새들, 베이스판 M8×2 + 브레이스 M6×2"))
+        for fx_b in (xf - 16, xf + 16):
+            r_fasteners.append(shcs(fx_b, -yb + 13.0, z1, "+Z", d=8))
+        r_fasteners.append(shcs(xf, -345.0, zp0 + 18.0, "-Y", d=6))
+
+    # 4) 전방 20° 틸트 다중 부품 카메라 거치 브래킷 (수평암 새들 클램프 + 20° 틸트 요크·백플레이트)
     cxm, _, czm = R.CAM_CENTER
     loc = Pos(cxm, 0, czm) * Rot(0, CM["pitch_deg"] - 90, 0) * Rot(0, 0, 90)
+    z_cam_top = math.ceil(R.CAM_BODY_TOP) + 2
+    r_saddle = (bx(cxm - 26, cxm + 26, -46, 20, R.ARM_Z0 - 4.5, R.ARM_Z0 - 0.1)
+                + bx(cxm - 25.1, cxm - 20.1, -46, 20, R.ARM_Z0 - 4.5, ztop - 4.0)
+                + bx(cxm + 20.1, cxm + 25.1, -46, 20, R.ARM_Z0 - 4.5, ztop - 4.0))
+    for sy_c in (-1, 1):
+        r_saddle = r_saddle + bx(cxm - 16, cxm + 16, *sorted((sy_c * 22.0, sy_c * 28.0)), z_cam_top + 0.5, R.ARM_Z0 - 4.5)
+        r_fasteners.append(shcs(cxm, sy_c * 28.0, z_cam_top + 3.2, "+Y" if sy_c > 0 else "-Y", d=5))
+    for sx_c in (-1, 1):
+        for sy_b in (-30, 6):
+            r_fasteners.append(shcs(cxm + sx_c * 25.1, sy_b, za, "+X" if sx_c > 0 else "-X", d=8))
+    r_cradle = (bx(cxm - 18, cxm + 14, -21.8, 21.8, z_cam_top + 0.5, R.ARM_Z0 - 4.9)
+                + loc * (Pos(0, 0, cb[2] / 2 + 2.5) * Box(cb[0] + 4, cb[1] + 2, 4.6)
+                         + Pos(0, -8.0, cb[2] / 2 + 7.0) * Box(43.6, 12.0, 9.0)))
+    r_cradle = r_cradle - bx(cxm - 40, cxm + 40, -35, 35, R.ARM_Z0 - 4.8, ztop + 10)
     parts += [
-        Part(bx(cxm - 25, cxm + 25, -20, 20, math.floor(R.CAM_BODY_TOP) + 2, R.ARM_Z0), "camera_bracket", "steel", "al",
-             ko="카메라 틸트 브래킷", spec=f"A6061, 전방 {CM['pitch_deg']}° 틸트 고정"),
+        Part(r_saddle, "camera_arm_saddle", "steel", "al",
+             ko="카메라 수평암 새들 클램프", spec="A6061-T6 4040 T슬롯 양면 클램프 M8×4 + 피벗 요크"),
+        Part(r_cradle, "camera_bracket", "alu", "al",
+             ko="카메라 20° 틸트 크래들 브래킷", spec=f"A6061-T6, 전방 {CM['pitch_deg']}° 틸트 백플레이트 + M6 피벗 잠금"),
         Part(loc * rgbd_body(), "rgbd_camera", "black", mass=CAM["mass"], ko="RGB-D 카메라(전방 틸트)", spec=CM["type"], src="구매"),
+        Part(Compound(children=r_fasteners), "camera_mount_fasteners", "dark_steel", "steel",
+             ko="식당용 카메라 거치대·삼각 브레이스 체결 볼트 세트", spec="SCM435 흑착색 렌치볼트(M8/M6) + 평와셔·T너트", src="구매"),
     ]
     for x, r in CAM_LENSES:
         parts.append(Part(loc * (Pos(x, 0, -cb[2] / 2 + 0.25) * Cylinder(r, 1.5)), f"camera_lens_{x:+d}", "lens", mass=0,
@@ -142,13 +265,16 @@ def g_r_deck():
                           ko="UHMW 슬라이드 스트립", spec=f"UHMW-PE t{DK['strip_t']} 폭{sw}, 식품접촉 등급"))
     n0, n1 = DK["nose_x"]
     parts.append(Part(bx(n0, n1, -240, 240, zd0, R.SERVE_REL), "nose_bar", "uhmw", "pu", ko="노즈바", spec="UHMW-PE, 상면 R3"))
-    # 익스텐션 LM 블록 (덱에 체결, 레일 슬롯)
+    # 익스텐션 LM 블록 (HIWIN MGN15H 상세 본체 + 녹색 순환 엔드캡)
+    ext_caps = []
     for s, t in ((1, "L"), (-1, "R")):
         y = s * ER["y"]
         for bxp in ER["block_x"]:
-            blk = bx(bxp - ER["block_len"] / 2, bxp + ER["block_len"] / 2, y - ER["block_w"] / 2, y + ER["block_w"] / 2, R.Z_BASE1 + 4, zd0)
-            blk = blk - bx(bxp - 30, bxp + 30, y - ER["rail_w"] / 2 - 0.2, y + ER["rail_w"] / 2 + 0.2, R.Z_BASE1, R.Z_RAIL1 + 0.2)
-            parts.append(Part(blk, f"ext_block_{t}_{bxp}", "steel", mass=0.17, ko="익스텐션 LM 블록", spec=ER["type"] + " 블록", src="구매"))
+            blk_body, blk_cap = mgn_block_x(bxp, y, R.Z_BASE1, ER["rail_w"], ER["rail_h"], ER["block_len"], ER["block_w"], zd0 - 0.1)
+            parts.append(Part(blk_body, f"ext_block_{t}_{bxp}", "steel", mass=0.15, ko="익스텐션 LM 블록", spec=ER["type"] + " 블록(본체)", src="구매"))
+            ext_caps.extend(blk_cap.solids())
+    parts.append(Part(Compound(children=ext_caps), "ext_block_endcaps", "hiwin_green", mass=0.08,
+                      ko="익스텐션 LM 블록 순환 엔드캡·씰", spec="HIWIN MGN15H 엔드캡 세트", src="구매"))
     # 벨트 클램프 (한쪽 스트랜드를 잡음)
     yb_ = EX["belt_y"]
     rp = EX["pulley_pd"] / 2
@@ -168,8 +294,11 @@ def g_r_deck():
                       ko="푸셔 리니어 모듈(벨트 구동)", spec=PU["module"], src="구매"))
     parts.append(Part(bx(hx0, hx0 + 60, yw + 2, 300, zd1 - 60, zd1), "pusher_motor_folded", "black", mass=0.6, ko="푸셔 모터(폴딩, 덱 측면 아래)",
                       spec=PU["motor"], src="구매"))
-    parts.append(Part(bx(-295, 235, -254.5, -245.5, zd1, zd1 + 6.5), "pusher_passive_rail", "steel", "steel", ko="푸셔 보조 레일(−Y)",
-                      spec=PU["passive_rail"] + " L530", src="구매"))
+    p_rail, p_rbolts = mgn_rail_x(-295, 235, -250.0, zd1, 9.0, 6.5, pitch=40.0, cb_r=2.2, cb_d=2.3, hole_r=1.3)
+    parts.append(Part(p_rail, "pusher_passive_rail", "steel", "steel", ko="푸셔 보조 레일(−Y)",
+                      spec=PU["passive_rail"] + " L530 (M3 카운터보어)", src="구매"))
+    parts.append(Part(p_rbolts, "pusher_passive_rail_bolts", "dark_steel", "steel",
+                      ko="푸셔 보조 레일 체결볼트", spec="SCM435 M3 렌치볼트", src="구매"))
     # 플립 립 베어링 + 서보 (−Y 외측) + 레이저 변위센서 2
     for a, b, t in ((234, 240, "L"), (-240, -234, "R")):
         brg = bx(n1, n1 + 10, a, b, zd0, R.LIP_Z + 6) - cy(R.LIP_X, R.LIP_Z, 3.2, a - 1, b + 1)
@@ -195,15 +324,16 @@ def g_r_pusher():
     f0, f1 = (R.SERVE_REL + z for z in PU["fence_z_above_serve"])     # 트레이면 기준 (선회베어링 높이 변경에 자동 추종)
     b0, b1 = (R.SERVE_REL + z for z in PU["beam_z_above_serve"])
     cl = PU["carriage_len"] / 2
-    blk = bx(-20, 20, -260, -240, R.Z_DECK1 + 2, R.Z_DECK1 + 10) - bx(-21, 21, -254.7, -245.3, R.Z_DECK1, R.Z_DECK1 + 6.7)
+    blk, blk_cap = mgn_block_x(0.0, -250.0, R.Z_DECK1, 9.0, 6.5, 39.9, 20.0, R.Z_DECK1 + 10.0, end_len=4.2, seal_len=1.0)
     return [
         Part(bx(-cl, cl, hy0, hy1, zt, zt + 8), "pusher_carriage", "steel", mass=0.35, ko="리니어 모듈 캐리지", spec="(모듈 세트)", src="구매"),
         Part(bx(-cl, fo, hy0, hy1, b0, b1), "pusher_arm_L", "fence", "al", ko="푸셔 암(+Y)", spec="A6061 t12"),
         Part(bx(fo - 20, fo, -258, hy0, b0, b1), "pusher_front_bar", "fence", "al", ko="푸셔 전면 바", spec="A6061 t12 × 20"),
         Part(bx(fo - 12, fo - 4, -fw, fw, f0, f1), "pusher_fence", "fence", "al", ko="푸셔 펜스", spec="A6061 t8"),
         Part(bx(fo - 4, fo, -fw, fw, f0, f1), "pusher_fence_pad", "pu", "pu", ko="펜스 우레탄 패드", spec="우레탄 Hs70 t4 (트레이 테 접촉)"),
-        Part(blk, "pusher_passive_block", "steel", mass=0.03, ko="보조 레일 블록", spec="HIWIN MGN9H", src="구매"),
-        Part(bx(-15, 15, -258, -242, R.Z_DECK1 + 10, b0), "pusher_post_R", "fence", "al", ko="푸셔 포스트(−Y)", spec="A6061"),
+        Part(blk, "pusher_passive_block", "steel", mass=0.024, ko="보조 레일 블록", spec="HIWIN MGN9H 블록(본체)", src="구매"),
+        Part(blk_cap, "pusher_passive_endcaps", "hiwin_green", mass=0.006, ko="보조 레일 블록 엔드캡", spec="HIWIN MGN9H 엔드캡", src="구매"),
+        Part(bx(-15, 15, -258, -242, R.Z_DECK1 + 10.1, b0), "pusher_post_R", "fence", "al", ko="푸셔 포스트(−Y)", spec="A6061"),
         Part(bx(-15, fo - 20, -258, -242, b0, b1), "pusher_arm_R", "fence", "al", ko="푸셔 암(−Y)", spec="A6061 t12"),
     ]
 

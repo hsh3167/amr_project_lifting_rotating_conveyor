@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_cad as B  # noqa: E402
 import geom as G  # noqa: E402
 import geom_lm as M  # noqa: E402
-from build_cad import Part, bx, cx, cy, cz, gear_z, ring_z, servo_x  # noqa: E402
+from build_cad import Part, bx, cx, cy, cz, gear_z, ring_z, servo_x, shcs  # noqa: E402
 
 ROOT, P = M.ROOT, M.P
 RV, LM, RT, CV, PL = M.RV, M.LM, M.RT, M.CV, M.PL
@@ -50,6 +50,73 @@ def corner_iter():
         for sy in (1, -1):
             tag = f"{'F' if sx > 0 else 'R'}{'L' if sy > 0 else 'R'}"
             yield sx, sy, tag
+
+
+def hgr15_rail_z(sx, sy, x_base_abs, z0, z1, n_bolts=5, pitch=55.0):
+    """HIWIN HGR15R 수직 프로파일 레일 (15×15, 양측 고딕아치 볼 전동홈 + M4 카운터보어 장착홀 + 체결볼트).
+    x_base_abs: 레일 바닥면 |X|, 레일 상면은 x_base_abs - 15 (내측 -sx 방향). 중심 |Y| = 195.0.
+    """
+    yc = sy * 195.0
+    xh = x_base_abs - 15.0
+    # 3단 프로파일: 베이스 플랜지(5.0) + 볼 전동 웨이스트 홈(5.8, 폭 11.4) + 상부 헤드(4.2, 상단 모따기)
+    base_f = bx(*sorted((sx * (x_base_abs - 5.0), sx * x_base_abs)), yc - 7.5, yc + 7.5, z0, z1)
+    waist = bx(*sorted((sx * (xh + 4.2), sx * (x_base_abs - 5.0))), yc - 5.7, yc + 5.7, z0, z1)
+    head = chamfer(bx(*sorted((sx * xh, sx * (xh + 4.2))), yc - 7.5, yc + 7.5, z0, z1).edges().filter_by(Axis.Z), 0.9)
+    rail = base_f + waist + head
+    bolts = []
+    zm = (z0 + z1) / 2
+    half = (n_bolts - 1) / 2
+    for i in range(n_bolts):
+        zh = zm + (i - half) * pitch
+        rail = (rail
+                - cx(yc, zh, 3.75, *sorted((sx * (xh - 0.5), sx * (xh + 4.8))))
+                - cx(yc, zh, 2.25, *sorted((sx * (xh + 4.5), sx * (x_base_abs + 0.5)))))
+        b_head = (cx(yc, zh, 3.25, *sorted((sx * (xh + 1.1), sx * (xh + 4.5))))
+                  - cx(yc, zh, 1.5, *sorted((sx * (xh + 0.8), sx * (xh + 2.6)))))
+        bolts.append(b_head)
+    return rail, Compound(children=bolts)
+
+
+def hgh15_pair_z(sx, sy, x_base_abs, z_pair):
+    """HIWIN HGH15CA 블록 2개/열 세트 (강재 본체 + 볼 전동 새들 리브 + 녹색 순환 엔드캡 + 적색 와이퍼 씰 + 황동 그리스 니플).
+    조립 높이 H = 24.0 mm (블록 장착면 = x_base_abs - 24, 스커트 = x_base_abs - 4), 블록 폭 W = 34.0 mm.
+    """
+    yc = sy * 195.0
+    xm = x_base_abs - 24.0          # 캐리지 체결면
+    xs = x_base_abs - 4.0           # 스커트 하단 (H1 = 4 mm)
+    xh = x_base_abs - 15.0          # 레일 상면
+
+    def rail_clearance(za, zb):
+        cut = bx(*sorted((sx * (xh - 0.45), sx * (xs + 1.0))), yc - 7.95, yc + 7.95, za, zb)
+        # 블록 내부 볼 전동 리브가 레일 측면 홈(waist) 안으로 맞물려 들어감 (0.55 mm 유격 유지)
+        for s_rib in (-1, 1):
+            ry0, ry1 = (yc + 6.25, yc + 8.05) if s_rib > 0 else (yc - 8.05, yc - 6.25)
+            cut = cut - bx(*sorted((sx * (xh + 4.75), sx * (x_base_abs - 5.55))), ry0, ry1, za, zb)
+        return cut
+
+    bodies, endcaps, seals = [], [], []
+    for zb0, zb1 in z_pair:
+        zs0, zs1 = zb0 + 6.2, zb1 - 6.2
+        raw = chamfer(bx(*sorted((sx * xm, sx * xs)), yc - 17.0, yc + 17.0, zs0, zs1).edges().filter_by(Axis.Z), 1.2)
+        # 상단 기준면 단차(양 날개 0.8 mm 릴리프) + 측면 볼 순환 튜브 홈
+        for s_w in (-1, 1):
+            wy0, wy1 = (yc + 13.0, yc + 17.2) if s_w > 0 else (yc - 17.2, yc - 13.0)
+            raw = raw - bx(*sorted((sx * (xm - 0.2), sx * (xm + 0.8))), wy0, wy1, zs0 - 0.5, zs1 + 0.5)
+            gy0, gy1 = (yc + 16.0, yc + 17.2) if s_w > 0 else (yc - 17.2, yc - 16.0)
+            raw = raw - bx(*sorted((sx * (xm + 7.5), sx * (xm + 12.5))), gy0, gy1, zs0 - 0.5, zs1 + 0.5)
+        bodies.append(raw - rail_clearance(zs0 - 0.5, zs1 + 0.5))
+
+        for ez0, ez1 in ((zb0 + 1.6, zb0 + 6.1), (zb1 - 6.1, zb1 - 1.6)):
+            ec = chamfer(bx(*sorted((sx * (xm + 0.9), sx * (xs - 0.2))), yc - 16.5, yc + 16.5, ez0, ez1).edges().filter_by(Axis.Z), 1.0)
+            endcaps.append(ec - rail_clearance(ez0 - 0.3, ez1 + 0.3))
+        for sz0, sz1 in ((zb0, zb0 + 1.5), (zb1 - 1.5, zb1)):
+            sl = bx(*sorted((sx * (xm + 1.3), sx * (xs - 0.3))), yc - 16.2, yc + 16.2, sz0, sz1)
+            seals.append(sl - rail_clearance(sz0 - 0.3, sz1 + 0.3))
+
+    z_top_blk = max(b[1] for b in z_pair)
+    nipple = (cz(sx * (xm + 4.5), yc, 2.3, z_top_blk + 0.1, z_top_blk + 3.0)
+              + cz(sx * (xm + 4.5), yc, 1.4, z_top_blk + 3.0, z_top_blk + 4.8))
+    return Compound(children=bodies), Compound(children=endcaps), Compound(children=seals), nipple
 
 
 # ============================================================ 그룹 1: 고정부 (베이스판 + 중앙 1축 액추에이터 + 4코너 0단 LM 포스트)
@@ -78,14 +145,26 @@ def g_lm_lift_fixed():
              ko="중앙 리프팅 볼스크류(Ø25 리드10)", spec=LM["screw_spec"].split(" ×1")[0], src="구매"),
     ]
 
-    # 4코너 고정 마스트 포스트 + 1단 LM 레일 (HIWIN HGR15)
+    # 4코너 고정 마스트 포스트 + 1단 HIWIN HGR15R 프로파일 레일 + 2:1 스트랩 하부 텐셔너 앵커
+    r1_bolts, f_bolts = [], []
     for sx, sy, tag in corner_iter():
-        parts.append(Part(bx(*sorted((sx * 321, sx * 337)), *sorted((sy * 173, sy * 217)), z1, 672), f"lm_fixed_post_{tag}",
+        parts.append(Part(bx(*sorted((sx * 335, sx * 351)), *sorted((sy * 173, sy * 217)), z1, 672), f"lm_fixed_post_{tag}",
                           "anodized", "al", ko="코너 고정 가이드 포스트(0단)", spec="A6061-T6 경질아노다이징 16x44x257"))
-        parts.append(Part(bx(*sorted((sx * 337, sx * 349)), *sorted((sy * 183, sy * 207)), z1, 465), f"lm_fixed_rib_{tag}",
+        parts.append(Part(bx(*sorted((sx * 351, sx * 363)), *sorted((sy * 185, sy * 205)), z1, 468), f"lm_fixed_rib_{tag}",
                           "anodized", "al", ko="고정 포스트 보강 거셋", spec="A6061-T6 t12"))
-        parts.append(Part(bx(*sorted((sx * 306, sx * 321)), *sorted((sy * 187.5, sy * 202.5)), 416, 670), f"lm_rail1_{tag}",
-                          "lm_rail", "steel", ko="1단 LM 레일", spec="HIWIN HGR15R L254", src="구매"))
+        rail1, rb1 = hgr15_rail_z(sx, sy, 335.0, 416.0, 670.0, n_bolts=5, pitch=55.0)
+        parts.append(Part(rail1, f"lm_rail1_{tag}", "lm_rail", "steel",
+                          ko="1단 LM 레일(프로파일)", spec="HIWIN HGR15R L254 (양측 볼전동홈·M4 카운터보어 5개소)", src="구매"))
+        r1_bolts.extend(rb1.solids())
+        anc_b = (bx(*sorted((sx * 315, sx * 347)), *sorted((sy * 217.1, sy * 238.0)), z1, 436.0)
+                 - bx(*sorted((sx * 322.0, sx * 334.0)), *sorted((sy * 222.0, sy * 239.0)), 424.0, 437.0))
+        parts.append(Part(anc_b, f"lm_strap_anchor_base_{tag}", "steel", "steel",
+                          ko="2:1 마스트 벨트 하부 텐셔너 앵커", spec="S45C 톱니 클램프 블록 + 장력조절 볼트, M6 체결"))
+        f_bolts.append(shcs(sx * 357.0, sy * 176.0, z1, "+Z", d=5))
+        f_bolts.append(shcs(sx * 357.0, sy * 212.0, z1, "+Z", d=5))
+        f_bolts.append(shcs(sx * 315.0, sy * 229.0, 426.0, "-X" if sx > 0 else "+X", d=5))
+    parts.append(Part(Compound(children=r1_bolts + f_bolts), "lm_stage0_fasteners", "dark_steel", "steel",
+                      ko="1단 LM 레일·고정 포스트 체결볼트 세트", spec="SCM435 M4 카운터보어 렌치볼트 ×20 + M6/M5 볼트", src="구매"))
 
     parts += [
         Part(cz(215, -120, 6, z1, z1 + 30), "lm_limit_low", "black", mass=0.05, ko="리프트 하한 근접센서",
@@ -122,22 +201,61 @@ def g_lm_stage1():
         Part(cross, "lm_hframe_cross", "plate", "al", ko="1단 H-프레임 중앙 크로스빔", spec="A6061-T6 60x278x28"),
     ]
     for sy, tg in ((1, "L"), (-1, "R")):
-        parts.append(Part(bx(-303, 303, *sorted((sy * 139, sy * 167)), 500, 528), f"lm_hframe_side_{tg}", "plate", "al",
-                          ko="1단 H-프레임 종방향 사이드빔", spec="A6061-T6 606x28x28"))
+        parts.append(Part(bx(-296.9, 296.9, *sorted((sy * 139, sy * 167)), 500, 528), f"lm_hframe_side_{tg}", "plate", "al",
+                          ko="1단 H-프레임 종방향 사이드빔", spec="A6061-T6 594x28x28"))
 
+    r2_bolts, endcaps1, seals1, nipples1, s1_bolts = [], [], [], [], []
     for sx, sy, tag in corner_iter():
-        parts.append(Part(bx(*sorted((sx * 289, sx * 303)), *sorted((sy * 167, sy * 217)), 418, 672), f"lm_mid_mast_{tag}",
+        parts.append(Part(bx(*sorted((sx * 297, sx * 311)), *sorted((sy * 167, sy * 217)), 418, 672), f"lm_mid_mast_{tag}",
                           "plate", "al", ko="1단 중간 마스트 플레이트", spec="A6061-T6 14x50x254"))
-        blk1 = (bx(*sorted((sx * 303, sx * 319)), *sorted((sy * 178, sy * 212)), 418, 500)
-                - bx(*sorted((sx * 305.5, sx * 322)), *sorted((sy * 187.0, sy * 203.0)), 417, 501))
-        parts.append(Part(blk1, f"lm_block1_{tag}", "lm_block", mass=0.36,
-                          ko="1단 LM 블록 세트(2개/열)", spec="HIWIN HGH15CA ×2", src="구매"))
-        parts.append(Part(bx(*sorted((sx * 274, sx * 289)), *sorted((sy * 187.5, sy * 202.5)), 418, 671), f"lm_rail2_{tag}",
-                          "lm_rail", "steel", ko="2단 LM 레일", spec="HIWIN HGR15R L253", src="구매"))
-        parts.append(Part(cy(sx * 296, 658, 11, *sorted((sy * 151, sy * 165))), f"lm_sync_roller_{tag}",
-                          "steel", mass=0.14, ko="2:1 마스트 승강 아이들 롤러", spec="Ø22 복열 베어링 롤러 + HTD5M 스트랩", src="구매"))
-        parts.append(Part(cy(sx * 296, 658, 4, *sorted((sy * 165, sy * 167))), f"lm_roller_pin_{tag}",
-                          "steel", "steel", ko="마스트 롤러 핀", spec="Ø8 SCM435"))
+        hgus = bx(*sorted((sx * 277, sx * 296.9)), *sorted((sy * 167.1, sy * 175.0)), 500, 528)
+        parts.append(Part(hgus, f"lm_hframe_gusset_{tag}", "steel", "steel",
+                          ko="H-프레임↔중간 마스트 체결 거셋", spec="S45C L형 브래킷, M8×2"))
+        s1_bolts.append(shcs(sx * 287.0, sy * 171.5, 528.0, "+Z", d=4))
+
+        b1_body, b1_cap, b1_seal, b1_nip = hgh15_pair_z(sx, sy, 335.0, ((418.0, 457.0), (461.0, 500.0)))
+        parts.append(Part(b1_body, f"lm_block1_{tag}", "steel", mass=0.30,
+                          ko="1단 LM 블록 세트(개별 2개/열)", spec="HIWIN HGH15CA ×2 (강재 캐리지 본체)", src="구매"))
+        endcaps1.extend(b1_cap.solids())
+        seals1.extend(b1_seal.solids())
+        nipples1.extend(b1_nip.solids())
+
+        rail2, rb2 = hgr15_rail_z(sx, sy, 297.0, 418.0, 671.0, n_bolts=5, pitch=55.0)
+        parts.append(Part(rail2, f"lm_rail2_{tag}", "lm_rail", "steel",
+                          ko="2단 LM 레일(프로파일)", spec="HIWIN HGR15R L253 (양측 볼전동홈·M4 카운터보어 5개소)", src="구매"))
+        r2_bolts.extend(rb2.solids())
+
+        # 외측(±Y) 2:1 마스트 롤러 시브(20T HTD5M 플랜지 풀리) + U-클레비스 브래킷 + 상부 180° 벨트 감김부
+        clevis = (bx(*sorted((sx * 295.0, sx * 313.0)), *sorted((sy * 217.1, sy * 221.0)), 630.0, 666.0)
+                  + bx(*sorted((sx * 298.0, sx * 310.0)), *sorted((sy * 221.0, sy * 240.0)), 630.0, 636.2)
+                  + bx(*sorted((sx * 296.0, sx * 312.0)), *sorted((sy * 237.0, sy * 240.0)), 636.2, 666.0)
+                  - cy(sx * 304.0, 654.0, 4.15, *sorted((sy * 216.0, sy * 241.0))))
+        parts.append(Part(clevis, f"lm_sheave_clevis_{tag}", "steel", "steel",
+                          ko="2:1 마스트 시브 U-클레비스 브래킷", spec="S45C 양면 지지 포크 브래킷, M6 체결"))
+        sheave = (cy(sx * 304.0, 654.0, 14.8, *sorted((sy * 221.5, sy * 236.5)))
+                  + cy(sx * 304.0, 654.0, 16.6, *sorted((sy * 221.5, sy * 222.8)))
+                  + cy(sx * 304.0, 654.0, 16.6, *sorted((sy * 235.2, sy * 236.5)))
+                  - cy(sx * 304.0, 654.0, 4.1, *sorted((sy * 220.0, sy * 238.0))))
+        parts.append(Part(sheave, f"lm_sync_roller_{tag}", "steel", mass=0.16,
+                          ko="2:1 마스트 플랜지 시브(아이들 풀리)", spec="Ø30 플랜지 가이드 풀리(복열 베어링 내장, HTD5M-12)", src="구매"))
+        parts.append(Part(cy(sx * 304.0, 654.0, 4.0, *sorted((sy * 217.1, sy * 241.5))), f"lm_roller_pin_{tag}",
+                          "dark_steel", "steel", ko="마스트 시브 축 핀", spec="Ø8 SCM435 연마축 + 스냅링"))
+        wrap = (cy(sx * 304.0, 654.0, 17.0, *sorted((sy * 223.0, sy * 235.0)))
+                - cy(sx * 304.0, 654.0, 14.85, *sorted((sy * 222.0, sy * 236.0)))
+                - bx(*sorted((sx * 280.0, sx * 328.0)), *sorted((sy * 222.0, sy * 236.0)), 630.0, 654.0))
+        parts.append(Part(wrap, f"lm_strap_wrap_{tag}", "black", "pu",
+                          ko="2:1 마스트 스트랩 시브 감김부", spec="HTD5M 폭12 PU 스틸코드 벨트", src="구매"))
+
+    parts += [
+        Part(Compound(children=endcaps1), "lm_block1_endcaps", "hiwin_green", mass=0.05,
+             ko="1단 LM 블록 순환 엔드캡 세트", spec="HIWIN HGH15CA 녹색 순환 캡 ×16", src="구매"),
+        Part(Compound(children=seals1), "lm_block1_seals", "hiwin_red", mass=0.02,
+             ko="1단 LM 블록 엔드 와이퍼 씰", spec="HIWIN HGH15CA 더블립 방진 씰 ×16", src="구매"),
+        Part(Compound(children=nipples1), "lm_block1_nipples", "brass", mass=0.02,
+             ko="1단 LM 블록 그리스 니플", spec="황동 M6 그리스 니플 ×4", src="구매"),
+        Part(Compound(children=r2_bolts + s1_bolts), "lm_stage1_fasteners", "dark_steel", "steel",
+             ko="2단 LM 레일·H프레임 체결볼트 세트", spec="SCM435 M4 카운터보어 렌치볼트 ×20 + M6 볼트", src="구매"),
+    ]
     return parts
 
 
@@ -151,23 +269,47 @@ def g_lm_top_fixed():
              - cz(ax, 0, 16, -tt - 1, 1)
              - cz(px, py, 15, -tt - 1, 1))
     for sx, sy, _ in corner_iter():
-        plate = plate - bx(*sorted((sx * 258, sx * 351)), *sorted((sy * 148, sy * 222)), -tt - 1, 1)
+        plate = plate - bx(*sorted((sx * 256, sx * 365)), *sorted((sy * 165, sy * 243)), -tt - 1, 1)
     parts = [Part(plate, "lm_top_plate", "plate", "al", ko="리프트 상판(코너 LM 마스트 관통)",
                   spec=f"A6061-T6 {tl}x{tw}x{tt}, 선회베어링 탭 + 중앙 스크류 여유홀 Ø32 + 코너 마스트 포켓 4개")]
 
     z_ceil = M.HOOD_CEIL_LOCAL
     z_cap = LM["hood_h"]
+    endcaps2, seals2, nipples2, c2_bolts = [], [], [], []
     for sx, sy, tag in corner_iter():
-        hood = (bx(*sorted((sx * 252, sx * 357)), *sorted((sy * 142, sy * 228)), 0, z_cap)
-                - bx(*sorted((sx * 258, sx * 351)), *sorted((sy * 148, sy * 222)), -1, z_ceil))
+        hood = (bx(*sorted((sx * 250, sx * 371)), *sorted((sy * 159, sy * 249)), 0, z_cap)
+                - bx(*sorted((sx * 256, sx * 365)), *sorted((sy * 165, sy * 243)), -1, z_ceil))
         parts.append(Part(hood, f"lm_hood_{tag}", "plate", "al", ko="상판 LM 마스트 보호 후드(탑햇)",
-                          spec=f"A6061-T6 105x86x{z_cap:.0f} (방진·끼임 방지 및 상부 캐리지 고정)"))
-        parts.append(Part(bx(*sorted((sx * 260, sx * 272)), *sorted((sy * 173, sy * 217)), -200, z_ceil), f"lm_carriage2_{tag}",
-                          "steel", "steel", ko="2단 상부 LM 캐리지 플레이트", spec="S45C 12x44x259"))
-        blk2 = (bx(*sorted((sx * 272, sx * 288)), *sorted((sy * 178, sy * 212)), -200, -118)
-                - bx(*sorted((sx * 273.5, sx * 290)), *sorted((sy * 187.0, sy * 203.0)), -201, -117))
-        parts.append(Part(blk2, f"lm_block2_{tag}", "lm_block", mass=0.36,
-                          ko="2단 LM 블록 세트(2개/열)", spec="HIWIN HGH15CA ×2", src="구매"))
+                          spec=f"A6061-T6 121x90x{z_cap:.0f} (방진·끼임 방지 및 상부 캐리지 고정)"))
+        parts.append(Part(bx(*sorted((sx * 261, sx * 273)), *sorted((sy * 173, sy * 217)), -200, z_ceil), f"lm_carriage2_{tag}",
+                          "steel", "steel", ko="2단 상부 LM 캐리지 플레이트", spec="S45C 12x44x259, 블록 체결홀 M4×8"))
+        b2_body, b2_cap, b2_seal, b2_nip = hgh15_pair_z(sx, sy, 297.0, ((-199.5, -160.5), (-156.5, -117.5)))
+        parts.append(Part(b2_body, f"lm_block2_{tag}", "steel", mass=0.30,
+                          ko="2단 LM 블록 세트(개별 2개/열)", spec="HIWIN HGH15CA ×2 (강재 캐리지 본체)", src="구매"))
+        endcaps2.extend(b2_cap.solids())
+        seals2.extend(b2_seal.solids())
+        nipples2.extend(b2_nip.solids())
+
+        anc_t = bx(*sorted((sx * 263, sx * 292.5)), *sorted((sy * 217.1, sy * 238.0)), -198.0, -177.0)
+        parts.append(Part(anc_t, f"lm_strap_anchor_top_{tag}", "steel", "steel",
+                          ko="2:1 마스트 벨트 상부 캐리지 클램프", spec="S45C 벨트 고정 클램프 블록, M5 체결"))
+
+        in_dir = "-X" if sx > 0 else "+X"
+        for bz_m in (-189.0, -171.0, -146.0, -128.0):
+            for by_m in (182.0, 208.0):
+                c2_bolts.append(shcs(sx * 261.0, sy * by_m, bz_m, in_dir, d=4))
+        c2_bolts.append(shcs(sx * 278.0, sy * 238.0, -187.5, "+Y" if sy > 0 else "-Y", d=4))
+
+    parts += [
+        Part(Compound(children=endcaps2), "lm_block2_endcaps", "hiwin_green", mass=0.05,
+             ko="2단 LM 블록 순환 엔드캡 세트", spec="HIWIN HGH15CA 녹색 순환 캡 ×16", src="구매"),
+        Part(Compound(children=seals2), "lm_block2_seals", "hiwin_red", mass=0.02,
+             ko="2단 LM 블록 엔드 와이퍼 씰", spec="HIWIN HGH15CA 더블립 방진 씰 ×16", src="구매"),
+        Part(Compound(children=nipples2), "lm_block2_nipples", "brass", mass=0.02,
+             ko="2단 LM 블록 그리스 니플", spec="황동 M6 그리스 니플 ×4", src="구매"),
+        Part(Compound(children=c2_bolts), "lm_stage2_fasteners", "dark_steel", "steel",
+             ko="2단 LM 캐리지·클램프 체결볼트 세트", spec="SCM435 M4×32 + M5×4 렌치볼트", src="구매"),
+    ]
 
     ri, ro = RT["inner_ring"]
     bh, off = RT["bearing_h"], RT["ring_offset"]
@@ -235,11 +377,25 @@ def bellows_part(s_mm):
                 spec="나일론 코팅 직물 주름 벨로즈 792x540 (접힘 ≤ 218, 신장 ≥ 560)", src="구매")
 
 
+def mast_straps_part(s_mm):
+    """4코너 2:1 마스트 HTD5M-12 수직 스트랩 양 가닥 (외측 고정단 ↔ 시브 ↔ 내측 2단 캐리지)."""
+    lt = M.lift_top_z(s_mm)
+    z_sh = 653.9 + 0.5 * s_mm
+    z_top_anc = lt - 176.9
+    runs = []
+    for sx, sy, _ in corner_iter():
+        runs.append(bx(*sorted((sx * 318.85, sx * 321.0)), *sorted((sy * 223.0, sy * 235.0)), 436.1, z_sh))
+        runs.append(bx(*sorted((sx * 287.0, sx * 289.15)), *sorted((sy * 223.0, sy * 235.0)), z_top_anc, z_sh))
+    return Part(Compound(children=runs), "lm_mast_straps", "black", "pu",
+                ko="2:1 마스트 승강 스트랩(4코너 수직부)", spec="HTD5M 폭12 PU 스틸코드 오픈엔드 벨트 ×4", src="구매")
+
+
 def world_parts(lib, s_mm, phi=0.0, deployed=True, extras=True):
     out = []
     for grp, inst, loc in placements(s_mm, phi, deployed):
         for p in lib[grp]:
             out.append((grp, inst, p, loc * p.shape))
+    out.append(("strap", "strap", mast_straps_part(s_mm), None))
     if extras:
         out.append(("payload", "payload", payload_part(s_mm, phi), None))
         out.append(("cover", "cover", bellows_part(s_mm), None))

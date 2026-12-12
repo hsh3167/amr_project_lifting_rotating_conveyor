@@ -9,9 +9,9 @@
     "armA": 9,
     "armB": 3,
     "top_fixed": 22,
-    "r_rot": 34,
-    "r_deck": 23,
-    "r_pusher": 8,
+    "r_rot": 38,
+    "r_deck": 25,
+    "r_pusher": 9,
     "r_lip": 2
   },
   "configs": {
@@ -20,8 +20,8 @@
       "serve_z_cad": 721.55,
       "serve_z_geom": 721.55,
       "serve_matches": true,
-      "solids": 152,
-      "boolean_checks": 142,
+      "solids": 159,
+      "boolean_checks": 250,
       "bbox_z": [
         0,
         1521
@@ -33,8 +33,8 @@
       "serve_z_cad": 1103.54,
       "serve_z_geom": 1103.54,
       "serve_matches": true,
-      "solids": 152,
-      "boolean_checks": 111,
+      "solids": 159,
+      "boolean_checks": 149,
       "bbox_z": [
         0,
         1903
@@ -55,12 +55,12 @@
       "익스텐션 최대·펜스 복귀"
     ]
   },
-  "upper_mass_kg": 155.1,
+  "upper_mass_kg": 158.2,
   "glb_kb": {
-    "r_rot": 1236,
-    "r_deck": 118,
-    "r_pusher": 34,
+    "r_rot": 1981,
+    "r_deck": 551,
+    "r_pusher": 68,
     "r_lip": 12
   },
-  "elapsed_s": 82
+  "elapsed_s": 617
 }

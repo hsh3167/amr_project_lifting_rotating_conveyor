@@ -5,12 +5,12 @@
   "groups": {
     "rover_body": 5,
     "wheel": 3,
-    "rot": 63,
+    "rot": 74,
     "belt": 1,
     "finger": 3,
-    "lm_lift_fixed": 24,
-    "lm_stage1": 25,
-    "lm_top_fixed": 22
+    "lm_lift_fixed": 29,
+    "lm_stage1": 41,
+    "lm_top_fixed": 30
   },
   "configs": {
     "lowered": {
@@ -18,8 +18,8 @@
       "belt_z_cad": 793.0,
       "belt_z_geom": 793.0,
       "belt_matches": true,
-      "solids": 166,
-      "boolean_checks": 167,
+      "solids": 207,
+      "boolean_checks": 601,
       "bbox": {
         "x": [
           -540,
@@ -41,8 +41,8 @@
       "belt_z_cad": 1133.0,
       "belt_z_geom": 1133.0,
       "belt_matches": true,
-      "solids": 166,
-      "boolean_checks": 88,
+      "solids": 207,
+      "boolean_checks": 384,
       "bbox": {
         "x": [
           -540,
@@ -87,11 +87,11 @@
     ]
   },
   "glb_kb": {
-    "lm_lift_fixed": 193,
-    "lm_stage1": 174,
-    "lm_top_fixed": 362
+    "lm_lift_fixed": 875,
+    "lm_stage1": 1735,
+    "lm_top_fixed": 1102
   },
-  "bom_lines": 66,
-  "upper_mass_kg": 157.7,
-  "elapsed_s": 102
+  "bom_lines": 87,
+  "upper_mass_kg": 163.2,
+  "elapsed_s": 826
 }

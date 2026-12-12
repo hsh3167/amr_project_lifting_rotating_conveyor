@@ -15,53 +15,74 @@
 14,회전부·컨베이어·비전,스토퍼 로터리 액추에이터,"ROBOTIS DYNAMIXEL XH430-V350-R (24V, RS-485, 28.5×46.5×34) + 기계식 하드스톱",구매,카탈로그,4,0.12,0.48,stopper_actuator_nL stopper_actuator_nR stopper_actuator_pL stopper_actuator_pR
 15,회전부·컨베이어·비전,스토퍼 연장축,Ø8 SUS303,가공,강,4,0.018,0.07,stopper_shaft_nL stopper_shaft_nR stopper_shaft_pL stopper_shaft_pR
 16,회전부·컨베이어·비전,광전센서(끝단 도착),"소형 확산반사형, 가이드 관통 Ø8",구매,카탈로그,2,0.05,0.1,photo_sensor_n photo_sensor_p
-17,회전부·컨베이어·비전,포스트 베이스 브래킷,"SS400 t20 L형 + 거셋, 컨베이어 사이드판 M8×4",가공,강,2,1.568,3.14,mast_base_bracket_L mast_base_bracket_R
+17,회전부·컨베이어·비전,포스트 베이스 브래킷,"SS400 t18 L형 선반 + 양측 삼각 보강리브 t8 + 포스트 클램프, M8×6",가공,강,2,1.846,3.69,mast_base_bracket_L mast_base_bracket_R
 18,회전부·컨베이어·비전,카메라 포스트,알루미늄 프로파일 4040 L855,구매(재단),카탈로그,2,1.248,2.5,camera_post_4040_L camera_post_4040_R
-19,회전부·컨베이어·비전,브레이스 발 브래킷,"A6061 t20 L형, 컨베이어 사이드판 M8×2",가공,알루미늄,4,0.336,1.34,brace_foot_Ln brace_foot_Lp brace_foot_Rn brace_foot_Rp
-20,회전부·컨베이어·비전,카메라 포스트 대각 브레이스,"알루미늄 프로파일 3030 L461, 양끝 45° 커넥터",구매(재단),카탈로그,4,0.378,1.51,camera_brace_Ln camera_brace_Lp camera_brace_Rn camera_brace_Rp
-21,회전부·컨베이어·비전,문형 모서리 거셋,"SS400 t6, M8 T너트 체결",가공,강,4,0.53,2.12,portal_gusset_Ln portal_gusset_Lp portal_gusset_Rn portal_gusset_Rp
-22,회전부·컨베이어·비전,카메라 크로스빔,알루미늄 프로파일 4040 L550,구매(재단),카탈로그,1,0.803,0.8,camera_crossbeam_4040
-23,회전부·컨베이어·비전,카메라 브래킷,"A6061, 틸트 조정",가공,알루미늄,1,0.054,0.05,camera_bracket
-24,회전부·컨베이어·비전,RGB-D 카메라,"Orbbec Gemini 335Le (깊이 FOV 90°×65°, 0.25 m~, GbE M12·IP67, 124×29×50 mm, 220 g)",구매,카탈로그,1,0.22,0.22,rgbd_camera
-25,회전부·컨베이어·비전,회전부 I/O 박스,"CAN I/O, 드럼모터 드라이버, 스토퍼 버스, 단자 (−Y 포스트 외측)",구매/조립,카탈로그,1,1.2,1.2,rot_io_box
-26,회전부·컨베이어·비전,상태 표시등(3색 적층),24V LED 3색 + 부저,구매,카탈로그,5,0.05,0.25,status_light_base status_light_cap status_light_green status_light_red status_light_yellow
-27,컨베이어,평벨트,"PU 폭440 t2.5, 무단 이음",구매,우레탄/PU,1,1.926,1.93,conv_belt_PU
-28,컨베이어(스토퍼),스토퍼 허브,S45C,가공,강,4,0.03,0.12,finger_hub
-29,컨베이어(스토퍼),스토퍼 손가락,S45C 12x12,가공,강,4,0.113,0.45,finger_bar
-30,컨베이어(스토퍼),스토퍼 우레탄 패드,우레탄 Hs90,가공,우레탄/PU,4,0.002,0.01,finger_pad
-31,중앙리니어·LM(고정),리프트 베이스판 (ROVER-X 어댑터 겸용),"A6061-T6 760x520x15, M8 장공 6개",가공,알루미늄,1,15.99,15.99,lm_base_plate
-32,중앙리니어·LM(고정),중앙 리프트 직교 베벨·유성 감속기(1:5),80□ 직교 베벨·유성 감속기 1:5 (저상 H40 수직 출력 하우징 일체형),구매,카탈로그,1,2.8,2.8,lm_bevel_gearbox_1to5
-33,중앙리니어·LM(고정),중앙 리프트 서보모터(750W),"Kinco SMC80S-0075-30MBK-3DSU (48V 750W, 정격 2.39 / 피크 7.16 Nm, 3000 rpm, 24V 브레이크, 80□ L158) + 드라이브 FD134S (시저 버전과 공용)",구매,카탈로그,1,3.3,3.3,lm_servo_750W
-34,중앙리니어·LM(고정),서보 후단 지지 받침,SS400,가공,강,1,0.046,0.05,lm_servo_foot
-35,중앙리니어·LM(고정),중앙 리프팅 볼스크류(Ø25 리드10),"MISUMI BSST2510 (전조 Ø25 리드10 C7, Ca 27.5 kN / C0a 76.3 kN)",구매,강,1,0.821,0.82,lm_ball_screw_D25
-36,중앙리니어·LM(고정),코너 고정 가이드 포스트(0단),A6061-T6 경질아노다이징 16x44x257,가공,알루미늄,4,0.489,1.96,lm_fixed_post_FL lm_fixed_post_FR lm_fixed_post_RL lm_fixed_post_RR
-37,중앙리니어·LM(고정),고정 포스트 보강 거셋,A6061-T6 t12,가공,알루미늄,4,0.039,0.16,lm_fixed_rib_FL lm_fixed_rib_FR lm_fixed_rib_RL lm_fixed_rib_RR
-38,중앙리니어·LM(고정),1단 LM 레일,HIWIN HGR15R L254,구매,강,4,0.449,1.8,lm_rail1_FL lm_rail1_FR lm_rail1_RL lm_rail1_RR
-39,중앙리니어·LM(고정),리프트 하한 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,lm_limit_low
-40,중앙리니어·LM(고정),리프트 상한 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,lm_limit_high
-41,중앙리니어·LM(고정),수직 케이블 체인 하부 브래킷,SS400 t5,가공,강,1,0.177,0.18,lm_cable_bracket
-42,중앙리니어·LM(고정),후방 전장박스,"서보드라이브 2(리프트1+회전1), 안전릴레이, 단자대, 퓨즈 (IP54)",구매/조립,카탈로그,1,9.0,9.0,ebox_rear
-43,중앙리니어·LM(고정),전방 전장박스,"상부 IPC, DC/DC 48→24V, I/O, 스위치 허브 (IP54)",구매/조립,카탈로그,1,7.0,7.0,ebox_front
-44,중앙리니어·LM(고정),상부 비상정지 스위치,"Ø40 머시룸, 2NC (ROVER-X E-stop 루프 직렬)",구매,카탈로그,2,0.15,0.3,estop_L estop_R
-45,1단 H프레임·마스트,중앙 볼너트(플랜지형),BSST2510 볼너트,구매,카탈로그,1,0.65,0.65,lm_ball_nut_D25
-46,1단 H프레임·마스트,볼너트 연결 하우징,S45C Ø62,가공,강,1,0.091,0.09,lm_nut_collar
-47,1단 H프레임·마스트,1단 H-프레임 중앙 크로스빔,A6061-T6 60x278x28,가공,알루미늄,1,1.208,1.21,lm_hframe_cross
-48,1단 H프레임·마스트,1단 H-프레임 종방향 사이드빔,A6061-T6 606x28x28,가공,알루미늄,2,1.283,2.57,lm_hframe_side_L lm_hframe_side_R
-49,1단 H프레임·마스트,1단 중간 마스트 플레이트,A6061-T6 14x50x254,가공,알루미늄,4,0.48,1.92,lm_mid_mast_FL lm_mid_mast_FR lm_mid_mast_RL lm_mid_mast_RR
-50,1단 H프레임·마스트,1단 LM 블록 세트(2개/열),HIWIN HGH15CA ×2,구매,카탈로그,4,0.36,1.44,lm_block1_FL lm_block1_FR lm_block1_RL lm_block1_RR
-51,1단 H프레임·마스트,2단 LM 레일,HIWIN HGR15R L253,구매,강,4,0.447,1.79,lm_rail2_FL lm_rail2_FR lm_rail2_RL lm_rail2_RR
-52,1단 H프레임·마스트,2:1 마스트 승강 아이들 롤러,Ø22 복열 베어링 롤러 + HTD5M 스트랩,구매,카탈로그,4,0.14,0.56,lm_sync_roller_FL lm_sync_roller_FR lm_sync_roller_RL lm_sync_roller_RR
-53,1단 H프레임·마스트,마스트 롤러 핀,Ø8 SCM435,가공,강,4,0.001,0.0,lm_roller_pin_FL lm_roller_pin_FR lm_roller_pin_RL lm_roller_pin_RR
-54,상판·2단LM·회전고정,리프트 상판(코너 LM 마스트 관통),"A6061-T6 760x520x15, 선회베어링 탭 + 중앙 스크류 여유홀 Ø32 + 코너 마스트 포켓 4개",가공,알루미늄,1,14.756,14.76,lm_top_plate
-55,상판·2단LM·회전고정,상판 LM 마스트 보호 후드(탑햇),A6061-T6 105x86x66 (방진·끼임 방지 및 상부 캐리지 고정),가공,알루미늄,4,0.513,2.05,lm_hood_FL lm_hood_FR lm_hood_RL lm_hood_RR
-56,상판·2단LM·회전고정,2단 상부 LM 캐리지 플레이트,S45C 12x44x259,가공,강,4,1.074,4.3,lm_carriage2_FL lm_carriage2_FR lm_carriage2_RL lm_carriage2_RR
-57,상판·2단LM·회전고정,2단 LM 블록 세트(2개/열),HIWIN HGH15CA ×2,구매,카탈로그,4,0.36,1.44,lm_block2_FL lm_block2_FR lm_block2_RL lm_block2_RR
-58,상판·2단LM·회전고정,선회베어링 내륜(고정),"JB/T 2300 011.20.250 (XZWD·LYC 등 표준품): 외경 330급/내경 170/높이 60, 외치 m4 z86 da352, 기어폭 40 — 질량은 형상 추정(카탈로그 확인)",구매,카탈로그,1,11.0,11.0,slewing_inner_ring_fixed
-59,상판·2단LM·회전고정,슬립링 고정자,"후보 Moflon ME2251 (Ø86, 관통 Ø25.4, 1000BASE-T 1ch + 전원·신호 링 10 A) — 전원 48V×2·24V×2 + CAN×2 + E-stop 2ch 회로 구성 확인",구매,카탈로그,1,0.5,0.5,slip_ring_stator
-60,상판·2단LM·회전고정,회전 직교 유성감속기,60□ 직교 유성 1:20 — 후보 Apex Dynamics ABR060-020,구매,카탈로그,1,2.0,2.0,rot_gearhead_RA_1to20
-61,상판·2단LM·회전고정,회전 서보모터,"Kinco SMC60S-0020-30MBK-3DSU (48V 200W, 정격 0.64 Nm, 3000 rpm, 브레이크, 60□ L121) + 드라이브 FD124S급",구매,카탈로그,1,1.4,1.4,rot_servo_200W
-62,상판·2단LM·회전고정,피니언,m4 z15 폭30 S45C 고주파,구매,강,1,0.59,0.59,pinion_gear
-63,상판·2단LM·회전고정,회전 원점 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,home_sensor
-64,상판·2단LM·회전고정,원점 센서 브래킷,SS400,가공,강,1,0.057,0.06,home_sensor_bracket
-65,상판·2단LM·회전고정,피니언 가드,SPCC t1.6 (표시는 t6),가공,강,1,0.17,0.17,pinion_guard
-66,커버,리프트 벨로즈 커버(끼임 방지),"나일론 코팅 직물 주름 벨로즈 792x540 (접힘 ≤ 218, 신장 ≥ 560)",구매,카탈로그,1,2.5,2.5,lift_bellows
+19,회전부·컨베이어·비전,카메라 포스트 삼각 대각 브레이스,"알루미늄 프로파일 3030 L436, 상·하 마이터 밀착 가공 + 양면 거셋 M6 체결",구매(재단),카탈로그,4,0.358,1.43,camera_brace_Ln camera_brace_Lp camera_brace_Rn camera_brace_Rp
+20,회전부·컨베이어·비전,삼각 브레이스 하부 클레비스 발 브래킷,"A6061-T6 일체형 L선반(t18) + 양면 클레비스 거셋(t6) + 전단 스톱립, 사이드판 M8×2 + 브레이스 M6×4",가공,알루미늄,4,0.399,1.6,brace_foot_Ln brace_foot_Lp brace_foot_Rn brace_foot_Rp
+21,회전부·컨베이어·비전,삼각 브레이스 상부 K-거셋 플레이트,"SS400 t6 + 5 mm 단차 보스 일체형, 포스트 M8×3 + 전후 브레이스 M6×4",가공,강,4,0.584,2.34,brace_top_gusset_L_in brace_top_gusset_L_out brace_top_gusset_R_in brace_top_gusset_R_out
+22,회전부·컨베이어·비전,문형 모서리 거셋,"SS400 t6 5각형 거셋, 포스트·크로스빔 M8×5 T너트 체결",가공,강,4,0.688,2.75,portal_gusset_Ln portal_gusset_Lp portal_gusset_Rn portal_gusset_Rp
+23,회전부·컨베이어·비전,문형 내측 90° 코너 브래킷,"다이캐스트 알루미늄 4040 전용 거셋 브래킷 40×40, M8×2",구매,알루미늄,2,0.054,0.11,portal_inner_bracket_L portal_inner_bracket_R
+24,회전부·컨베이어·비전,카메라 크로스빔,알루미늄 프로파일 4040 L550,구매(재단),카탈로그,1,0.803,0.8,camera_crossbeam_4040
+25,회전부·컨베이어·비전,카메라 크로스빔 새들 클램프,"A6061-T6 경질아노다이징, 4040 T슬롯 양면 클램프 M8×4 + 피벗 요크",가공,알루미늄,1,0.268,0.27,camera_beam_saddle
+26,회전부·컨베이어·비전,카메라 틸트 크래들 브래킷,"A6061-T6 U형 크래들, 피치 각도 미세조정 장공 + M8 피벗·M5 잠금 + 카메라 M4×4",가공,알루미늄,1,0.201,0.2,camera_bracket
+27,회전부·컨베이어·비전,카메라 보호 슈라우드 및 M12 커넥터,A5052 t3 측면 보호 가드 + M12 X-coded GbE 직각 커넥터 스트레인릴리프,가공,알루미늄,1,0.096,0.1,camera_visor_guard
+28,회전부·컨베이어·비전,RGB-D 카메라,"Orbbec Gemini 335Le (깊이 FOV 90°×65°, 0.25 m~, GbE M12·IP67, 124×29×50 mm, 220 g)",구매,카탈로그,1,0.22,0.22,rgbd_camera
+29,회전부·컨베이어·비전,회전부 I/O 박스 거치 브래킷,"SS400 t8 상하 브래킷, M6 T너트 체결",가공,강,1,0.244,0.24,rot_io_bracket
+30,회전부·컨베이어·비전,회전부 I/O 박스,"CAN I/O, 드럼모터 드라이버, 스토퍼 버스, 단자 (−Y 포스트 외측)",구매/조립,카탈로그,1,1.2,1.2,rot_io_box
+31,회전부·컨베이어·비전,상태 표시등 거치 브래킷,"A6061 L형 리브 브래킷, 포스트 T슬롯 체결",가공,알루미늄,1,0.031,0.03,status_light_bracket
+32,회전부·컨베이어·비전,카메라 거치대·삼각 브레이스 체결 볼트 세트,SCM435 흑착색 렌치볼트(M8/M6/M5/M4) + 평와셔·T너트 일체,구매,강,1,0.476,0.48,camera_mount_fasteners
+33,회전부·컨베이어·비전,상태 표시등(3색 적층),24V LED 3색 + 부저,구매,카탈로그,5,0.05,0.25,status_light_base status_light_cap status_light_green status_light_red status_light_yellow
+34,컨베이어,평벨트,"PU 폭440 t2.5, 무단 이음",구매,우레탄/PU,1,1.926,1.93,conv_belt_PU
+35,컨베이어(스토퍼),스토퍼 허브,S45C,가공,강,4,0.03,0.12,finger_hub
+36,컨베이어(스토퍼),스토퍼 손가락,S45C 12x12,가공,강,4,0.113,0.45,finger_bar
+37,컨베이어(스토퍼),스토퍼 우레탄 패드,우레탄 Hs90,가공,우레탄/PU,4,0.002,0.01,finger_pad
+38,중앙리니어·LM(고정),리프트 베이스판 (ROVER-X 어댑터 겸용),"A6061-T6 760x520x15, M8 장공 6개",가공,알루미늄,1,15.99,15.99,lm_base_plate
+39,중앙리니어·LM(고정),중앙 리프트 직교 베벨·유성 감속기(1:5),80□ 직교 베벨·유성 감속기 1:5 (저상 H40 수직 출력 하우징 일체형),구매,카탈로그,1,2.8,2.8,lm_bevel_gearbox_1to5
+40,중앙리니어·LM(고정),중앙 리프트 서보모터(750W),"Kinco SMC80S-0075-30MBK-3DSU (48V 750W, 정격 2.39 / 피크 7.16 Nm, 3000 rpm, 24V 브레이크, 80□ L158) + 드라이브 FD134S (시저 버전과 공용)",구매,카탈로그,1,3.3,3.3,lm_servo_750W
+41,중앙리니어·LM(고정),서보 후단 지지 받침,SS400,가공,강,1,0.046,0.05,lm_servo_foot
+42,중앙리니어·LM(고정),중앙 리프팅 볼스크류(Ø25 리드10),"MISUMI BSST2510 (전조 Ø25 리드10 C7, Ca 27.5 kN / C0a 76.3 kN)",구매,강,1,0.821,0.82,lm_ball_screw_D25
+43,중앙리니어·LM(고정),코너 고정 가이드 포스트(0단),A6061-T6 경질아노다이징 16x44x257,가공,알루미늄,4,0.489,1.96,lm_fixed_post_FL lm_fixed_post_FR lm_fixed_post_RL lm_fixed_post_RR
+44,중앙리니어·LM(고정),고정 포스트 보강 거셋,A6061-T6 t12,가공,알루미늄,4,0.034,0.14,lm_fixed_rib_FL lm_fixed_rib_FR lm_fixed_rib_RL lm_fixed_rib_RR
+45,중앙리니어·LM(고정),1단 LM 레일(프로파일),HIWIN HGR15R L254 (양측 볼전동홈·M4 카운터보어 5개소),구매,강,4,0.389,1.56,lm_rail1_FL lm_rail1_FR lm_rail1_RL lm_rail1_RR
+46,중앙리니어·LM(고정),2:1 마스트 벨트 하부 텐셔너 앵커,"S45C 톱니 클램프 블록 + 장력조절 볼트, M6 체결",가공,강,4,0.092,0.37,lm_strap_anchor_base_FL lm_strap_anchor_base_FR lm_strap_anchor_base_RL lm_strap_anchor_base_RR
+47,중앙리니어·LM(고정),1단 LM 레일·고정 포스트 체결볼트 세트,SCM435 M4 카운터보어 렌치볼트 ×20 + M6/M5 볼트,구매,강,1,0.02,0.02,lm_stage0_fasteners
+48,중앙리니어·LM(고정),리프트 하한 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,lm_limit_low
+49,중앙리니어·LM(고정),리프트 상한 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,lm_limit_high
+50,중앙리니어·LM(고정),수직 케이블 체인 하부 브래킷,SS400 t5,가공,강,1,0.177,0.18,lm_cable_bracket
+51,중앙리니어·LM(고정),후방 전장박스,"서보드라이브 2(리프트1+회전1), 안전릴레이, 단자대, 퓨즈 (IP54)",구매/조립,카탈로그,1,9.0,9.0,ebox_rear
+52,중앙리니어·LM(고정),전방 전장박스,"상부 IPC, DC/DC 48→24V, I/O, 스위치 허브 (IP54)",구매/조립,카탈로그,1,7.0,7.0,ebox_front
+53,중앙리니어·LM(고정),상부 비상정지 스위치,"Ø40 머시룸, 2NC (ROVER-X E-stop 루프 직렬)",구매,카탈로그,2,0.15,0.3,estop_L estop_R
+54,1단 H프레임·마스트,중앙 볼너트(플랜지형),BSST2510 볼너트,구매,카탈로그,1,0.65,0.65,lm_ball_nut_D25
+55,1단 H프레임·마스트,볼너트 연결 하우징,S45C Ø62,가공,강,1,0.091,0.09,lm_nut_collar
+56,1단 H프레임·마스트,1단 H-프레임 중앙 크로스빔,A6061-T6 60x278x28,가공,알루미늄,1,1.208,1.21,lm_hframe_cross
+57,1단 H프레임·마스트,1단 H-프레임 종방향 사이드빔,A6061-T6 594x28x28,가공,알루미늄,2,1.257,2.51,lm_hframe_side_L lm_hframe_side_R
+58,1단 H프레임·마스트,1단 중간 마스트 플레이트,A6061-T6 14x50x254,가공,알루미늄,4,0.48,1.92,lm_mid_mast_FL lm_mid_mast_FR lm_mid_mast_RL lm_mid_mast_RR
+59,1단 H프레임·마스트,H-프레임↔중간 마스트 체결 거셋,"S45C L형 브래킷, M8×2",가공,강,4,0.035,0.14,lm_hframe_gusset_FL lm_hframe_gusset_FR lm_hframe_gusset_RL lm_hframe_gusset_RR
+60,1단 H프레임·마스트,1단 LM 블록 세트(개별 2개/열),HIWIN HGH15CA ×2 (강재 캐리지 본체),구매,카탈로그,4,0.3,1.2,lm_block1_FL lm_block1_FR lm_block1_RL lm_block1_RR
+61,1단 H프레임·마스트,2단 LM 레일(프로파일),HIWIN HGR15R L253 (양측 볼전동홈·M4 카운터보어 5개소),구매,강,4,0.387,1.55,lm_rail2_FL lm_rail2_FR lm_rail2_RL lm_rail2_RR
+62,1단 H프레임·마스트,2:1 마스트 시브 U-클레비스 브래킷,"S45C 양면 지지 포크 브래킷, M6 체결",가공,강,4,0.039,0.16,lm_sheave_clevis_FL lm_sheave_clevis_FR lm_sheave_clevis_RL lm_sheave_clevis_RR
+63,1단 H프레임·마스트,2:1 마스트 플랜지 시브(아이들 풀리),"Ø30 플랜지 가이드 풀리(복열 베어링 내장, HTD5M-12)",구매,카탈로그,4,0.16,0.64,lm_sync_roller_FL lm_sync_roller_FR lm_sync_roller_RL lm_sync_roller_RR
+64,1단 H프레임·마스트,마스트 시브 축 핀,Ø8 SCM435 연마축 + 스냅링,가공,강,4,0.01,0.04,lm_roller_pin_FL lm_roller_pin_FR lm_roller_pin_RL lm_roller_pin_RR
+65,1단 H프레임·마스트,2:1 마스트 스트랩 시브 감김부,HTD5M 폭12 PU 스틸코드 벨트,구매,우레탄/PU,4,0.002,0.01,lm_strap_wrap_FL lm_strap_wrap_FR lm_strap_wrap_RL lm_strap_wrap_RR
+66,1단 H프레임·마스트,1단 LM 블록 순환 엔드캡 세트,HIWIN HGH15CA 녹색 순환 캡 ×16,구매,카탈로그,1,0.05,0.05,lm_block1_endcaps
+67,1단 H프레임·마스트,1단 LM 블록 엔드 와이퍼 씰,HIWIN HGH15CA 더블립 방진 씰 ×16,구매,카탈로그,1,0.02,0.02,lm_block1_seals
+68,1단 H프레임·마스트,1단 LM 블록 그리스 니플,황동 M6 그리스 니플 ×4,구매,카탈로그,1,0.02,0.02,lm_block1_nipples
+69,1단 H프레임·마스트,2단 LM 레일·H프레임 체결볼트 세트,SCM435 M4 카운터보어 렌치볼트 ×20 + M6 볼트,구매,강,1,0.004,0.0,lm_stage1_fasteners
+70,상판·2단LM·회전고정,리프트 상판(코너 LM 마스트 관통),"A6061-T6 760x520x15, 선회베어링 탭 + 중앙 스크류 여유홀 Ø32 + 코너 마스트 포켓 4개",가공,알루미늄,1,14.494,14.49,lm_top_plate
+71,상판·2단LM·회전고정,상판 LM 마스트 보호 후드(탑햇),A6061-T6 121x90x66 (방진·끼임 방지 및 상부 캐리지 고정),가공,알루미늄,4,0.586,2.34,lm_hood_FL lm_hood_FR lm_hood_RL lm_hood_RR
+72,상판·2단LM·회전고정,2단 상부 LM 캐리지 플레이트,"S45C 12x44x259, 블록 체결홀 M4×8",가공,강,4,1.074,4.3,lm_carriage2_FL lm_carriage2_FR lm_carriage2_RL lm_carriage2_RR
+73,상판·2단LM·회전고정,2단 LM 블록 세트(개별 2개/열),HIWIN HGH15CA ×2 (강재 캐리지 본체),구매,카탈로그,4,0.3,1.2,lm_block2_FL lm_block2_FR lm_block2_RL lm_block2_RR
+74,상판·2단LM·회전고정,2:1 마스트 벨트 상부 캐리지 클램프,"S45C 벨트 고정 클램프 블록, M5 체결",가공,강,4,0.102,0.41,lm_strap_anchor_top_FL lm_strap_anchor_top_FR lm_strap_anchor_top_RL lm_strap_anchor_top_RR
+75,상판·2단LM·회전고정,2단 LM 블록 순환 엔드캡 세트,HIWIN HGH15CA 녹색 순환 캡 ×16,구매,카탈로그,1,0.05,0.05,lm_block2_endcaps
+76,상판·2단LM·회전고정,2단 LM 블록 엔드 와이퍼 씰,HIWIN HGH15CA 더블립 방진 씰 ×16,구매,카탈로그,1,0.02,0.02,lm_block2_seals
+77,상판·2단LM·회전고정,2단 LM 블록 그리스 니플,황동 M6 그리스 니플 ×4,구매,카탈로그,1,0.02,0.02,lm_block2_nipples
+78,상판·2단LM·회전고정,2단 LM 캐리지·클램프 체결볼트 세트,SCM435 M4×32 + M5×4 렌치볼트,구매,강,1,0.034,0.03,lm_stage2_fasteners
+79,상판·2단LM·회전고정,선회베어링 내륜(고정),"JB/T 2300 011.20.250 (XZWD·LYC 등 표준품): 외경 330급/내경 170/높이 60, 외치 m4 z86 da352, 기어폭 40 — 질량은 형상 추정(카탈로그 확인)",구매,카탈로그,1,11.0,11.0,slewing_inner_ring_fixed
+80,상판·2단LM·회전고정,슬립링 고정자,"후보 Moflon ME2251 (Ø86, 관통 Ø25.4, 1000BASE-T 1ch + 전원·신호 링 10 A) — 전원 48V×2·24V×2 + CAN×2 + E-stop 2ch 회로 구성 확인",구매,카탈로그,1,0.5,0.5,slip_ring_stator
+81,상판·2단LM·회전고정,회전 직교 유성감속기,60□ 직교 유성 1:20 — 후보 Apex Dynamics ABR060-020,구매,카탈로그,1,2.0,2.0,rot_gearhead_RA_1to20
+82,상판·2단LM·회전고정,회전 서보모터,"Kinco SMC60S-0020-30MBK-3DSU (48V 200W, 정격 0.64 Nm, 3000 rpm, 브레이크, 60□ L121) + 드라이브 FD124S급",구매,카탈로그,1,1.4,1.4,rot_servo_200W
+83,상판·2단LM·회전고정,피니언,m4 z15 폭30 S45C 고주파,구매,강,1,0.59,0.59,pinion_gear
+84,상판·2단LM·회전고정,회전 원점 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,home_sensor
+85,상판·2단LM·회전고정,원점 센서 브래킷,SS400,가공,강,1,0.057,0.06,home_sensor_bracket
+86,상판·2단LM·회전고정,피니언 가드,SPCC t1.6 (표시는 t6),가공,강,1,0.17,0.17,pinion_guard
+87,커버,리프트 벨로즈 커버(끼임 방지),"나일론 코팅 직물 주름 벨로즈 792x540 (접힘 ≤ 218, 신장 ≥ 560)",구매,카탈로그,1,2.5,2.5,lift_bellows

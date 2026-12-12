@@ -88,7 +88,7 @@
   <div class="hint">밀기는 레이저 변위센서가 테이블을 감지(높이차 +1~+6 mm, 모서리 거리 ±15 mm)해야 덱 끝을 넘어감. 회전·주행은 익스텐션이 들어가 있을 때만.</div>
 
   <h2>보기</h2>
-  <div class="row"><button data-view="iso">3D</button><button data-view="close">근접</button><button data-view="top">위</button><button data-view="side">옆</button><button data-view="follow" id="vFollow">추적</button></div>
+  <div class="row"><button data-view="iso">3D</button><button data-view="close">근접</button><button data-view="brace">삼각지지·카메라</button><button data-view="lm">익스텐션LM</button><button data-view="top">위</button><button data-view="side">옆</button><button data-view="follow" id="vFollow">추적</button></div>
   <div class="row"><label><input type="checkbox" id="showFov" checked> 카메라 FOV</label><label><input type="checkbox" id="showSweep" checked> 회전 포락원</label><label><input type="checkbox" id="showBellows"> 벨로즈 커버</label><label><input type="checkbox" id="showPeople" checked> 손님</label><label><input type="checkbox" id="showEdges" checked> 외곽선</label></div>
 
   <h2>무게중심 · 전도 여유 (실시간, CAD 질량)</h2>
@@ -620,6 +620,8 @@ document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
   if (v === 'follow') { S.follow = !S.follow; b.classList.toggle('on', S.follow); return; }
   S.follow = false; $('vFollow').classList.remove('on');
   if (v === 'close') { const t = new THREE.Vector3(S.x, 0.85, -S.y); controls.target.copy(t); camera.position.copy(t).add(new THREE.Vector3(1.4, 0.8, 1.5)); return; }
+  if (v === 'brace') { R.root.updateMatrixWorld(true); const t = R.rot.localToWorld(new THREE.Vector3(0.0, 0.36, 0.31)); const c = R.rot.localToWorld(new THREE.Vector3(0.62, 0.58, 0.96)); controls.target.copy(t); camera.position.copy(c); return; }
+  if (v === 'lm') { R.root.updateMatrixWorld(true); const t = R.rot.localToWorld(new THREE.Vector3(-0.08, 0.10, -0.20)); const c = R.rot.localToWorld(new THREE.Vector3(0.38, 0.32, -0.62)); controls.target.copy(t); camera.position.copy(c); return; }
   const V = { iso: [[2.5, 7.0, 8.5], [0, 0.6, 0]], top: [[0, 15, 0.01], [0, 0, 0]], side: [[0, 1.5, 8.5], [0, 0.8, 0]] }[v];
   camera.position.set(...V[0]); controls.target.set(...V[1]); });
 camera.position.set(2.5, 7.0, 8.5); controls.target.set(0, 0.6, 0);

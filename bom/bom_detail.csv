@@ -57,18 +57,25 @@
 56,회전부·컨베이어·비전,스토퍼 로터리 액추에이터,"ROBOTIS DYNAMIXEL XH430-V350-R (24V, RS-485, 28.5×46.5×34) + 기계식 하드스톱",구매,카탈로그,4,0.12,0.48,stopper_actuator_nL stopper_actuator_nR stopper_actuator_pL stopper_actuator_pR
 57,회전부·컨베이어·비전,스토퍼 연장축,Ø8 SUS303,가공,강,4,0.018,0.07,stopper_shaft_nL stopper_shaft_nR stopper_shaft_pL stopper_shaft_pR
 58,회전부·컨베이어·비전,광전센서(끝단 도착),"소형 확산반사형, 가이드 관통 Ø8",구매,카탈로그,2,0.05,0.1,photo_sensor_n photo_sensor_p
-59,회전부·컨베이어·비전,포스트 베이스 브래킷,"SS400 t20 L형 + 거셋, 컨베이어 사이드판 M8×4",가공,강,2,1.568,3.14,mast_base_bracket_L mast_base_bracket_R
+59,회전부·컨베이어·비전,포스트 베이스 브래킷,"SS400 t18 L형 선반 + 양측 삼각 보강리브 t8 + 포스트 클램프, M8×6",가공,강,2,1.846,3.69,mast_base_bracket_L mast_base_bracket_R
 60,회전부·컨베이어·비전,카메라 포스트,알루미늄 프로파일 4040 L855,구매(재단),카탈로그,2,1.248,2.5,camera_post_4040_L camera_post_4040_R
-61,회전부·컨베이어·비전,브레이스 발 브래킷,"A6061 t20 L형, 컨베이어 사이드판 M8×2",가공,알루미늄,4,0.336,1.34,brace_foot_Ln brace_foot_Lp brace_foot_Rn brace_foot_Rp
-62,회전부·컨베이어·비전,카메라 포스트 대각 브레이스,"알루미늄 프로파일 3030 L461, 양끝 45° 커넥터",구매(재단),카탈로그,4,0.378,1.51,camera_brace_Ln camera_brace_Lp camera_brace_Rn camera_brace_Rp
-63,회전부·컨베이어·비전,문형 모서리 거셋,"SS400 t6, M8 T너트 체결",가공,강,4,0.53,2.12,portal_gusset_Ln portal_gusset_Lp portal_gusset_Rn portal_gusset_Rp
-64,회전부·컨베이어·비전,카메라 크로스빔,알루미늄 프로파일 4040 L550,구매(재단),카탈로그,1,0.803,0.8,camera_crossbeam_4040
-65,회전부·컨베이어·비전,카메라 브래킷,"A6061, 틸트 조정",가공,알루미늄,1,0.054,0.05,camera_bracket
-66,회전부·컨베이어·비전,RGB-D 카메라,"Orbbec Gemini 335Le (깊이 FOV 90°×65°, 0.25 m~, GbE M12·IP67, 124×29×50 mm, 220 g)",구매,카탈로그,1,0.22,0.22,rgbd_camera
-67,회전부·컨베이어·비전,회전부 I/O 박스,"CAN I/O, 드럼모터 드라이버, 스토퍼 버스, 단자 (−Y 포스트 외측)",구매/조립,카탈로그,1,1.2,1.2,rot_io_box
-68,회전부·컨베이어·비전,상태 표시등(3색 적층),24V LED 3색 + 부저,구매,카탈로그,5,0.05,0.25,status_light_base status_light_cap status_light_green status_light_red status_light_yellow
-69,컨베이어,평벨트,"PU 폭440 t2.5, 무단 이음",구매,우레탄/PU,1,1.926,1.93,conv_belt_PU
-70,컨베이어(스토퍼),스토퍼 허브,S45C,가공,강,4,0.03,0.12,finger_hub
-71,컨베이어(스토퍼),스토퍼 손가락,S45C 12x12,가공,강,4,0.113,0.45,finger_bar
-72,컨베이어(스토퍼),스토퍼 우레탄 패드,우레탄 Hs90,가공,우레탄/PU,4,0.002,0.01,finger_pad
-73,커버,리프트 벨로즈 커버(끼임 방지),"나일론 코팅 직물 주름 벨로즈 792x540 (리프트 서보 Kinco L158 수용), 접힘 ≤ 200, 신장 ≥ 600",구매,카탈로그,1,2.5,2.5,lift_bellows
+61,회전부·컨베이어·비전,카메라 포스트 삼각 대각 브레이스,"알루미늄 프로파일 3030 L436, 상·하 마이터 밀착 가공 + 양면 거셋 M6 체결",구매(재단),카탈로그,4,0.358,1.43,camera_brace_Ln camera_brace_Lp camera_brace_Rn camera_brace_Rp
+62,회전부·컨베이어·비전,삼각 브레이스 하부 클레비스 발 브래킷,"A6061-T6 일체형 L선반(t18) + 양면 클레비스 거셋(t6) + 전단 스톱립, 사이드판 M8×2 + 브레이스 M6×4",가공,알루미늄,4,0.399,1.6,brace_foot_Ln brace_foot_Lp brace_foot_Rn brace_foot_Rp
+63,회전부·컨베이어·비전,삼각 브레이스 상부 K-거셋 플레이트,"SS400 t6 + 5 mm 단차 보스 일체형, 포스트 M8×3 + 전후 브레이스 M6×4",가공,강,4,0.584,2.34,brace_top_gusset_L_in brace_top_gusset_L_out brace_top_gusset_R_in brace_top_gusset_R_out
+64,회전부·컨베이어·비전,문형 모서리 거셋,"SS400 t6 5각형 거셋, 포스트·크로스빔 M8×5 T너트 체결",가공,강,4,0.688,2.75,portal_gusset_Ln portal_gusset_Lp portal_gusset_Rn portal_gusset_Rp
+65,회전부·컨베이어·비전,문형 내측 90° 코너 브래킷,"다이캐스트 알루미늄 4040 전용 거셋 브래킷 40×40, M8×2",구매,알루미늄,2,0.054,0.11,portal_inner_bracket_L portal_inner_bracket_R
+66,회전부·컨베이어·비전,카메라 크로스빔,알루미늄 프로파일 4040 L550,구매(재단),카탈로그,1,0.803,0.8,camera_crossbeam_4040
+67,회전부·컨베이어·비전,카메라 크로스빔 새들 클램프,"A6061-T6 경질아노다이징, 4040 T슬롯 양면 클램프 M8×4 + 피벗 요크",가공,알루미늄,1,0.268,0.27,camera_beam_saddle
+68,회전부·컨베이어·비전,카메라 틸트 크래들 브래킷,"A6061-T6 U형 크래들, 피치 각도 미세조정 장공 + M8 피벗·M5 잠금 + 카메라 M4×4",가공,알루미늄,1,0.201,0.2,camera_bracket
+69,회전부·컨베이어·비전,카메라 보호 슈라우드 및 M12 커넥터,A5052 t3 측면 보호 가드 + M12 X-coded GbE 직각 커넥터 스트레인릴리프,가공,알루미늄,1,0.096,0.1,camera_visor_guard
+70,회전부·컨베이어·비전,RGB-D 카메라,"Orbbec Gemini 335Le (깊이 FOV 90°×65°, 0.25 m~, GbE M12·IP67, 124×29×50 mm, 220 g)",구매,카탈로그,1,0.22,0.22,rgbd_camera
+71,회전부·컨베이어·비전,회전부 I/O 박스 거치 브래킷,"SS400 t8 상하 브래킷, M6 T너트 체결",가공,강,1,0.244,0.24,rot_io_bracket
+72,회전부·컨베이어·비전,회전부 I/O 박스,"CAN I/O, 드럼모터 드라이버, 스토퍼 버스, 단자 (−Y 포스트 외측)",구매/조립,카탈로그,1,1.2,1.2,rot_io_box
+73,회전부·컨베이어·비전,상태 표시등 거치 브래킷,"A6061 L형 리브 브래킷, 포스트 T슬롯 체결",가공,알루미늄,1,0.031,0.03,status_light_bracket
+74,회전부·컨베이어·비전,카메라 거치대·삼각 브레이스 체결 볼트 세트,SCM435 흑착색 렌치볼트(M8/M6/M5/M4) + 평와셔·T너트 일체,구매,강,1,0.476,0.48,camera_mount_fasteners
+75,회전부·컨베이어·비전,상태 표시등(3색 적층),24V LED 3색 + 부저,구매,카탈로그,5,0.05,0.25,status_light_base status_light_cap status_light_green status_light_red status_light_yellow
+76,컨베이어,평벨트,"PU 폭440 t2.5, 무단 이음",구매,우레탄/PU,1,1.926,1.93,conv_belt_PU
+77,컨베이어(스토퍼),스토퍼 허브,S45C,가공,강,4,0.03,0.12,finger_hub
+78,컨베이어(스토퍼),스토퍼 손가락,S45C 12x12,가공,강,4,0.113,0.45,finger_bar
+79,컨베이어(스토퍼),스토퍼 우레탄 패드,우레탄 Hs90,가공,우레탄/PU,4,0.002,0.01,finger_pad
+80,커버,리프트 벨로즈 커버(끼임 방지),"나일론 코팅 직물 주름 벨로즈 792x540 (리프트 서보 Kinco L158 수용), 접힘 ≤ 200, 신장 ≥ 600",구매,카탈로그,1,2.5,2.5,lift_bellows

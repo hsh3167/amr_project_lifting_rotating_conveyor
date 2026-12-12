@@ -85,7 +85,7 @@
   <div class="row"><button id="spawn">스테이션 A에 물품 생성</button></div>
 
   <h2>보기</h2>
-  <div class="row"><button data-view="iso">3D</button><button data-view="close">근접</button><button data-view="top">위</button><button data-view="side">옆</button><button data-view="follow" id="vFollow">추적</button></div>
+  <div class="row"><button data-view="iso">3D</button><button data-view="close">근접</button><button data-view="brace">삼각지지·카메라</button><button data-view="lm">LM가이드</button><button data-view="top">위</button><button data-view="side">옆</button><button data-view="follow" id="vFollow">추적</button></div>
   <div class="row"><label><input type="checkbox" id="showFov" checked> 카메라 FOV</label><label><input type="checkbox" id="showSweep" checked> 회전 포락원</label><label><input type="checkbox" id="showDock" checked> 도킹 위치</label><label><input type="checkbox" id="showBellows"> 벨로즈 커버</label><label><input type="checkbox" id="showEdges" checked> 외곽선</label></div>
 
   <h2>무게중심 · 전도 여유 (실시간, CAD 질량)</h2>
@@ -265,6 +265,16 @@ function buildRobot() {
     R.wheels.push({ x, y, steer, spin, ang: 0 });
   }
   R.stage1 = inst('lm_stage1'); root.add(R.stage1);
+  // 4코너 2:1 마스트 HTD5M-12 수직 스트랩 양 가닥 (리프트 스트로크에 실시간 연동)
+  R.straps = [];
+  const strapMat = new THREE.MeshStandardMaterial({ color: 0x1c1e22, roughness: 0.72, metalness: 0.06 });
+  for (const sx of [1, -1]) for (const sy of [1, -1]) {
+    const outM = new THREE.Mesh(new THREE.BoxGeometry(0.0022, 1, 0.012), strapMat);
+    const inM = new THREE.Mesh(new THREE.BoxGeometry(0.0022, 1, 0.012), strapMat);
+    outM.castShadow = inM.castShadow = true;
+    root.add(outM, inM);
+    R.straps.push({ sx, sy, outM, inM });
+  }
   R.bellows = new THREE.Mesh(new THREE.BoxGeometry(0.792, 1, 0.54), new THREE.MeshStandardMaterial({ color: 0x33373c, roughness: 0.9, transparent: true, opacity: 0.85 }));
   R.bellows.visible = false; root.add(R.bellows);
   const top = new THREE.Group(); root.add(top); R.top = top; const tfi = inst('lm_top_fixed'); top.add(tfi); R.pinion = makeGearPivot(tfi, 'pinion_gear');
@@ -463,6 +473,12 @@ function applyPose() {
   R.wheels.forEach(wh => { wh.steer.rotation.y = wh.ang; });
   const s = S.liftTop - liftTopMin;
   R.stage1.position.y = s / 2;
+  const zSh = 0.654 + s / 2, zOut0 = 0.436, zIn0 = S.liftTop - 0.177;
+  for (const st of R.straps) {
+    const hOut = Math.max(0.005, zSh - zOut0), hIn = Math.max(0.005, zSh - zIn0), zPos = -st.sy * 0.229;
+    st.outM.scale.y = hOut; st.outM.position.set(st.sx * 0.3199, zOut0 + hOut / 2, zPos);
+    st.inM.scale.y = hIn; st.inM.position.set(st.sx * 0.2881, zIn0 + hIn / 2, zPos);
+  }
   R.top.position.y = S.liftTop;
   R.rot.rotation.y = S.rot * D2R;
   if (R.pinion) R.pinion.rotation.z = -S.rot * D2R * P.rotation.ring_z / P.rotation.pinion_z;
@@ -583,6 +599,8 @@ document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
   if (v === 'follow') { S.follow = !S.follow; b.classList.toggle('on', S.follow); return; }
   S.follow = false; $('vFollow').classList.remove('on');
   if (v === 'close') { const t = new THREE.Vector3(S.x, 0.75, -S.y); controls.target.copy(t); camera.position.copy(t).add(new THREE.Vector3(1.5, 0.75, 1.6)); return; }
+  if (v === 'brace') { R.root.updateMatrixWorld(true); const t = R.rot.localToWorld(new THREE.Vector3(0.08, 0.42, -0.29)); const c = R.rot.localToWorld(new THREE.Vector3(0.68, 0.62, -0.95)); controls.target.copy(t); camera.position.copy(c); return; }
+  if (v === 'lm') { R.root.updateMatrixWorld(true); const t = R.root.localToWorld(new THREE.Vector3(0.31, 0.56 + (S.liftTop - liftTopMin) * 0.5, -0.21)); const c = R.root.localToWorld(new THREE.Vector3(0.72, 0.72 + (S.liftTop - liftTopMin) * 0.5, -0.62)); controls.target.copy(t); camera.position.copy(c); return; }
   camera.position.set(...views[v][0]); controls.target.set(...views[v][1]); });
 $('showFov').onchange = e => R.fov.visible = e.target.checked;
 $('showEdges').onchange = e => Q.setEdges(e.target.checked);

@@ -85,7 +85,7 @@
   <div class="row"><button id="spawn">스테이션 A에 물품 생성</button></div>
 
   <h2>보기</h2>
-  <div class="row"><button data-view="iso">3D</button><button data-view="close">근접</button><button data-view="top">위</button><button data-view="side">옆</button><button data-view="follow" id="vFollow">추적</button></div>
+  <div class="row"><button data-view="iso">3D</button><button data-view="close">근접</button><button data-view="brace">삼각지지·카메라</button><button data-view="top">위</button><button data-view="side">옆</button><button data-view="follow" id="vFollow">추적</button></div>
   <div class="row"><label><input type="checkbox" id="showFov" checked> 카메라 FOV</label><label><input type="checkbox" id="showSweep" checked> 회전 포락원</label><label><input type="checkbox" id="showDock" checked> 도킹 위치</label><label><input type="checkbox" id="showBellows"> 벨로즈 커버</label><label><input type="checkbox" id="showEdges" checked> 외곽선</label></div>
 
   <h2>무게중심 · 전도 여유 (실시간, CAD 질량)</h2>
@@ -589,6 +589,7 @@ document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
   if (v === 'follow') { S.follow = !S.follow; b.classList.toggle('on', S.follow); return; }
   S.follow = false; $('vFollow').classList.remove('on');
   if (v === 'close') { const t = new THREE.Vector3(S.x, 0.75, -S.y); controls.target.copy(t); camera.position.copy(t).add(new THREE.Vector3(1.5, 0.75, 1.6)); return; }
+  if (v === 'brace') { R.root.updateMatrixWorld(true); const t = R.rot.localToWorld(new THREE.Vector3(0.08, 0.42, -0.29)); const c = R.rot.localToWorld(new THREE.Vector3(0.68, 0.62, -0.95)); controls.target.copy(t); camera.position.copy(c); return; }
   camera.position.set(...views[v][0]); controls.target.set(...views[v][1]); });
 $('showFov').onchange = e => R.fov.visible = e.target.checked;
 $('showEdges').onchange = e => Q.setEdges(e.target.checked);

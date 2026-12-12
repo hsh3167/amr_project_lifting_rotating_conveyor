@@ -37,6 +37,8 @@ COL = {
     "stop": (0.98, 0.45, 0.09), "alu": (0.79, 0.81, 0.84), "black": (0.11, 0.11, 0.12), "box": (0.79, 0.60, 0.35),
     "teal": (0.10, 0.83, 0.77), "red": (0.84, 0.16, 0.16), "yellow": (0.96, 0.80, 0.10), "pu": (0.95, 0.55, 0.12),
     "cabinet": (0.30, 0.33, 0.36), "bellows": (0.20, 0.22, 0.24), "lens": (0.05, 0.08, 0.20), "green": (0.20, 0.75, 0.35),
+    "dark_steel": (0.20, 0.22, 0.25), "brass": (0.82, 0.67, 0.26),
+    "hiwin_green": (0.13, 0.52, 0.24), "hiwin_red": (0.76, 0.16, 0.16),
 }
 DENS = {"steel": 7.85, "al": 2.70, "al_profile": 1.10, "al_channel": 0.95, "pu": 1.20}  # g/cm3
 
@@ -64,6 +66,49 @@ def ring_y(x, z, ro, ri, y0, y1):
 
 def ring_z(x, y, ro, ri, z0, z1):
     return cz(x, y, ro, z0, z1) - cz(x, y, ri, z0 - 1, z1 + 1)
+
+
+def plate_xz(pts, y0, y1):
+    """XZ 평면 다각형을 Y 방향 [min, max]로 돌출 (y_dir = (-y) × x = +Z, dir=(0,1,0) 고정)."""
+    ya, yb = min(y0, y1), max(y0, y1)
+    sk = Plane(origin=(0, ya, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * Polygon(*pts, align=None)
+    return extrude(sk, amount=yb - ya, dir=(0, 1, 0))
+
+
+def plate_yz(pts, x0, x1):
+    """YZ 평면 다각형을 X 방향 [min, max]로 돌출."""
+    xa, xb = min(x0, x1), max(x0, x1)
+    sk = Plane(origin=(xa, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * Polygon(*pts, align=None)
+    return extrude(sk, amount=xb - xa, dir=(1, 0, 0))
+
+
+def plate_xy(pts, z0, z1):
+    """XY 평면 다각형을 Z 방향 [min, max]로 돌출."""
+    za, zb = min(z0, z1), max(z0, z1)
+    return extrude(Pos(0, 0, za) * Polygon(*pts, align=None), amount=zb - za)
+
+
+_SHCS_CACHE = {}
+
+
+def shcs(x, y, z, normal, d=8.0, gap=0.05):
+    """소켓 볼트(렌치볼트 헤드 + 평와셔 + 육각 소켓 홈). 체결면 바깥 gap 만큼 띄워 간섭 0 보장."""
+    key = (round(d, 2), round(gap, 3))
+    b = _SHCS_CACHE.get(key)
+    if b is None:
+        rw, tw = d * 0.92, max(1.0, d * 0.18)
+        rh, hh = d * 0.78, d * 0.72
+        rs, hs = d * 0.38, d * 0.40
+        b = (cz(0, 0, rw, gap, gap + tw)
+             + cz(0, 0, rh, gap + tw, gap + tw + hh)
+             - cz(0, 0, rs, gap + tw + hh - hs, gap + tw + hh + 0.5))
+        _SHCS_CACHE[key] = b
+    rot_map = {
+        "+Z": (0, 0, 0), "-Z": (180, 0, 0),
+        "+X": (0, 90, 0), "-X": (0, -90, 0),
+        "+Y": (-90, 0, 0), "-Y": (90, 0, 0),
+    }
+    return Pos(x, y, z) * Rot(*rot_map[normal]) * b
 
 
 # ---- 실제 부품 형상 도우미 (표시 품질용; 외곽 치수는 카탈로그 값)
@@ -509,51 +554,179 @@ def g_rot():
         parts.append(Part(bx(sx * CV["sensor_x"] - 6, sx * CV["sensor_x"] + 6, gi + gt, gi + gt + 16, zb + 15, zb + 35),
                           f"photo_sensor_{'p' if sx > 0 else 'n'}", "green", mass=0.05, ko="광전센서(끝단 도착)",
                           spec="소형 확산반사형, 가이드 관통 Ø8", src="구매"))
-    # 카메라 거치대: 문형 프레임 (4040 포스트 2 + 4040 크로스빔) + 포스트별 전후 3030 대각 브레이스 + 모서리 거셋
+    # 카메라 거치대: 문형 프레임 (4040 포스트 2 + 4040 크로스빔) + 포스트별 전후 3030 삼각 브레이스 + 양면 거셋·클레비스 체결
     MT = CAM["mount"]
     ps, pw = CAM["mast_y"], PROF[MT["post"]]["w"]
     bh_ = PROF[MT["beam"]]["h"]
+    bw_br = PROF[MT["brace"]]["w"]
     cam_z = G.CAM_REL
     cb = CAM["body"]
-    zt0 = G.CAM_ARM_Z0                       # 크로스빔 아랫면
-    zp0 = z_c0 + 25                          # 포스트 아랫면 (베이스 브래킷 윗면)
+    zt0 = G.CAM_ARM_Z0                       # 크로스빔 아랫면 (915)
+    z_top = zt0 + bh_                        # 크로스빔 윗면 (955)
+    zp0 = z_c0 + 25                          # 포스트·삼각 브레이스 지지 선반 윗면 (100)
     xf, zbt = MT["brace_foot_x"], zp0 + MT["brace_top_dz"]
-    zf = z_c0 + 40                           # 브레이스 발 중심선 높이
+    zf = z_c0 + 40                           # 브레이스 하부 핀 기준점 (115, camera_mount.py FE 절점과 동일)
+    fasteners = []
+
     for s, t in ((1, "L"), (-1, "R")):
         y = s * ps
         y_in, y_out = s * (ps - pw / 2), s * (ps + pw / 2)
-        base = (bx(-45, 45, *sorted((s * Wc / 2, s * (Wc / 2 + 12))), z_c0 + 5, side_top)
-                + bx(-45, 45, *sorted((s * Wc / 2, y_out + s * 8)), z_c0 + 5, zp0))
+        yn_out = "+Y" if s > 0 else "-Y"
+        yn_in = "-Y" if s > 0 else "+Y"
+
+        # 1) 포스트 베이스 브래킷: 컨베이어 사이드판 체결판 + 수평 선반 + 양측 삼각 보강 거셋 리브 + 포스트 고정 슈/앵글
+        base = (bx(-46, 46, *sorted((s * Wc / 2, s * (Wc / 2 + 12))), z_c0 + 7, side_top - 4)
+                + bx(-46, 46, *sorted((s * Wc / 2, y_out + s * 8)), z_c0 + 7, zp0)
+                + bx(-18, 18, *sorted((s * (Wc / 2 + 12), s * (ps - pw / 2 - 0.1))), zp0, zp0 + 36)
+                + bx(-18, 18, *sorted((s * (ps + pw / 2 + 0.1), y_out + s * 6)), zp0, zp0 + 36))
+        rib_pts = [(s * (Wc / 2 + 12), zp0), (s * (Wc / 2 + 12), side_top - 10),
+                   (s * (Wc / 2 + 22), side_top - 10), (y_out + s * 6, zp0 + 8), (y_out + s * 6, zp0)]
+        base = base + plate_yz(rib_pts, -46, -38) + plate_yz(rib_pts, 38, 46)
         parts.append(Part(base, f"mast_base_bracket_{t}", "steel", "steel", ko="포스트 베이스 브래킷",
-                          spec="SS400 t20 L형 + 거셋, 컨베이어 사이드판 M8×4"))
-        post, Lp = tslot((0, y, zp0), (0, y, zt0 + bh_), MT["post"])
+                          spec="SS400 t18 L형 선반 + 양측 삼각 보강리브 t8 + 포스트 클램프, M8×6"))
+        for bx_p in (-28, 28):
+            for bz_p in (118, 156):
+                fasteners.append(shcs(bx_p, s * (Wc / 2 + 12), bz_p, yn_out, d=8))
+        fasteners.append(shcs(0, y_out + s * 6, zp0 + 20, yn_out, d=8))
+
+        # 2) 수직 4040 포스트
+        post, Lp = tslot((0, y, zp0), (0, y, z_top), MT["post"])
         parts.append(Part(post, f"camera_post_{MT['post']}_{t}", "alu", mass=prof_kg(MT["post"], Lp), ko="카메라 포스트",
                           spec=f"알루미늄 프로파일 {MT['post']} L{Lp:.0f}", src="구매(재단)"))
+
+        # 3) 전후 삼각 브레이스 발 브래킷(양면 클레비스 거셋 + 전단 스톱 립) 및 마이터 밀착 3030 대각 브레이스
         for sx in (1, -1):
-            foot = bx(sx * xf - 28, sx * xf + 28, *sorted((s * Wc / 2, y_out + s * 8)), z_c0 + 5, z_c0 + 25)
-            foot = foot + bx(sx * xf - 28, sx * xf + 28, *sorted((s * Wc / 2, s * (Wc / 2 + 12))), z_c0 + 5, side_top)
-            parts.append(Part(foot, f"brace_foot_{t}{'p' if sx > 0 else 'n'}", "steel", "al", ko="브레이스 발 브래킷",
-                              spec="A6061 t20 L형, 컨베이어 사이드판 M8×2"))
-            br, Lb = tslot((0, y, zbt), (sx * xf, y, zf), MT["brace"], xdir=(0, 1, 0))
-            br = br - bx(-pw / 2, pw / 2, y - pw, y + pw, zp0, zt0 + bh_) - bx(sx * xf - 40, sx * xf + 40, y - pw, y + pw, z_c0, z_c0 + 25)
-            parts.append(Part(br, f"camera_brace_{t}{'p' if sx > 0 else 'n'}", "alu", mass=prof_kg(MT["brace"], Lb),
-                              ko="카메라 포스트 대각 브레이스", spec=f"알루미늄 프로파일 {MT['brace']} L{Lb:.0f}, 양끝 45° 커넥터", src="구매(재단)"))
-        for sx in (1, -1):                   # 모서리 거셋 (포스트-크로스빔, 양면)
-            xg0, xg1 = (pw / 2, pw / 2 + 6) if sx > 0 else (-pw / 2 - 6, -pw / 2)
-            tri = Polygon((y_out, zt0 + bh_), (y_out, zt0 - 110), (s * (ps - pw / 2 - 110), zt0 + bh_), align=None)
-            g = Plane(origin=(xg0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * tri
-            parts.append(Part(extrude(g, amount=xg1 - xg0, dir=(1, 0, 0)), f"portal_gusset_{t}{'p' if sx > 0 else 'n'}", "steel", "steel",
-                              ko="문형 모서리 거셋", spec="SS400 t6, M8 T너트 체결"))
+            ptg = f"{t}{'p' if sx > 0 else 'n'}"
+            # 대각 브레이스 중심선(P_top → P_pin)을 충분히 연장한 뒤 포스트 측면(|X|=20)과 하부 선반 상면(Z=zp0)에 완전 밀착 절단
+            p_top_v = Vector(0.0, y, zbt)
+            p_pin_v = Vector(sx * xf, y, zf)
+            u_br = (p_pin_v - p_top_v).normalized()
+            br, _ = tslot(tuple(p_top_v - 45.0 * u_br), tuple(p_pin_v + 55.0 * u_br), MT["brace"], xdir=(0, 1, 0))
+            x_cut = (-80.0, pw / 2) if sx > 0 else (-pw / 2, 80.0)
+            br = (br
+                  - bx(x_cut[0], x_cut[1], y - pw, y + pw, zbt - 160, zbt + 70)
+                  - bx(sx * xf - 95, sx * xf + 95, y - pw, y + pw, z_c0 - 30, zp0))
+            Lb_true = math.hypot(420.0 * xf / (zbt - zf) - pw / 2, (zbt - (pw / 2) * (zbt - zf) / xf) - zp0)
+            parts.append(Part(br, f"camera_brace_{ptg}", "alu", mass=prof_kg(MT["brace"], Lb_true),
+                              ko="카메라 포스트 삼각 대각 브레이스",
+                              spec=f"알루미늄 프로파일 {MT['brace']} L{Lb_true:.0f}, 상·하 마이터 밀착 가공 + 양면 거셋 M6 체결", src="구매(재단)"))
+
+            # 하부 발 브래킷: 선반(Z 82..100) + 사이드판 플랜지(Z 82..130, t8) + 내·외측 양면 클레비스 거셋 볼 + 전단 방지 토 스톱
+            y_br_in = s * (ps - bw_br / 2)
+            y_br_out = s * (ps + bw_br / 2)
+            foot = (bx(*sorted((sx * 174, sx * 260)), *sorted((s * Wc / 2, s * 322)), z_c0 + 7, zp0)
+                    + bx(*sorted((sx * 174, sx * 260)), *sorted((s * Wc / 2, s * (Wc / 2 + 8))), z_c0 + 7, z_c0 + 55)
+                    + bx(*sorted((sx * 192, sx * 198)), *sorted((s * (Wc / 2 + 8), y_br_in - s * 6.0)), zp0, z_c0 + 55)
+                    + plate_xz([(sx * 192, zp0), (sx * 243, zp0), (sx * 216, zp0 + 56), (sx * 192, zp0 + 56)],
+                               y_br_in - s * 6.0, y_br_in - s * 0.1)
+                    + plate_xz([(sx * 192, zp0), (sx * 248, zp0), (sx * 218, zp0 + 56), (sx * 192, zp0 + 56)],
+                               y_br_out + s * 0.1, y_br_out + s * 6.0)
+                    + bx(*sorted((sx * 192, sx * 198)), *sorted((y_br_out + s * 6.0, s * 322)), zp0, zp0 + 22)
+                    + bx(*sorted((sx * 243, sx * 249)), *sorted((y_br_out + s * 6.0, s * 322)), zp0, zp0 + 18)
+                    + bx(*sorted((sx * 245.4, sx * 256)), *sorted((y_br_in - s * 0.1, y_br_out + s * 0.1)), zp0, zp0 + 9))
+            parts.append(Part(foot, f"brace_foot_{ptg}", "steel", "al", ko="삼각 브레이스 하부 클레비스 발 브래킷",
+                              spec="A6061-T6 일체형 L선반(t18) + 양면 클레비스 거셋(t6) + 전단 스톱립, 사이드판 M8×2 + 브레이스 M6×4"))
+            for fx_b in (182, 252):
+                fasteners.append(shcs(sx * fx_b, s * (Wc / 2 + 8), z_c0 + 38, yn_out, d=8))
+            for bx_c, bz_c in ((220.0, 115.0), (205.0, 142.6)):
+                fasteners.append(shcs(sx * bx_c, y_br_out + s * 6.0, bz_c, yn_out, d=6))
+                fasteners.append(shcs(sx * bx_c, y_br_in - s * 6.0, bz_c, yn_in, d=6))
+
+        # 4) 상부 브레이스-포스트 일체형 K-거셋 플레이트 (내·외측 양면, 4040↔3030 5 mm 단차 패드 일체형)
+        k_pts = [(-20, 526), (20, 526), (58, 444), (58, 384), (20, 442), (-20, 442), (-58, 384), (-58, 444)]
+        for side_tag, y_g0, y_g1, y_p0, y_p1, n_dir in (
+            ("out", s * 315.1, s * 321.0, s * 310.1, s * 315.1, yn_out),
+            ("in", s * 269.0, s * 274.9, s * 274.9, s * 279.9, yn_in),
+        ):
+            kgus = plate_xz(k_pts, y_g0, y_g1)
+            for sx in (1, -1):
+                pad_pts = [(sx * 20.2, 513), (sx * 58, 443), (sx * 58, 385), (sx * 20.2, 453)]
+                kgus = kgus + plate_xz(pad_pts, y_p0, y_p1)
+            parts.append(Part(kgus, f"brace_top_gusset_{t}_{side_tag}", "steel", "steel",
+                              ko="삼각 브레이스 상부 K-거셋 플레이트",
+                              spec="SS400 t6 + 5 mm 단차 보스 일체형, 포스트 M8×3 + 전후 브레이스 M6×4"))
+            y_face = y_g1 if side_tag == "out" else y_g0
+            for kz in (456, 486, 516):
+                fasteners.append(shcs(0, y_face, kz, n_dir, d=8))
+            for sx in (1, -1):
+                for kx, kz in ((32.0, 461.1), (48.0, 431.6)):
+                    fasteners.append(shcs(sx * kx, y_face, kz, n_dir, d=6))
+
+        # 5) 문형 상단 모서리 거셋(외측 양면 t6) + 내측 4040 직각 다이캐스트 브래킷
+        p_pts = [(y_out, z_top), (y_out, zt0 - 100), (y_in, zt0 - 100), (s * (ps - pw / 2 - 100), zt0), (s * (ps - pw / 2 - 100), z_top)]
+        for sx in (1, -1):
+            xg0, xg1 = (pw / 2 + 0.1, pw / 2 + 6.1) if sx > 0 else (-pw / 2 - 6.1, -pw / 2 - 0.1)
+            parts.append(Part(plate_yz(p_pts, xg0, xg1), f"portal_gusset_{t}{'p' if sx > 0 else 'n'}", "steel", "steel",
+                              ko="문형 모서리 거셋", spec="SS400 t6 5각형 거셋, 포스트·크로스빔 M8×5 T너트 체결"))
+            xf_face = xg1 if sx > 0 else xg0
+            xn_dir = "+X" if sx > 0 else "-X"
+            for gy_b, gz_b in ((y, z_top - 20), (y, zt0 - 35), (y, zt0 - 80), (s * (ps - pw / 2 - 35), z_top - 20), (s * (ps - pw / 2 - 80), z_top - 20)):
+                fasteners.append(shcs(xf_face, gy_b, gz_b, xn_dir, d=8))
+
+        icb = (bx(-18, 18, *sorted((s * (ps - pw / 2 - 40), s * (ps - pw / 2 - 0.1))), zt0 - 6.1, zt0 - 0.1)
+               + bx(-18, 18, *sorted((s * (ps - pw / 2 - 6.1), s * (ps - pw / 2 - 0.1))), zt0 - 40, zt0 - 0.1))
+        ic_pts = [(s * (ps - pw / 2 - 0.1), zt0 - 0.1), (s * (ps - pw / 2 - 40), zt0 - 0.1), (s * (ps - pw / 2 - 0.1), zt0 - 40)]
+        icb = icb + plate_yz(ic_pts, -18, -13) + plate_yz(ic_pts, 13, 18)
+        parts.append(Part(icb, f"portal_inner_bracket_{t}", "alu", "al", ko="문형 내측 90° 코너 브래킷",
+                          spec="다이캐스트 알루미늄 4040 전용 거셋 브래킷 40×40, M8×2", src="구매"))
+
+    # 6) 크로스빔 + 다중 부품 정밀 카메라 마운트 (새들 클램프 + 틸트 크래들 + 보호 바이저·커넥터 + 체결 볼트류)
     beam, Lc_ = tslot((0, -(ps - pw / 2), zt0 + bh_ / 2), (0, ps - pw / 2, zt0 + bh_ / 2), MT["beam"])
     parts.append(Part(beam, f"camera_crossbeam_{MT['beam']}", "alu", mass=prof_kg(MT["beam"], Lc_), ko="카메라 크로스빔",
                       spec=f"알루미늄 프로파일 {MT['beam']} L{Lc_:.0f}", src="구매(재단)"))
+
+    zc_top = cam_z + cb[2]                   # 카메라 상면 (905)
+    saddle = (bx(-28, 28, -56, 56, zt0 - 5.0, zt0 - 0.1)
+              + bx(-26, -20.1, -56, 56, zt0 - 5.0, z_top - 4.0)
+              + bx(20.1, 26, -56, 56, zt0 - 5.0, z_top - 4.0))
+    for sy in (1, -1):
+        ear = bx(-18, 18, *sorted((sy * 46.0, sy * 54.0)), zc_top - 17.0, zt0 - 5.0) + cy(0, zc_top - 17.0, 18, *sorted((sy * 46.0, sy * 54.0)))
+        saddle = saddle + ear
+        for sx in (1, -1):
+            fasteners.append(shcs(sx * 26.0, sy * 38.0, zt0 + bh_ / 2, "+X" if sx > 0 else "-X", d=8))
+        fasteners.append(shcs(0, sy * 54.0, zc_top - 17.0, "+Y" if sy > 0 else "-Y", d=8))
+        fasteners.append(shcs(11, sy * 54.0, zc_top - 9.0, "+Y" if sy > 0 else "-Y", d=5))
+
+    cradle = (bx(-64, 64, -18.5, 18.5, zc_top + 0.1, zt0 - 5.4)
+              + bx(-16, 16, -45.8, 45.8, zc_top + 0.1, zt0 - 5.4))
+    for sy in (1, -1):
+        arm_c = bx(-16, 16, *sorted((sy * 38.0, sy * 45.8)), zc_top - 27.0, zt0 - 5.4)
+        cradle = cradle + arm_c
+        for sx in (1, -1):
+            cradle = cradle + bx(*sorted((sx * 48, sx * 68)), *sorted((sy * 14.6, sy * 18.5)), cam_z + 4.0, zc_top + 0.1)
+    for sx in (1, -1):
+        cradle = cradle + bx(*sorted((sx * 62.1, sx * 68.0)), -18.5, 18.5, cam_z + 4.0, zt0 - 5.4)
+        for sy in (1, -1):
+            fasteners.append(shcs(sx * 38.0, sy * 9.0, zt0 - 5.4, "+Z", d=4))
+
+    visor = (bx(-68, 68, -21.6, -18.6, cam_z + 2.5, zc_top - 8.0)
+             + bx(-68, 68, 18.6, 21.6, cam_z + 2.5, zc_top - 8.0)
+             + cz(-44, 0, 6.5, zt0 - 5.3, zc_top + 17.0)
+             + cy(-44, zc_top + 14.5, 4.8, -28.0, -6.0))
+
+    light_brk = (bx(-16, 16, ps + pw / 2 + 0.1, ps + pw / 2 + 31.0, zbt + 32.0, zbt + 40.0)
+                 + plate_yz([(ps + pw / 2 + 0.1, zbt + 32.0), (ps + pw / 2 + 28.0, zbt + 32.0), (ps + pw / 2 + 0.1, zbt + 10.0)], -6, 6))
+    for sx_l in (-1, 1):
+        fasteners.append(shcs(sx_l * 11.0, ps + pw / 2 + 18.0, zbt + 32.0, "-Z", d=4))
+
+    io_brk = (bx(-45, 45, -(ps + pw / 2 + 22.0), -(ps + pw / 2 + 0.1), zp0 + 112.0, zp0 + 119.9)
+              + bx(-45, 45, -(ps + pw / 2 + 22.0), -(ps + pw / 2 + 0.1), zp0 + 190.1, zp0 + 198.0))
+
     parts += [
-        Part(bx(-25, 25, -20, 20, cam_z + cb[2], zt0), "camera_bracket", "steel", "al", ko="카메라 브래킷", spec="A6061, 틸트 조정"),
+        Part(saddle, "camera_beam_saddle", "steel", "al", ko="카메라 크로스빔 새들 클램프",
+             spec="A6061-T6 경질아노다이징, 4040 T슬롯 양면 클램프 M8×4 + 피벗 요크"),
+        Part(cradle, "camera_bracket", "alu", "al", ko="카메라 틸트 크래들 브래킷",
+             spec="A6061-T6 U형 크래들, 피치 각도 미세조정 장공 + M8 피벗·M5 잠금 + 카메라 M4×4"),
+        Part(visor, "camera_visor_guard", "dark_steel", "al", ko="카메라 보호 슈라우드 및 M12 커넥터",
+             spec="A5052 t3 측면 보호 가드 + M12 X-coded GbE 직각 커넥터 스트레인릴리프"),
         Part(Pos(0, 0, cam_z + cb[2] / 2) * rgbd_body(), "rgbd_camera", "black", mass=CAM["mass"], ko="RGB-D 카메라",
              spec=CAM["type"], src="구매"),
-        # 회전부 I/O 박스: −Y 포스트 외측 (브레이스와 간섭 회피)
-        Part(bx(-60, 60, -(ps + pw / 2 + 45), -(ps + pw / 2), zp0 + 120, zp0 + 190), "rot_io_box", "cabinet", mass=1.2,
+        Part(io_brk, "rot_io_bracket", "steel", "steel", ko="회전부 I/O 박스 거치 브래킷", spec="SS400 t8 상하 브래킷, M6 T너트 체결"),
+        Part(bx(-60, 60, -(ps + pw / 2 + 45), -(ps + pw / 2 + 0.2), zp0 + 120, zp0 + 190), "rot_io_box", "cabinet", mass=1.2,
              ko="회전부 I/O 박스", spec="CAN I/O, 드럼모터 드라이버, 스토퍼 버스, 단자 (−Y 포스트 외측)", src="구매/조립"),
+        Part(light_brk, "status_light_bracket", "steel", "al", ko="상태 표시등 거치 브래킷", spec="A6061 L형 리브 브래킷, 포스트 T슬롯 체결"),
+        Part(Compound(children=fasteners), "camera_mount_fasteners", "dark_steel", "steel",
+             ko="카메라 거치대·삼각 브레이스 체결 볼트 세트", spec="SCM435 흑착색 렌치볼트(M8/M6/M5/M4) + 평와셔·T너트 일체", src="구매"),
     ]
     for (seg, col, tag) in status_tower(0, ps + pw / 2 + 16, zbt + 40):
         parts.append(Part(seg, f"status_light_{tag}", col, mass=0.05, ko="상태 표시등(3색 적층)", spec="24V LED 3색 + 부저", src="구매"))
@@ -670,9 +843,25 @@ def overlap(a, b, tol=0.05):
 MESH_PAIRS = [{"slewing_outer_ring_gear", "pinion_gear"}]   # 물림 기어쌍 (치형 근사라 체적 검사에서 제외)
 
 
+def _sub_solids(s, b_top):
+    ss = s.solids()
+    if len(ss) <= 1:
+        return [(s, b_top)]
+    return [(sub, bbox_of(sub)) for sub in ss]
+
+
 def interferences(items, only_moving=False, rigid_pairs_done=None):
-    """모든 부품 쌍 교차 체적 (> 1 mm3). 같은 강체(인스턴스) 내부 쌍은 rigid_pairs_done 에 한 번만."""
+    """모든 부품 쌍 교차 체적 (> 1 mm3). 다중 솔리드 Compound는 충돌 후보일 때만 지연 분해해 고속 검사."""
     sol = [(g, inst, p.label, s, bbox_of(s)) for g, inst, p, s in items]
+    sub_cache = {}
+
+    def get_subs(idx, s, b_top):
+        res = sub_cache.get(idx)
+        if res is None:
+            res = _sub_solids(s, b_top)
+            sub_cache[idx] = res
+        return res
+
     hits, n_bool = [], 0
     for i in range(len(sol)):
         for j in range(i + 1, len(sol)):
@@ -685,9 +874,15 @@ def interferences(items, only_moving=False, rigid_pairs_done=None):
                 rigid_pairs_done.add((ii.split("_")[0], li, lj))
             if not overlap(bi, bj) or {li, lj} in MESH_PAIRS:
                 continue
-            n_bool += 1
-            r = si & sj
-            v = r.volume if r is not None else 0.0
+            v = 0.0
+            for sa, ba in get_subs(i, si, bi):
+                for sb, bb in get_subs(j, sj, bj):
+                    if not overlap(ba, bb):
+                        continue
+                    n_bool += 1
+                    r = sa & sb
+                    if r is not None:
+                        v += r.volume
             if v > 1.0:
                 hits.append({"a": f"{ii}/{li}", "b": f"{ij}/{lj}", "volume_mm3": round(v, 1)})
     return hits, n_bool

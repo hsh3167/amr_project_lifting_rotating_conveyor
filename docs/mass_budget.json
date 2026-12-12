@@ -80,13 +80,13 @@
    "Izz_kgm2": 1.7532
   },
   "rot": {
-   "mass": 60.686,
+   "mass": 65.752,
    "cg_local": [
-    19.8,
-    -4.9,
-    164.3
+    18.3,
+    -5.6,
+    190.5
    ],
-   "Izz_kgm2": 3.9566
+   "Izz_kgm2": 4.345
   },
   "belt": {
    "mass": 1.926,
@@ -1085,10 +1085,10 @@
    "group": "rot",
    "label": "mast_base_bracket_L",
    "ko": "포스트 베이스 브래킷",
-   "spec": "SS400 t20 L형 + 거셋, 컨베이어 사이드판 M8×4",
+   "spec": "SS400 t18 L형 선반 + 양측 삼각 보강리브 t8 + 포스트 클램프, M8×6",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 1.568
+   "mass_kg": 1.846
   },
   {
    "group": "rot",
@@ -1101,66 +1101,93 @@
   },
   {
    "group": "rot",
-   "label": "brace_foot_Lp",
-   "ko": "브레이스 발 브래킷",
-   "spec": "A6061 t20 L형, 컨베이어 사이드판 M8×2",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.336
-  },
-  {
-   "group": "rot",
    "label": "camera_brace_Lp",
-   "ko": "카메라 포스트 대각 브레이스",
-   "spec": "알루미늄 프로파일 3030 L461, 양끝 45° 커넥터",
+   "ko": "카메라 포스트 삼각 대각 브레이스",
+   "spec": "알루미늄 프로파일 3030 L436, 상·하 마이터 밀착 가공 + 양면 거셋 M6 체결",
    "src": "구매(재단)",
    "material": "카탈로그",
-   "mass_kg": 0.378
+   "mass_kg": 0.358
   },
   {
    "group": "rot",
-   "label": "brace_foot_Ln",
-   "ko": "브레이스 발 브래킷",
-   "spec": "A6061 t20 L형, 컨베이어 사이드판 M8×2",
+   "label": "brace_foot_Lp",
+   "ko": "삼각 브레이스 하부 클레비스 발 브래킷",
+   "spec": "A6061-T6 일체형 L선반(t18) + 양면 클레비스 거셋(t6) + 전단 스톱립, 사이드판 M8×2 + 브레이스 M6×4",
    "src": "가공",
    "material": "al",
-   "mass_kg": 0.336
+   "mass_kg": 0.399
   },
   {
    "group": "rot",
    "label": "camera_brace_Ln",
-   "ko": "카메라 포스트 대각 브레이스",
-   "spec": "알루미늄 프로파일 3030 L461, 양끝 45° 커넥터",
+   "ko": "카메라 포스트 삼각 대각 브레이스",
+   "spec": "알루미늄 프로파일 3030 L436, 상·하 마이터 밀착 가공 + 양면 거셋 M6 체결",
    "src": "구매(재단)",
    "material": "카탈로그",
-   "mass_kg": 0.378
+   "mass_kg": 0.358
+  },
+  {
+   "group": "rot",
+   "label": "brace_foot_Ln",
+   "ko": "삼각 브레이스 하부 클레비스 발 브래킷",
+   "spec": "A6061-T6 일체형 L선반(t18) + 양면 클레비스 거셋(t6) + 전단 스톱립, 사이드판 M8×2 + 브레이스 M6×4",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.399
+  },
+  {
+   "group": "rot",
+   "label": "brace_top_gusset_L_out",
+   "ko": "삼각 브레이스 상부 K-거셋 플레이트",
+   "spec": "SS400 t6 + 5 mm 단차 보스 일체형, 포스트 M8×3 + 전후 브레이스 M6×4",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.584
+  },
+  {
+   "group": "rot",
+   "label": "brace_top_gusset_L_in",
+   "ko": "삼각 브레이스 상부 K-거셋 플레이트",
+   "spec": "SS400 t6 + 5 mm 단차 보스 일체형, 포스트 M8×3 + 전후 브레이스 M6×4",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.584
   },
   {
    "group": "rot",
    "label": "portal_gusset_Lp",
    "ko": "문형 모서리 거셋",
-   "spec": "SS400 t6, M8 T너트 체결",
+   "spec": "SS400 t6 5각형 거셋, 포스트·크로스빔 M8×5 T너트 체결",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.53
+   "mass_kg": 0.688
   },
   {
    "group": "rot",
    "label": "portal_gusset_Ln",
    "ko": "문형 모서리 거셋",
-   "spec": "SS400 t6, M8 T너트 체결",
+   "spec": "SS400 t6 5각형 거셋, 포스트·크로스빔 M8×5 T너트 체결",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.53
+   "mass_kg": 0.688
+  },
+  {
+   "group": "rot",
+   "label": "portal_inner_bracket_L",
+   "ko": "문형 내측 90° 코너 브래킷",
+   "spec": "다이캐스트 알루미늄 4040 전용 거셋 브래킷 40×40, M8×2",
+   "src": "구매",
+   "material": "al",
+   "mass_kg": 0.054
   },
   {
    "group": "rot",
    "label": "mast_base_bracket_R",
    "ko": "포스트 베이스 브래킷",
-   "spec": "SS400 t20 L형 + 거셋, 컨베이어 사이드판 M8×4",
+   "spec": "SS400 t18 L형 선반 + 양측 삼각 보강리브 t8 + 포스트 클램프, M8×6",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 1.568
+   "mass_kg": 1.846
   },
   {
    "group": "rot",
@@ -1173,57 +1200,84 @@
   },
   {
    "group": "rot",
-   "label": "brace_foot_Rp",
-   "ko": "브레이스 발 브래킷",
-   "spec": "A6061 t20 L형, 컨베이어 사이드판 M8×2",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.336
-  },
-  {
-   "group": "rot",
    "label": "camera_brace_Rp",
-   "ko": "카메라 포스트 대각 브레이스",
-   "spec": "알루미늄 프로파일 3030 L461, 양끝 45° 커넥터",
+   "ko": "카메라 포스트 삼각 대각 브레이스",
+   "spec": "알루미늄 프로파일 3030 L436, 상·하 마이터 밀착 가공 + 양면 거셋 M6 체결",
    "src": "구매(재단)",
    "material": "카탈로그",
-   "mass_kg": 0.378
+   "mass_kg": 0.358
   },
   {
    "group": "rot",
-   "label": "brace_foot_Rn",
-   "ko": "브레이스 발 브래킷",
-   "spec": "A6061 t20 L형, 컨베이어 사이드판 M8×2",
+   "label": "brace_foot_Rp",
+   "ko": "삼각 브레이스 하부 클레비스 발 브래킷",
+   "spec": "A6061-T6 일체형 L선반(t18) + 양면 클레비스 거셋(t6) + 전단 스톱립, 사이드판 M8×2 + 브레이스 M6×4",
    "src": "가공",
    "material": "al",
-   "mass_kg": 0.336
+   "mass_kg": 0.399
   },
   {
    "group": "rot",
    "label": "camera_brace_Rn",
-   "ko": "카메라 포스트 대각 브레이스",
-   "spec": "알루미늄 프로파일 3030 L461, 양끝 45° 커넥터",
+   "ko": "카메라 포스트 삼각 대각 브레이스",
+   "spec": "알루미늄 프로파일 3030 L436, 상·하 마이터 밀착 가공 + 양면 거셋 M6 체결",
    "src": "구매(재단)",
    "material": "카탈로그",
-   "mass_kg": 0.378
+   "mass_kg": 0.358
+  },
+  {
+   "group": "rot",
+   "label": "brace_foot_Rn",
+   "ko": "삼각 브레이스 하부 클레비스 발 브래킷",
+   "spec": "A6061-T6 일체형 L선반(t18) + 양면 클레비스 거셋(t6) + 전단 스톱립, 사이드판 M8×2 + 브레이스 M6×4",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.399
+  },
+  {
+   "group": "rot",
+   "label": "brace_top_gusset_R_out",
+   "ko": "삼각 브레이스 상부 K-거셋 플레이트",
+   "spec": "SS400 t6 + 5 mm 단차 보스 일체형, 포스트 M8×3 + 전후 브레이스 M6×4",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.584
+  },
+  {
+   "group": "rot",
+   "label": "brace_top_gusset_R_in",
+   "ko": "삼각 브레이스 상부 K-거셋 플레이트",
+   "spec": "SS400 t6 + 5 mm 단차 보스 일체형, 포스트 M8×3 + 전후 브레이스 M6×4",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.584
   },
   {
    "group": "rot",
    "label": "portal_gusset_Rp",
    "ko": "문형 모서리 거셋",
-   "spec": "SS400 t6, M8 T너트 체결",
+   "spec": "SS400 t6 5각형 거셋, 포스트·크로스빔 M8×5 T너트 체결",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.53
+   "mass_kg": 0.688
   },
   {
    "group": "rot",
    "label": "portal_gusset_Rn",
    "ko": "문형 모서리 거셋",
-   "spec": "SS400 t6, M8 T너트 체결",
+   "spec": "SS400 t6 5각형 거셋, 포스트·크로스빔 M8×5 T너트 체결",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.53
+   "mass_kg": 0.688
+  },
+  {
+   "group": "rot",
+   "label": "portal_inner_bracket_R",
+   "ko": "문형 내측 90° 코너 브래킷",
+   "spec": "다이캐스트 알루미늄 4040 전용 거셋 브래킷 40×40, M8×2",
+   "src": "구매",
+   "material": "al",
+   "mass_kg": 0.054
   },
   {
    "group": "rot",
@@ -1236,12 +1290,30 @@
   },
   {
    "group": "rot",
-   "label": "camera_bracket",
-   "ko": "카메라 브래킷",
-   "spec": "A6061, 틸트 조정",
+   "label": "camera_beam_saddle",
+   "ko": "카메라 크로스빔 새들 클램프",
+   "spec": "A6061-T6 경질아노다이징, 4040 T슬롯 양면 클램프 M8×4 + 피벗 요크",
    "src": "가공",
    "material": "al",
-   "mass_kg": 0.054
+   "mass_kg": 0.268
+  },
+  {
+   "group": "rot",
+   "label": "camera_bracket",
+   "ko": "카메라 틸트 크래들 브래킷",
+   "spec": "A6061-T6 U형 크래들, 피치 각도 미세조정 장공 + M8 피벗·M5 잠금 + 카메라 M4×4",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.201
+  },
+  {
+   "group": "rot",
+   "label": "camera_visor_guard",
+   "ko": "카메라 보호 슈라우드 및 M12 커넥터",
+   "spec": "A5052 t3 측면 보호 가드 + M12 X-coded GbE 직각 커넥터 스트레인릴리프",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.096
   },
   {
    "group": "rot",
@@ -1254,12 +1326,39 @@
   },
   {
    "group": "rot",
+   "label": "rot_io_bracket",
+   "ko": "회전부 I/O 박스 거치 브래킷",
+   "spec": "SS400 t8 상하 브래킷, M6 T너트 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.244
+  },
+  {
+   "group": "rot",
    "label": "rot_io_box",
    "ko": "회전부 I/O 박스",
    "spec": "CAN I/O, 드럼모터 드라이버, 스토퍼 버스, 단자 (−Y 포스트 외측)",
    "src": "구매/조립",
    "material": "카탈로그",
    "mass_kg": 1.2
+  },
+  {
+   "group": "rot",
+   "label": "status_light_bracket",
+   "ko": "상태 표시등 거치 브래킷",
+   "spec": "A6061 L형 리브 브래킷, 포스트 T슬롯 체결",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.031
+  },
+  {
+   "group": "rot",
+   "label": "camera_mount_fasteners",
+   "ko": "카메라 거치대·삼각 브레이스 체결 볼트 세트",
+   "spec": "SCM435 흑착색 렌치볼트(M8/M6/M5/M4) + 평와셔·T너트 일체",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.476
   },
   {
    "group": "rot",

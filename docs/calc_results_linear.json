@@ -38,47 +38,47 @@
   "linear_lift": {
     "load_factor": 1.3,
     "uneven_factor": 1.25,
-    "W_top_kg": 152.0,
+    "W_top_kg": 157.1,
     "cases": [
       {
         "case": "중앙",
-        "F_corner_N": 706,
-        "F_screw_N": 1641
+        "F_corner_N": 735,
+        "F_screw_N": 1707
       },
       {
         "case": "스토퍼 정지(+)",
-        "F_corner_N": 719,
-        "F_screw_N": 1669
+        "F_corner_N": 748,
+        "F_screw_N": 1735
       },
       {
         "case": "이송 끝단(+)",
-        "F_corner_N": 837,
-        "F_screw_N": 1938
+        "F_corner_N": 866,
+        "F_screw_N": 2004
       },
       {
         "case": "90° 회전 끝단(Y)",
-        "F_corner_N": 911,
-        "F_screw_N": 2105
+        "F_corner_N": 940,
+        "F_screw_N": 2171
       }
     ],
     "worst": {
       "case": "90° 회전 끝단(Y)",
-      "F_corner_N": 911,
-      "F_screw_N": 2105,
-      "V_col_N": 71
+      "F_corner_N": 940,
+      "F_screw_N": 2171,
+      "V_col_N": 74
     },
     "stage2_section": "Ø44/Ø32 S45C",
-    "sigma_stage2_MPa": 4.8,
-    "SF_tube_yield": 71.9,
+    "sigma_stage2_MPa": 5.0,
+    "SF_tube_yield": 69.2,
     "buckling_tube": {
       "P_cr_kN": 534.9,
-      "F_max_kN": 0.91,
-      "SF": 587.1
+      "F_max_kN": 0.94,
+      "SF": 569.0
     },
     "buckling_screw": {
       "P_cr_kN": 63.5,
-      "F_max_kN": 2.1,
-      "SF": 30.1
+      "F_max_kN": 2.17,
+      "SF": 29.2
     },
     "overlap": {
       "stage0_1_mm": 59.0,
@@ -93,22 +93,22 @@
     "time_full_s": 4.64,
     "time_to_A_s": 0.26,
     "time_to_B_s": 4.08,
-    "motor_T_peak_Nm": 0.495,
-    "motor_T_ratio_rated": 0.77,
+    "motor_T_peak_Nm": 0.511,
+    "motor_T_ratio_rated": 0.8,
     "motor_rpm": 1920,
     "screw_rpm": 480,
-    "brake_hold_req_Nm": 0.15,
-    "P_mech_total_W": 123,
+    "brake_hold_req_Nm": 0.155,
+    "P_mech_total_W": 127,
     "screw": {
-      "F_max_N": 2105,
-      "Fm_N": 872,
+      "F_max_N": 2171,
+      "Fm_N": 903,
       "fw": 1.2,
       "Ca_kN": 6.5,
-      "Ca_required_kN": 4.58,
-      "L10_rev_M": 240.0,
+      "Ca_required_kN": 4.75,
+      "L10_rev_M": 215.8,
       "rev_per_lift": 70.0,
       "lifts_per_year": 240000,
-      "life_years": 14.3,
+      "life_years": 12.8,
       "target_years": 5,
       "critical_rpm": 8830,
       "max_rpm": 480,
@@ -117,20 +117,20 @@
     }
   },
   "rotation": {
-    "J_kgm2": 6.34,
-    "J_rot_only": 4.17,
-    "T_out_Nm": 29.9,
-    "T_motor_Nm": 0.326,
-    "T_motor_ratio_rated": 0.51,
+    "J_kgm2": 6.72,
+    "J_rot_only": 4.56,
+    "T_out_Nm": 31.1,
+    "T_motor_Nm": 0.339,
+    "T_motor_ratio_rated": 0.53,
     "motor_rpm": 1720,
-    "inertia_ratio_est": 13.0,
+    "inertia_ratio_est": 13.8,
     "t_90deg_s": 1.5,
-    "gear_Ft_N": 174,
-    "gear_sigma_MPa": 7.0,
-    "gear_SF": 28.5,
-    "bearing_Fa_N": 1388,
-    "bearing_Mk_Nm": 183,
-    "yaw_hold_Nm": 9.5,
+    "gear_Ft_N": 181,
+    "gear_sigma_MPa": 7.3,
+    "gear_SF": 27.4,
+    "bearing_Fa_N": 1450,
+    "bearing_Mk_Nm": 188,
+    "yaw_hold_Nm": 10.1,
     "sweep_r": 450,
     "sweep_r_frame": 436,
     "dock_clear_mm": 380,
@@ -232,62 +232,62 @@
   "stability": [
     {
       "case": "공차, 최저",
-      "mass": 305,
+      "mass": 310,
       "cg": [
         -3,
         -2,
-        444
+        455
       ],
-      "tip_ax": 7.66,
-      "tip_ay": 6.58,
-      "sf_estop": 4.4,
+      "tip_ax": 7.47,
+      "tip_ay": 6.41,
+      "sf_estop": 4.3,
       "static_margin_mm": 298
     },
     {
       "case": "최대적재, 최저",
-      "mass": 355,
+      "mass": 360,
       "cg": [
         -3,
         -2,
-        516
+        525
       ],
-      "tip_ax": 6.6,
-      "tip_ay": 5.67,
-      "sf_estop": 3.8,
+      "tip_ax": 6.49,
+      "tip_ay": 5.57,
+      "sf_estop": 3.7,
       "static_margin_mm": 298
     },
     {
       "case": "최대적재, 최고",
-      "mass": 355,
+      "mass": 360,
       "cg": [
         -3,
         -2,
-        672
+        683
       ],
-      "tip_ax": 5.07,
-      "tip_ay": 4.35,
+      "tip_ax": 4.98,
+      "tip_ay": 4.28,
       "sf_estop": 2.9,
       "static_margin_mm": 298
     },
     {
       "case": "최대적재, 최고, 90° 회전 이송 중(끝단)",
-      "mass": 355,
+      "mass": 360,
       "cg": [
-        -6,
-        31,
-        672
+        -5,
+        30,
+        683
       ],
-      "tip_ax": 5.03,
-      "tip_ay": 3.93,
+      "tip_ax": 4.95,
+      "tip_ay": 3.87,
       "sf_estop": 2.6,
-      "static_margin_mm": 269
+      "static_margin_mm": 270
     }
   ],
   "deck_load": {
-    "upper_kg": 164.9,
-    "with_payload_kg": 214.9,
+    "upper_kg": 170.0,
+    "with_payload_kg": 220.0,
     "capacity_kg_EST": 300,
-    "ratio": 0.72
+    "ratio": 0.73
   },
   "power": {
     "cycle_s": 120.0,
@@ -364,12 +364,12 @@
     {
       "item": "2단 내통 응력 SF ≥ 2",
       "ok": true,
-      "value": "SF 71.9 (σ 4.8 MPa)"
+      "value": "SF 69.2 (σ 5.0 MPa)"
     },
     {
       "item": "볼스크류 압축 좌굴 SF ≥ 3",
       "ok": true,
-      "value": "SF 30.1"
+      "value": "SF 29.2"
     },
     {
       "item": "텔레스코픽 겹침비 L/D ≥ 0.9",
@@ -379,12 +379,12 @@
     {
       "item": "볼스크류 수명 ≥ 목표",
       "ok": true,
-      "value": "14.3년"
+      "value": "12.8년"
     },
     {
       "item": "리프트 모터 피크 ≤ 정격 ×1.0",
       "ok": true,
-      "value": "0.77 (200W ×4)"
+      "value": "0.8 (200W ×4)"
     },
     {
       "item": "리프트 모터 회전수 ≤ 최고",
@@ -394,7 +394,7 @@
     {
       "item": "회전 모터 토크 여유",
       "ok": true,
-      "value": "정격의 0.51"
+      "value": "정격의 0.53"
     },
     {
       "item": "컨베이어 모터 출력",
@@ -424,7 +424,7 @@
     {
       "item": "데크 하중 ≤ ROVER-X 적재능력(EST)",
       "ok": true,
-      "value": "214.9 / 300 kg"
+      "value": "220.0 / 300 kg"
     },
     {
       "item": "스테이션 앞 회전 금지(포락 > 도킹 간격)",

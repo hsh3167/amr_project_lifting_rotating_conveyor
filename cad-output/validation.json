@@ -10,7 +10,7 @@
     "armA": 9,
     "armB": 3,
     "top_fixed": 22,
-    "rot": 63,
+    "rot": 74,
     "belt": 1,
     "finger": 3
   },
@@ -20,8 +20,8 @@
       "belt_z_cad": 786.55,
       "belt_z_geom": 786.55,
       "belt_matches": true,
-      "solids": 160,
-      "boolean_checks": 139,
+      "solids": 171,
+      "boolean_checks": 197,
       "bbox": {
         "x": [
           -540,
@@ -43,7 +43,7 @@
       "belt_z_cad": 1168.54,
       "belt_z_geom": 1168.54,
       "belt_matches": true,
-      "solids": 160,
+      "solids": 171,
       "boolean_checks": 93,
       "bbox": {
         "x": [
@@ -93,18 +93,24 @@
     "armA": 166,
     "armB": 56,
     "finger": 16,
+    "la_lift_fixed": 366,
+    "la_stage1": 177,
+    "la_top_fixed": 451,
     "lift_fixed": 257,
+    "lm_lift_fixed": 193,
+    "lm_stage1": 174,
+    "lm_top_fixed": 362,
     "r_deck": 118,
     "r_lip": 12,
     "r_pusher": 34,
-    "r_rot": 144,
-    "rot": 1417,
+    "r_rot": 1236,
+    "rot": 1824,
     "rover_body": 71,
     "slider": 70,
     "top_fixed": 356,
     "wheel": 256
   },
-  "bom_lines": 73,
-  "upper_mass_kg": 167.8,
-  "elapsed_s": 64
+  "bom_lines": 80,
+  "upper_mass_kg": 172.9,
+  "elapsed_s": 392
 }

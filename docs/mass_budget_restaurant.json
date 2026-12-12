@@ -72,22 +72,22 @@
    "Izz_kgm2": 1.7532
   },
   "r_rot": {
-   "mass": 38.257,
+   "mass": 41.463,
    "cg_local": [
-    -28.8,
-    -69.7,
-    114.4
+    -29.8,
+    -86.0,
+    135.2
    ],
-   "Izz_kgm2": 1.8223
+   "Izz_kgm2": 2.1122
   },
   "r_deck": {
-   "mass": 10.555,
+   "mass": 10.529,
    "cg_local": [
     -41.0,
-    59.6,
+    60.4,
     105.7
    ],
-   "Izz_kgm2": 0.7387
+   "Izz_kgm2": 0.7343
   },
   "r_pusher": {
    "mass": 1.388,
@@ -824,19 +824,28 @@
    "group": "r_rot",
    "label": "ext_rail_L",
    "ko": "익스텐션 LM 레일",
-   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열, L540",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열, L540 (M3 카운터보어 P40)",
    "src": "구매",
    "material": "steel",
-   "mass_kg": 0.636
+   "mass_kg": 0.566
   },
   {
    "group": "r_rot",
    "label": "ext_rail_R",
    "ko": "익스텐션 LM 레일",
-   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열, L540",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열, L540 (M3 카운터보어 P40)",
    "src": "구매",
    "material": "steel",
-   "mass_kg": 0.636
+   "mass_kg": 0.566
+  },
+  {
+   "group": "r_rot",
+   "label": "ext_rail_bolts",
+   "ko": "익스텐션 LM 레일 체결볼트",
+   "spec": "SCM435 M3×10 렌치볼트",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.0
   },
   {
    "group": "r_rot",
@@ -905,10 +914,10 @@
    "group": "r_rot",
    "label": "mast_base_bracket",
    "ko": "마스트 베이스 브래킷",
-   "spec": "SS400 t18 + 거셋 2, 베이스판 측면 M8×4",
+   "spec": "SS400 t18 하부 랩 플랜지 + 양측 삼각 거셋 리브 + 포스트 클램프, M8×6",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 2.264
+   "mass_kg": 3.086
   },
   {
    "group": "r_rot",
@@ -932,64 +941,82 @@
    "group": "r_rot",
    "label": "camera_knee_brace",
    "ko": "수평암 니브레이스",
-   "spec": "알루미늄 프로파일 3030 L184, 45° 커넥터",
+   "spec": "알루미늄 프로파일 3030 L254, 양단 45° 밀착 마이터 + 양면 거셋 체결",
    "src": "구매(재단)",
    "material": "카탈로그",
-   "mass_kg": 0.151
+   "mass_kg": 0.208
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_mast_arm_gusset",
+   "ko": "마스트-수평암 양면 코너 거셋",
+   "spec": "SS400 t5 양면 5각형 거셋, M8 T너트 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.953
   },
   {
    "group": "r_rot",
    "label": "brace_node_block",
-   "ko": "브레이스 연결 블록",
-   "spec": "A6061 70×44×26, 수평암 T너트 M8×2 + 브레이스 M6×4",
+   "ko": "삼각 브레이스 상부 연결 클램프 블록",
+   "spec": "A6061-T6 70×44×26 + 수평암 양면 T슬롯 클램프 일체형, M8×4 + 브레이스 M6×4",
    "src": "가공",
    "material": "al",
-   "mass_kg": 0.216
-  },
-  {
-   "group": "r_rot",
-   "label": "brace_foot_f",
-   "ko": "브레이스 발 브래킷",
-   "spec": "SS400 t18, 베이스판 측면 M8×2",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.846
+   "mass_kg": 0.258
   },
   {
    "group": "r_rot",
    "label": "camera_brace_f",
-   "ko": "마스트 전후 대각 브레이스(→ 수평암)",
-   "spec": "알루미늄 프로파일 3030 L719, 양끝 각도 커넥터",
+   "ko": "마스트 전후 삼각 대각 브레이스(→ 수평암)",
+   "spec": "알루미늄 프로파일 3030 L809, 상·하 3D 마이터 밀착 가공 + 클레비스 체결",
    "src": "구매(재단)",
    "material": "카탈로그",
-   "mass_kg": 0.589
+   "mass_kg": 0.663
   },
   {
    "group": "r_rot",
-   "label": "brace_foot_r",
-   "ko": "브레이스 발 브래킷",
-   "spec": "SS400 t18, 베이스판 측면 M8×2",
+   "label": "brace_foot_f",
+   "ko": "삼각 브레이스 하부 클레비스 발 브래킷",
+   "spec": "SS400 t18 하부 랩 플랜지 + 후면 스톱월 + 양측 거셋 새들, 베이스판 M8×2 + 브레이스 M6×2",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.846
+   "mass_kg": 1.353
   },
   {
    "group": "r_rot",
    "label": "camera_brace_r",
-   "ko": "마스트 전후 대각 브레이스(→ 수평암)",
-   "spec": "알루미늄 프로파일 3030 L700, 양끝 각도 커넥터",
+   "ko": "마스트 전후 삼각 대각 브레이스(→ 수평암)",
+   "spec": "알루미늄 프로파일 3030 L790, 상·하 3D 마이터 밀착 가공 + 클레비스 체결",
    "src": "구매(재단)",
    "material": "카탈로그",
-   "mass_kg": 0.574
+   "mass_kg": 0.647
+  },
+  {
+   "group": "r_rot",
+   "label": "brace_foot_r",
+   "ko": "삼각 브레이스 하부 클레비스 발 브래킷",
+   "spec": "SS400 t18 하부 랩 플랜지 + 후면 스톱월 + 양측 거셋 새들, 베이스판 M8×2 + 브레이스 M6×2",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 1.353
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_arm_saddle",
+   "ko": "카메라 수평암 새들 클램프",
+   "spec": "A6061-T6 4040 T슬롯 양면 클램프 M8×4 + 피벗 요크",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.113
   },
   {
    "group": "r_rot",
    "label": "camera_bracket",
-   "ko": "카메라 틸트 브래킷",
-   "spec": "A6061, 전방 20° 틸트 고정",
+   "ko": "카메라 20° 틸트 크래들 브래킷",
+   "spec": "A6061-T6, 전방 20° 틸트 백플레이트 + M6 피벗 잠금",
    "src": "가공",
    "material": "al",
-   "mass_kg": 0.076
+   "mass_kg": 0.087
   },
   {
    "group": "r_rot",
@@ -999,6 +1026,15 @@
    "src": "구매",
    "material": "카탈로그",
    "mass_kg": 0.22
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_mount_fasteners",
+   "ko": "식당용 카메라 거치대·삼각 브레이스 체결 볼트 세트",
+   "spec": "SCM435 흑착색 렌치볼트(M8/M6) + 평와셔·T너트",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.184
   },
   {
    "group": "r_rot",
@@ -1139,37 +1175,46 @@
    "group": "r_deck",
    "label": "ext_block_L_-270",
    "ko": "익스텐션 LM 블록",
-   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록(본체)",
    "src": "구매",
    "material": "카탈로그",
-   "mass_kg": 0.17
+   "mass_kg": 0.15
   },
   {
    "group": "r_deck",
    "label": "ext_block_L_-150",
    "ko": "익스텐션 LM 블록",
-   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록(본체)",
    "src": "구매",
    "material": "카탈로그",
-   "mass_kg": 0.17
+   "mass_kg": 0.15
   },
   {
    "group": "r_deck",
    "label": "ext_block_R_-270",
    "ko": "익스텐션 LM 블록",
-   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록(본체)",
    "src": "구매",
    "material": "카탈로그",
-   "mass_kg": 0.17
+   "mass_kg": 0.15
   },
   {
    "group": "r_deck",
    "label": "ext_block_R_-150",
    "ko": "익스텐션 LM 블록",
-   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록(본체)",
    "src": "구매",
    "material": "카탈로그",
-   "mass_kg": 0.17
+   "mass_kg": 0.15
+  },
+  {
+   "group": "r_deck",
+   "label": "ext_block_endcaps",
+   "ko": "익스텐션 LM 블록 순환 엔드캡·씰",
+   "spec": "HIWIN MGN15H 엔드캡 세트",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.08
   },
   {
    "group": "r_deck",
@@ -1229,10 +1274,19 @@
    "group": "r_deck",
    "label": "pusher_passive_rail",
    "ko": "푸셔 보조 레일(−Y)",
-   "spec": "HIWIN MGN9H (레일 MGNR9R, −Y측) L530",
+   "spec": "HIWIN MGN9H (레일 MGNR9R, −Y측) L530 (M3 카운터보어)",
    "src": "구매",
    "material": "steel",
-   "mass_kg": 0.243
+   "mass_kg": 0.216
+  },
+  {
+   "group": "r_deck",
+   "label": "pusher_passive_rail_bolts",
+   "ko": "푸셔 보조 레일 체결볼트",
+   "spec": "SCM435 M3 렌치볼트",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.002
   },
   {
    "group": "r_deck",
@@ -1337,10 +1391,19 @@
    "group": "r_pusher",
    "label": "pusher_passive_block",
    "ko": "보조 레일 블록",
-   "spec": "HIWIN MGN9H",
+   "spec": "HIWIN MGN9H 블록(본체)",
    "src": "구매",
    "material": "카탈로그",
-   "mass_kg": 0.03
+   "mass_kg": 0.024
+  },
+  {
+   "group": "r_pusher",
+   "label": "pusher_passive_endcaps",
+   "ko": "보조 레일 블록 엔드캡",
+   "spec": "HIWIN MGN9H 엔드캡",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.006
   },
   {
    "group": "r_pusher",
