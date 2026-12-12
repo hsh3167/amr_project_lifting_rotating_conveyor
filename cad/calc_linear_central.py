@@ -1,8 +1,8 @@
-"""1모터 동기 리니어 액추에이터 버전(C0.2-LA-SYNC) 상세 컨셉 설계 계산 (의존성 없음).
+"""중앙 1축 리니어 액추에이터 + 4코너 2단 LM 가이드 마스트(C0.2-LM) 상세 컨셉 설계 계산.
 
-입력: params.json, cad/geom_la.py, docs/mass_budget_linear_sync.json
-출력: docs/calc_results_linear_sync.json, web/params_linear_sync.js
-실행: py cad\\calc_linear_sync.py  (build_linear_sync.py 끝에서도 자동 호출)
+입력: params.json["linear_central_lift"], cad/geom_lm.py, docs/mass_budget_linear_central.json
+출력: docs/calc_results_linear_central.json, web/params_linear_central.js
+실행: py cad\\calc_linear_central.py  (build_linear_central.py 끝에서도 자동 호출)
 """
 import json
 import math
@@ -12,113 +12,120 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import camera_mount  # noqa: E402
 import geom as G  # noqa: E402
-import geom_la as L  # noqa: E402
+import geom_lm as M  # noqa: E402
 
-ROOT, P = L.ROOT, L.P
-RV, RT, CV, CAM, PL, ST = L.RV, L.RT, L.CV, L.CAM, L.PL, L.ST
-LS = P["linear_sync_lift"]
+ROOT, P = M.ROOT, M.P
+RV, LM, RT, CV, CAM, PL, ST = M.RV, M.LM, M.RT, M.CV, M.CAM, M.PL, M.ST
 DU, EL, SF = P["duty"], P["electrical"], P["safety"]
 g = 9.81
 r1 = lambda v, n=1: round(v, n)  # noqa: E731
 
 # ------------------------------------------------------------------ 질량 (CAD 우선)
-mb_path = ROOT / "docs" / "mass_budget_linear_sync.json"
+mb_path = ROOT / "docs" / "mass_budget_linear_central.json"
 if mb_path.exists():
     MB = json.loads(mb_path.read_text(encoding="utf-8"))["groups"]
-    MASS_SRC = "CAD (docs/mass_budget_linear_sync.json)"
+    MASS_SRC = "CAD (docs/mass_budget_linear_central.json)"
 else:
     MB = {k: {"mass": m, "cg_local": c} for k, m, c in (
-        ("rover_body", RV["mass"], [0, 0, RV["cg_z"]]), ("las_lift_fixed", 50.0, [-10, 0, 445]),
-        ("la_stage1", 9.9, [0, 0, 535]), ("la_top_fixed", 38.9, [-16, -10, -2]),
+        ("rover_body", RV["mass"], [0, 0, RV["cg_z"]]), ("lm_lift_fixed", 46.0, [10, 0, 445]),
+        ("lm_stage1", 11.5, [10, 0, 520]), ("lm_top_fixed", 39.0, [-10, -10, -2]),
         ("rot", 60.7, [20, -5, 164]), ("belt", 1.93, [0, 0, 133]), ("finger", 0.14, [48, 0, 6]), ("cover", 2.5, [0, 0, 0]))}
     MASS_SRC = "추정 (CAD 미실행)"
 
-m_tf = MB["la_top_fixed"]["mass"]
-m_s1 = MB["la_stage1"]["mass"]
+m_tf = MB["lm_top_fixed"]["mass"]
+m_s1 = MB["lm_stage1"]["mass"]
 m_rot = MB["rot"]["mass"] + MB["belt"]["mass"] + 4 * MB["finger"]["mass"]
 m_top_load = m_tf + m_rot
 res = {"mass_source": MASS_SRC}
 
 # ------------------------------------------------------------------ 1. 높이 적층
 res["geometry"] = {
-    "z_base_top": L.Z_BASE_TOP, "z_gear_top": L.Z_GEAR_TOP, "rot_h": G.ROT_H, "belt_rel_lift_top": G.BELT_REL,
-    "lift_top": [r1(L.lift_top_z(0)), r1(L.lift_top_z(L.STROKE))],
-    "belt": [r1(L.belt_z(0)), r1(L.belt_z(L.STROKE))],
-    "stroke": r1(L.STROKE),
-    "overall_height": [r1(L.lift_top_z(0) + G.OVERALL_TOP_REL), r1(L.lift_top_z(L.STROKE) + G.OVERALL_TOP_REL)],
-    "collapsed_lift_h": r1(L.LIFT_TOP_MIN - RV["deck_z"]),
-    "without_turret_belt_min": r1(L.WITHOUT_TURRET_LIFT_TOP_MIN + G.BELT_REL),
-    "overlap_01_mm": r1(L.OVERLAP_01), "overlap_12_mm": r1(L.OVERLAP_12),
-    "s_A": r1(L.s_for_belt(ST["A_height"])), "s_B": r1(L.s_for_belt(ST["B_height"])),
+    "z_base_top": M.Z_BASE_TOP, "z_bevel_top": M.Z_BEVEL_TOP, "rot_h": G.ROT_H, "belt_rel_lift_top": G.BELT_REL,
+    "act_xy": [M.ACT_X, M.ACT_Y],
+    "lift_top": [r1(M.lift_top_z(0)), r1(M.lift_top_z(M.STROKE))],
+    "belt": [r1(M.belt_z(0)), r1(M.belt_z(M.STROKE))],
+    "stroke": r1(M.STROKE),
+    "overall_height": [r1(M.lift_top_z(0) + G.OVERALL_TOP_REL), r1(M.lift_top_z(M.STROKE) + G.OVERALL_TOP_REL)],
+    "collapsed_lift_h": r1(M.LIFT_TOP_MIN - RV["deck_z"]),
+    "without_hood_belt_min": r1(M.WITHOUT_HOOD_LIFT_TOP_MIN + G.BELT_REL),
+    "s_A": r1(M.s_for_belt(ST["A_height"])), "s_B": r1(M.s_for_belt(ST["B_height"])),
     "gear": {"module": RT["module"], "ring_z": RT["ring_z"], "pinion_z": RT["pinion_z"], "ring_pcd": G.PITCH_RING,
              "center_dist": G.CENTER_DIST, "ratio_gear": r1(G.GEAR_RATIO, 3), "ratio_total": r1(G.ROT_RATIO, 1)},
 }
-belt_ok = L.belt_z(0) <= min(ST["A_height"], ST["B_height"]) and L.belt_z(L.STROKE) >= max(ST["A_height"], ST["B_height"])
+belt_ok = M.belt_z(0) <= min(ST["A_height"], ST["B_height"]) and M.belt_z(M.STROKE) >= max(ST["A_height"], ST["B_height"])
 res["geometry"]["stations_reachable"] = belt_ok
 
-# ------------------------------------------------------------------ 2. 4코너 3단 컬럼 정역학 · 좌굴
-dyn = LS["dynamic_factor"]
+# ------------------------------------------------------------------ 2. 4코너 2단 LM 가이드 마스트 · H-프레임 정역학
+dyn = LM["dynamic_factor"]
 k_uneven = 1.25
-cg_top_x = (m_tf * MB["la_top_fixed"]["cg_local"][0] + m_rot * MB["rot"]["cg_local"][0]) / m_top_load
-cg_top_y = (m_tf * MB["la_top_fixed"]["cg_local"][1] + m_rot * MB["rot"]["cg_local"][1]) / m_top_load
-h_cg_above_top = ((m_tf * MB["la_top_fixed"]["cg_local"][2] + m_rot * MB["rot"]["cg_local"][2]
+cg_top_x = (m_tf * MB["lm_top_fixed"]["cg_local"][0] + m_rot * MB["rot"]["cg_local"][0]) / m_top_load
+cg_top_y = (m_tf * MB["lm_top_fixed"]["cg_local"][1] + m_rot * MB["rot"]["cg_local"][1]) / m_top_load
+h_cg_above_top = ((m_tf * MB["lm_top_fixed"]["cg_local"][2] + m_rot * MB["rot"]["cg_local"][2]
                    + PL["max_mass"] * (G.BELT_REL + PL["max_height"] / 2)) / (m_top_load + PL["max_mass"]))
 
-cx_col, cy_col = LS["col_x"], LS["col_y"]
+cx_col, cy_col = LM["col_x"], LM["col_y"]
+p_blk = 44.0  # HGH15CA 2블록 중심간 거리 (전체 스팬 82 mm)
 load_cases = {
     "중앙": (0.0, 0.0),
     "스토퍼 정지(+)": (G.STOP_FACE - PL["max_length"] / 2, 0.0),
-    "이송 끝단(+)": (200.0, 0.0),
+    "이송 끝단(-)": (-200.0, 0.0),
     "90° 회전 끝단(Y)": (0.0, 200.0),
 }
 
-case_rows, worst_col = [], None
+case_rows, worst_lm = [], None
 for nm, (xp, yp) in load_cases.items():
     m_all = m_top_load + PL["max_mass"]
     W_tot = m_all * g * dyn
     x_cg = (m_top_load * cg_top_x + PL["max_mass"] * xp) / m_all
     y_cg = (m_top_load * cg_top_y + PL["max_mass"] * yp) / m_all
     V_estop = m_all * RV["estop_decel"]
-    M_x = W_tot * x_cg + V_estop * h_cg_above_top
+    # 중앙 액추에이터(+64, 0) 기준 편심 모멘트 + 비상정지 전도 모멘트
+    M_x = W_tot * (x_cg - M.ACT_X) + V_estop * h_cg_above_top
     M_y = W_tot * y_cg + V_estop * h_cg_above_top
-    F_corner = k_uneven * (W_tot / 4.0 + abs(M_x) / (4.0 * cx_col) + abs(M_y) / (4.0 * cy_col))
-    F_screw = (2.0 * F_corner + (m_s1 / 4.0) * g * dyn) / LS["eta_tele"]
-    row = {"case": nm, "F_corner_N": round(F_corner), "F_screw_N": round(F_screw)}
+    F_corner_z = k_uneven * (W_tot / 4.0 + abs(M_x) / (4.0 * cx_col) + abs(M_y) / (4.0 * cy_col))
+    # 코너 마스트 수평 전단 + 잔류 국부 모멘트에 의한 LM 블록 반경방향 하중
+    V_col = k_uneven * V_estop / 4.0
+    M_local = V_col * (M.STROKE / 2.0) + 0.15 * max(abs(M_x), abs(M_y)) / 4.0
+    F_block = M_local / p_blk + V_col / 2.0
+    row = {"case": nm, "F_strap_N": round(F_corner_z), "F_block_N": round(F_block)}
     case_rows.append(row)
-    if worst_col is None or F_screw > worst_col["F_screw_N"]:
-        worst_col = {**row, "V_col_N": round(k_uneven * V_estop / 4.0)}
+    if worst_lm is None or F_corner_z > worst_lm["F_strap_N"]:
+        worst_lm = {**row, "M_max_Nm": r1(max(abs(M_x), abs(M_y)) / 1000.0, 1)}
 
-d2o, d2i = LS["stage2_od"], LS["stage2_id"]
-I_s2 = math.pi * (d2o ** 4 - d2i ** 4) / 64.0
-Z_s2 = I_s2 / (d2o / 2.0)
-A_s2 = math.pi * (d2o ** 2 - d2i ** 2) / 4.0
-L_exp_s2 = (L.LIFT_TOP_MAX + L.TURRET_CEIL_LOCAL) - (L.STAGE1_Z0[1] + L.STROKE / 2.0)
-M_bend_s2 = worst_col["V_col_N"] * (L_exp_s2 + 120.0)
-sigma_s2 = worst_col["F_corner_N"] / A_s2 + M_bend_s2 / Z_s2
-Sy_tube = 345.0
+# H-프레임(A6061-T6, Sy=275 MPa) 굽힘 응력 (중앙 크로스빔 60x28, 좌우 사이드빔 28x28)
+W_top_dyn = (m_top_load + PL["max_mass"]) * g * dyn
+F_screw_max = (2.0 * W_top_dyn + m_s1 * g * dyn) / LM["eta_mast"]
+Z_cross = 60.0 * 28.0 ** 2 / 6.0
+Z_side = 28.0 * 28.0 ** 2 / 6.0
+M_cross = (F_screw_max / 2.0) * (153.0 - 30.0)
+M_side = worst_lm["F_strap_N"] * 2.0 * (289.0 - M.ACT_X - 30.0) * 0.5   # 전후 2코너 분담 등가 모멘트
+sigma_hframe = max(M_cross / Z_cross, M_side / Z_side)
+Sy_al = 275.0
 
-I_scr = math.pi * LS["screw_root_d"] ** 4 / 64.0
-P_cr_scr = math.pi ** 2 * 205000.0 * I_scr / (LS["screw_len"] ** 2)
-P_cr_s2 = math.pi ** 2 * 205000.0 * I_s2 / ((2.0 * (L.STROKE / 2.0 + L_exp_s2)) ** 2)
-ov_ratio_01 = L.OVERLAP_01 / LS["stage1_od"]
-ov_ratio_12 = L.OVERLAP_12 / LS["stage2_od"]
+# 중앙 Ø25 볼스크류 압축 좌굴 (양단 지지 K=1.0 보수적 평가)
+I_scr = math.pi * LM["screw_root_d"] ** 4 / 64.0
+P_cr_scr = math.pi ** 2 * 205000.0 * I_scr / (LM["screw_len"] ** 2)
 
-res["linear_lift"] = {
+strap_SF = LM["strap_allowable_N"] / worst_lm["F_strap_N"]
+lm_SF_C0 = LM["lm_block_C0_N"] / worst_lm["F_block_N"]
+
+res["lm_guide"] = {
     "load_factor": dyn, "uneven_factor": k_uneven, "W_top_kg": r1(m_top_load + PL["max_mass"]),
-    "cases": case_rows, "worst": worst_col,
-    "stage2_section": f"Ø{d2o}/Ø{d2i} S45C", "sigma_stage2_MPa": r1(sigma_s2), "SF_tube_yield": r1(Sy_tube / sigma_s2, 1),
-    "buckling_tube": {"P_cr_kN": r1(P_cr_s2 / 1000), "F_max_kN": r1(worst_col["F_corner_N"] / 1000, 2), "SF": r1(P_cr_s2 / worst_col["F_corner_N"], 1)},
-    "buckling_screw": {"P_cr_kN": r1(P_cr_scr / 1000), "F_max_kN": r1(worst_col["F_screw_N"] / 1000, 2), "SF": r1(P_cr_scr / worst_col["F_screw_N"], 1)},
-    "overlap": {"stage0_1_mm": r1(L.OVERLAP_01), "ratio_01": r1(ov_ratio_01, 2),
-                "stage1_2_mm": r1(L.OVERLAP_12), "ratio_12": r1(ov_ratio_12, 2)},
+    "cases": case_rows, "worst": worst_lm,
+    "lm_spec": LM["lm_spec"],
+    "lm_block_C0_N": LM["lm_block_C0_N"], "lm_SF_static": r1(lm_SF_C0, 1),
+    "strap_allowable_N": LM["strap_allowable_N"], "strap_SF": r1(strap_SF, 2),
+    "hframe_sigma_MPa": r1(sigma_hframe, 1), "hframe_SF": r1(Sy_al / sigma_hframe, 2),
+    "buckling_screw": {"P_cr_kN": r1(P_cr_scr / 1000.0, 1), "F_max_kN": r1(F_screw_max / 1000.0, 2),
+                       "SF": r1(P_cr_scr / F_screw_max, 1)},
 }
 
-# ------------------------------------------------------------------ 3. 1모터(750W) + 직교 1:5 + HTD5M 동기벨트 구동
-lead, gratio = LS["screw_lead"], LS["gear_ratio"]
-eta_g, eta_b, eta_s, eta_t = LS["eta_gear"], LS["eta_belt"], LS["eta_screw"], LS["eta_tele"]
-vz, az = LS["vertical_speed_max"], LS["vertical_accel"]
-screw_rpm = (vz / 2.0) / lead * 60.0
-motor_rpm = screw_rpm * gratio
+# ------------------------------------------------------------------ 3. 중앙 1축 리프트 구동 (750W ×1 + 1:5 직교 + Ø25 리드10)
+lead, gratio = LM["screw_lead"], LM["gear_ratio"]
+eta_g, eta_s, eta_m = LM["eta_gear"], LM["eta_screw"], LM["eta_mast"]
+vz, az = LM["vertical_speed_max"], LM["vertical_accel"]
+screw_rpm = (vz / 2.0) / lead * 60.0    # 2:1 마스트 → 볼너트 속도는 상판의 1/2 (40 mm/s → 240 rpm)
+motor_rpm = screw_rpm * gratio          # 1200 rpm
 
 
 def move_time(dist_mm):
@@ -128,43 +135,33 @@ def move_time(dist_mm):
     return 2.0 * math.sqrt(dist_mm / az)
 
 
-W_top_dyn = (m_top_load + PL["max_mass"]) * g * dyn
-F_screw_total = (2.0 * W_top_dyn + m_s1 * g * dyn) / eta_t
-T_screw_total = F_screw_total * (lead / 1000.0) / (2.0 * math.pi * eta_s)
-T_drive_pulley = T_screw_total / eta_b
-F_belt_eff = T_drive_pulley / (LS["pulley_pd"] / 2000.0)
-belt_SF = LS["belt_allowable_N"] / F_belt_eff
-T_mot_peak = T_drive_pulley / (gratio * eta_g)
+T_screw_peak = F_screw_max * (lead / 1000.0) / (2.0 * math.pi * eta_s)
+T_mot_peak = T_screw_peak / (gratio * eta_g)
 
-F_scr_hold_tot = (2.0 * (m_top_load + PL["max_mass"]) * g + m_s1 * g) / eta_t
-T_hold = F_scr_hold_tot * (lead / 1000.0) * 0.8 / (2.0 * math.pi) / gratio * eta_g * eta_b
-
-# 최악 코너 볼스크류 L10 수명
-F_scr_loaded = (2.0 * (1.15 * ((m_top_load + PL["max_mass"]) * g / 4.0 + 50.0 * g * 0.2 / (4.0 * cx_col))) + (m_s1 / 4.0) * g) / eta_t
-F_scr_empty = (2.0 * (1.15 * (m_top_load * g / 4.0)) + (m_s1 / 4.0) * g) / eta_t
+F_scr_loaded = (2.0 * (m_top_load + PL["max_mass"]) * g + m_s1 * g) / eta_m
+F_scr_empty = (2.0 * m_top_load * g + m_s1 * g) / eta_m
 Fm = ((F_scr_loaded ** 3 + F_scr_empty ** 3) / 2.0) ** (1.0 / 3.0)
 fw = 1.2
-rev_per_lift = 2.0 * (L.STROKE / 2.0) / lead
+rev_per_lift = 2.0 * (M.STROKE / 2.0) / lead    # 왕복 34 rev
 lifts_year = DU["missions_per_hour"] * DU["lifts_per_mission"] * DU["hours_per_day"] * DU["days_per_year"]
-L10_rev = (LS["screw_Ca_kN"] * 1000.0 / (fw * Fm)) ** 3 * 1e6
+L10_rev = (LM["screw_Ca_kN"] * 1000.0 / (fw * Fm)) ** 3 * 1e6
 Ca_req = fw * Fm * ((rev_per_lift * lifts_year * DU["design_life_years"]) / 1e6) ** (1.0 / 3.0) / 1000.0
-n_crit = 3.4 * LS["screw_root_d"] / (LS["screw_len"] ** 2) * 1e7
+n_crit = 3.4 * LM["screw_root_d"] / (LM["screw_len"] ** 2) * 1e7
+T_hold = F_scr_loaded * (lead / 1000.0) * 0.8 / (2.0 * math.pi) / gratio * eta_g
 
 res["lift_drive"] = {
     "vz_mm_s": vz, "accel_mm_s2": az,
-    "time_full_s": r1(move_time(L.STROKE), 2),
-    "time_to_A_s": r1(move_time(L.s_for_belt(ST["A_height"])), 2),
-    "time_to_B_s": r1(move_time(L.s_for_belt(ST["B_height"])), 2),
-    "F_screw_total_N": round(F_screw_total), "T_drive_pulley_Nm": r1(T_drive_pulley, 2),
-    "belt_F_eff_N": round(F_belt_eff), "belt_allowable_N": LS["belt_allowable_N"], "belt_SF": r1(belt_SF, 2),
-    "motor_T_peak_Nm": r1(T_mot_peak, 2), "motor_T_ratio_rated": r1(T_mot_peak / LS["motor_rated_Nm"], 2),
+    "time_full_s": r1(move_time(M.STROKE), 2),
+    "time_to_A_s": r1(move_time(M.s_for_belt(ST["A_height"])), 2),
+    "time_to_B_s": r1(move_time(M.s_for_belt(ST["B_height"])), 2),
+    "motor_T_peak_Nm": r1(T_mot_peak, 2), "motor_T_ratio_rated": r1(T_mot_peak / LM["motor_rated_Nm"], 2),
     "motor_rpm": round(motor_rpm), "screw_rpm": round(screw_rpm), "brake_hold_req_Nm": r1(T_hold, 2),
     "P_mech_total_W": round((m_top_load + PL["max_mass"] + 0.5 * m_s1) * g * vz / 1000.0),
-    "screw": {"F_max_N": round(worst_col["F_screw_N"]), "Fm_N": round(Fm), "fw": fw, "Ca_kN": LS["screw_Ca_kN"],
+    "screw": {"F_max_N": round(F_screw_max), "Fm_N": round(Fm), "fw": fw, "Ca_kN": LM["screw_Ca_kN"],
               "Ca_required_kN": r1(Ca_req, 2), "L10_rev_M": r1(L10_rev / 1e6), "rev_per_lift": r1(rev_per_lift),
               "lifts_per_year": lifts_year, "life_years": r1(L10_rev / rev_per_lift / lifts_year),
               "target_years": DU["design_life_years"], "critical_rpm": round(n_crit), "max_rpm": round(screw_rpm),
-              "DN": round((LS["screw_d"] + 0.6) * screw_rpm), "load_dir": "상승·하강 모두 압축 (좌굴 검토 필요)"},
+              "DN": round((LM["screw_d"] + 0.6) * screw_rpm), "load_dir": "순수 축압축 (횡모멘트는 4코너 LM 가이드가 부담)"},
 }
 
 # ------------------------------------------------------------------ 4. 회전 모듈
@@ -234,13 +231,13 @@ res["camera"] = {
 # ------------------------------------------------------------------ 7. 무게중심 / 전도
 def cg_total(s_mm, phi_deg, payload, sx_mm=0.0, dy_mm=0.0):
     phi = math.radians(phi_deg)
-    lt = L.lift_top_z(s_mm)
+    lt = M.lift_top_z(s_mm)
     rotxy = lambda x, y: (x * math.cos(phi) - y * math.sin(phi), x * math.sin(phi) + y * math.cos(phi))  # noqa: E731
     it = [
         (MB["rover_body"]["mass"], *MB["rover_body"]["cg_local"]),
-        (MB["las_lift_fixed"]["mass"], *MB["las_lift_fixed"]["cg_local"]),
-        (MB["la_stage1"]["mass"], MB["la_stage1"]["cg_local"][0], MB["la_stage1"]["cg_local"][1], MB["la_stage1"]["cg_local"][2] + s_mm / 2.0),
-        (MB["la_top_fixed"]["mass"], MB["la_top_fixed"]["cg_local"][0], MB["la_top_fixed"]["cg_local"][1], lt + MB["la_top_fixed"]["cg_local"][2]),
+        (MB["lm_lift_fixed"]["mass"], *MB["lm_lift_fixed"]["cg_local"]),
+        (MB["lm_stage1"]["mass"], MB["lm_stage1"]["cg_local"][0], MB["lm_stage1"]["cg_local"][1], MB["lm_stage1"]["cg_local"][2] + s_mm / 2.0),
+        (MB["lm_top_fixed"]["mass"], MB["lm_top_fixed"]["cg_local"][0], MB["lm_top_fixed"]["cg_local"][1], lt + MB["lm_top_fixed"]["cg_local"][2]),
     ]
     ro = MB["rot"]["cg_local"]
     rx, ry = rotxy(ro[0], ro[1])
@@ -249,22 +246,22 @@ def cg_total(s_mm, phi_deg, payload, sx_mm=0.0, dy_mm=0.0):
     if payload:
         px_, py_ = rotxy(sx_mm, dy_mm)
         it.append((payload, px_, py_, lt + G.BELT_REL + PL["max_height"] / 2.0))
-    M = sum(i[0] for i in it)
-    return M, sum(i[0] * i[1] for i in it) / M, sum(i[0] * i[2] for i in it) / M, sum(i[0] * i[3] for i in it) / M
+    M_tot = sum(i[0] for i in it)
+    return M_tot, sum(i[0] * i[1] for i in it) / M_tot, sum(i[0] * i[2] for i in it) / M_tot, sum(i[0] * i[3] for i in it) / M_tot
 
 
 stab = []
 for name, s_, phi, mkg, sx_ in (
     ("공차, 최저", 0.0, 0, 0, 0),
     ("최대적재, 최저", 0.0, 0, PL["max_mass"], 0),
-    ("최대적재, 최고", L.STROKE, 0, PL["max_mass"], 0),
-    ("최대적재, 최고, 90° 회전 이송 중(끝단)", L.STROKE, 90, PL["max_mass"], 200),
+    ("최대적재, 최고", M.STROKE, 0, PL["max_mass"], 0),
+    ("최대적재, 최고, 90° 회전 이송 중(끝단)", M.STROKE, 90, PL["max_mass"], 200),
 ):
-    M, x, y, z = cg_total(s_, phi, mkg, sx_)
-    ax = g * (RV["wheelbase"] / 2 - abs(x)) / z
-    ay = g * (RV["track"] / 2 - abs(y)) / z
-    stab.append({"case": name, "mass": round(M), "cg": [round(x), round(y), round(z)], "tip_ax": r1(ax, 2), "tip_ay": r1(ay, 2),
-                 "sf_estop": r1(min(ax, ay) / RV["estop_decel"], 1),
+    M_tot, x, y, z = cg_total(s_, phi, mkg, sx_)
+    ax_ = g * (RV["wheelbase"] / 2 - abs(x)) / z
+    ay_ = g * (RV["track"] / 2 - abs(y)) / z
+    stab.append({"case": name, "mass": round(M_tot), "cg": [round(x), round(y), round(z)], "tip_ax": r1(ax_, 2), "tip_ay": r1(ay_, 2),
+                 "sf_estop": r1(min(ax_, ay_) / RV["estop_decel"], 1),
                  "static_margin_mm": round(min(RV["wheelbase"] / 2 - abs(x), RV["track"] / 2 - abs(y)))})
 res["stability"] = stab
 upper = sum(MB[k]["mass"] * (4 if k == "finger" else 1) for k in MB if k not in ("rover_body", "wheel"))
@@ -278,7 +275,7 @@ t_rot = 2 * res["rotation"]["t_90deg_s"]
 t_conv = 2 * res["conveyor"]["transfer_time_s"]
 act = {"lift": t_lift / T_cycle, "rot": t_rot / T_cycle, "conv": t_conv / T_cycle, "always": 1.0}
 rows, P48, P24, Ppk48, Ppk24 = [], 0.0, 0.0, 0.0, 0.0
-for ld in LS["loads"]:
+for ld in LM["loads"]:
     pa = ld["P_avg_active"] * act[ld["duty_key"]]
     rows.append({"name": ld["name"], "bus": ld["bus"], "P_peak": ld["P_peak"], "P_avg": r1(pa)})
     if ld["bus"] == 48:
@@ -298,13 +295,13 @@ res["power"] = {
 # ------------------------------------------------------------------ 9. 판정 요약
 checks = [
     ("스테이션 A/B 높이 도달", belt_ok, f"{res['geometry']['belt'][0]}~{res['geometry']['belt'][1]} mm"),
-    ("2단 내통 응력 SF ≥ 2", res["linear_lift"]["SF_tube_yield"] >= 2, f"SF {res['linear_lift']['SF_tube_yield']} (σ {res['linear_lift']['sigma_stage2_MPa']} MPa)"),
-    ("볼스크류 압축 좌굴 SF ≥ 3", res["linear_lift"]["buckling_screw"]["SF"] >= 3, f"SF {res['linear_lift']['buckling_screw']['SF']}"),
-    ("텔레스코픽 겹침비 L/D ≥ 0.9", min(ov_ratio_01, ov_ratio_12) >= 0.9, f"0-1단 {ov_ratio_01:.2f} / 1-2단 {ov_ratio_12:.2f}"),
-    ("동기 타이밍벨트 안전율 ≥ 2", belt_SF >= 2.0, f"SF {belt_SF:.2f} ({round(F_belt_eff)} / {LS['belt_allowable_N']} N)"),
-    ("볼스크류 수명 ≥ 목표", res["lift_drive"]["screw"]["life_years"] >= DU["design_life_years"], f"{res['lift_drive']['screw']['life_years']}년"),
+    ("4코너 LM 블록 정적 안전율 ≥ 5", lm_SF_C0 >= 5.0, f"SF {lm_SF_C0:.1f} (최대 {worst_lm['F_block_N']} N / C0 {LM['lm_block_C0_N']} N)"),
+    ("1단 H-프레임 굽힘 SF ≥ 2", res["lm_guide"]["hframe_SF"] >= 2.0, f"SF {res['lm_guide']['hframe_SF']} (σ {res['lm_guide']['hframe_sigma_MPa']} MPa)"),
+    ("2:1 마스트 벨트 안전율 ≥ 2", strap_SF >= 2.0, f"SF {strap_SF:.2f} ({worst_lm['F_strap_N']} / {LM['strap_allowable_N']} N)"),
+    ("중앙 볼스크류 압축 좌굴 SF ≥ 5", res["lm_guide"]["buckling_screw"]["SF"] >= 5.0, f"SF {res['lm_guide']['buckling_screw']['SF']}"),
+    ("중앙 볼스크류 수명 ≥ 목표", res["lift_drive"]["screw"]["life_years"] >= DU["design_life_years"], f"{res['lift_drive']['screw']['life_years']}년"),
     ("리프트 모터 피크 ≤ 정격 ×1.0", res["lift_drive"]["motor_T_ratio_rated"] <= 1.0, f"{res['lift_drive']['motor_T_ratio_rated']} (750W ×1)"),
-    ("리프트 모터 회전수 ≤ 최고", res["lift_drive"]["motor_rpm"] <= LS["motor_max_rpm"], f"{res['lift_drive']['motor_rpm']} rpm"),
+    ("리프트 모터 회전수 ≤ 최고", res["lift_drive"]["motor_rpm"] <= LM["motor_max_rpm"], f"{res['lift_drive']['motor_rpm']} rpm"),
     ("회전 모터 토크 여유", res["rotation"]["T_motor_ratio_rated"] <= 0.8, f"정격의 {res['rotation']['T_motor_ratio_rated']}"),
     ("컨베이어 모터 출력", res["conveyor"]["power_W"] <= CV["motor_rated_W"] * 0.8, f"{res['conveyor']['power_W']} W / {CV['motor_rated_W']} W"),
     ("카메라: 최대 높이 박스 전체 시야", res["camera"]["box_fits"] and res["camera"]["min_range_ok"], f"{fp_top[0]}x{fp_top[1]} @ {d_top} mm"),
@@ -320,14 +317,14 @@ res["checks"] = [{"item": a, "ok": bool(b), "value": c} for a, b, c in checks]
 
 GEOM = {k: getattr(G, k) for k in ("ROT_H", "PITCH_RING", "PITCH_PIN", "CENTER_DIST", "ROT_RATIO", "PIN_XY",
                                     "Z_CONV0", "BELT_REL", "PULLEY_ZC", "CAM_REL", "STOP_FACE", "OVERALL_TOP_REL")}
-GEOM.update({k: getattr(L, k) for k in ("Z_BASE_TOP", "Z_GEAR_TOP", "LIFT_TOP_MIN", "LIFT_TOP_MAX", "STROKE",
-                                        "OVERLAP_01", "OVERLAP_12", "WITHOUT_TURRET_LIFT_TOP_MIN")})
+GEOM.update({k: getattr(M, k) for k in ("Z_BASE_TOP", "Z_BEVEL_TOP", "LIFT_TOP_MIN", "LIFT_TOP_MAX", "STROKE",
+                                        "ACT_X", "ACT_Y", "WITHOUT_HOOD_LIFT_TOP_MIN")})
 
 (ROOT / "docs").mkdir(exist_ok=True)
-(ROOT / "docs" / "calc_results_linear_sync.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+(ROOT / "docs" / "calc_results_linear_central.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
 (ROOT / "web").mkdir(exist_ok=True)
-(ROOT / "web" / "params_linear_sync.js").write_text(
-    "// 자동 생성: py cad/calc_linear_sync.py  (원본 params.json, docs/mass_budget_linear_sync.json)\n"
+(ROOT / "web" / "params_linear_central.js").write_text(
+    "// 자동 생성: py cad/calc_linear_central.py  (원본 params.json, docs/mass_budget_linear_central.json)\n"
     + "window.PARAMS = " + json.dumps(P, ensure_ascii=False) + ";\n"
     + "window.CALC = " + json.dumps(res, ensure_ascii=False) + ";\n"
     + "window.GEOM = " + json.dumps(GEOM, ensure_ascii=False) + ";\n"
@@ -337,6 +334,7 @@ if __name__ == "__main__":
     for c in res["checks"]:
         print(("OK " if c["ok"] else "NG ") + c["item"], "—", c["value"])
     print(json.dumps({k: res[k] for k in ("geometry", "deck_load")}, ensure_ascii=False))
+    print("lm_guide", res["lm_guide"])
     print("lift", res["lift_drive"])
     print("power", {k: v for k, v in res["power"].items() if k != "rows"})
     for s in stab:

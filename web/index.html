@@ -23,18 +23,18 @@
 <div id="tabs">
   <span class="brand">ROVER-X 탑재형 AMR</span>
   <button data-tab="factory">🏭 공장용 · 시저 리프트</button>
-  <button data-tab="factory_linear">🔩 공장용 · 4축 리니어</button>
-  <button data-tab="factory_linear_sync">⚙️ 공장용 · 1모터 동기 리니어</button>
+  <button data-tab="factory_linear_central">🎯 공장용 · 중앙 리니어 + 4코너 LM</button>
+  <button data-tab="factory_linear">🔩 공장용 · 4축 리니어(초기안)</button>
   <button data-tab="restaurant">🍽 식당용 · 트레이 서빙</button>
-  <span class="note">하부(ROVER-X)·회전 모듈 공통 / 리프트(시저 vs 4축 vs 1모터 동기)·상부 비교 · ROVER-X 사양은 추정값</span>
+  <span class="note">하부(ROVER-X)·회전 모듈 공통 / 리프트(시저 vs 중앙리니어+LM vs 4축)·상부 비교 · ROVER-X 사양은 추정값</span>
 </div>
 <iframe id="f-factory" data-src="factory.html" title="공장용 시저 리프트 시뮬레이션"></iframe>
+<iframe id="f-factory_linear_central" data-src="factory_linear_central.html" title="공장용 중앙 리니어 + 4코너 LM 가이드 시뮬레이션"></iframe>
 <iframe id="f-factory_linear" data-src="factory_linear.html" title="공장용 4축 리니어 액추에이터 시뮬레이션"></iframe>
-<iframe id="f-factory_linear_sync" data-src="factory_linear_sync.html" title="공장용 1모터 동기 리니어 시뮬레이션"></iframe>
 <iframe id="f-restaurant" data-src="restaurant.html" title="식당용 시뮬레이션"></iframe>
 <script>
   // 탭 전환: 처음 열 때 로드, 숨긴 탭은 시뮬레이션 루프를 멈춤(window.__paused)
-  const frames = { factory: document.getElementById('f-factory'), factory_linear: document.getElementById('f-factory_linear'), factory_linear_sync: document.getElementById('f-factory_linear_sync'), restaurant: document.getElementById('f-restaurant') };
+  const frames = { factory: document.getElementById('f-factory'), factory_linear_central: document.getElementById('f-factory_linear_central'), factory_linear: document.getElementById('f-factory_linear'), restaurant: document.getElementById('f-restaurant') };
   function show(tab) {
     if (!frames[tab]) tab = 'factory';
     for (const [k, f] of Object.entries(frames)) {

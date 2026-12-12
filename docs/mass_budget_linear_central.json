@@ -1,12 +1,12 @@
 {
- "revision": "C0.2-LA-SYNC (1-Motor Sync Linear)",
+ "revision": "C0.2-LM (Central Linear + 4-Corner LM)",
  "note": "그룹 질량·로컬 무게중심(mm). ROVER-X는 추정 질량(휠 포함).",
  "frames": {
   "rover_body": "world",
   "wheel": "휠 중심",
-  "las_lift_fixed": "world",
-  "la_stage1": "s=0 월드(이동 +s/2)",
-  "la_top_fixed": "리프트 상판 윗면",
+  "lm_lift_fixed": "world",
+  "lm_stage1": "s=0 월드(이동 +s/2)",
+  "lm_top_fixed": "리프트 상판 윗면",
   "rot": "리프트 상판 윗면(회전)",
   "belt": "리프트 상판 윗면(회전)",
   "finger": "스토퍼 회전축",
@@ -60,32 +60,32 @@
    "Izz_kgm2": 0.0005,
    "count": 4
   },
-  "las_lift_fixed": {
-   "mass": 47.097,
+  "lm_lift_fixed": {
+   "mass": 43.438,
    "cg_local": [
-    -12.5,
-    29.8,
-    456.2
+    0.7,
+    0.6,
+    450.5
    ],
-   "Izz_kgm2": 5.9373
+   "Izz_kgm2": 5.391
   },
-  "la_stage1": {
-   "mass": 9.919,
+  "lm_stage1": {
+   "mass": 10.225,
    "cg_local": [
-    -0.0,
+    12.2,
     0.0,
-    535.3
+    523.0
    ],
-   "Izz_kgm2": 1.3053
+   "Izz_kgm2": 0.8614
   },
-  "la_top_fixed": {
-   "mass": 38.854,
+  "lm_top_fixed": {
+   "mass": 38.355,
    "cg_local": [
-    -15.8,
-    -10.4,
-    -2.4
+    -16.1,
+    -10.6,
+    -10.0
    ],
-   "Izz_kgm2": 2.3843
+   "Izz_kgm2": 2.2065
   },
   "cover": {
    "mass": 2.5,
@@ -774,404 +774,161 @@
    "mass_kg": 0.002
   },
   {
-   "group": "las_lift_fixed",
-   "label": "las_base_plate",
-   "ko": "리니어 리프트 베이스판 (ROVER-X 어댑터 겸용)",
+   "group": "lm_lift_fixed",
+   "label": "lm_base_plate",
+   "ko": "리프트 베이스판 (ROVER-X 어댑터 겸용)",
    "spec": "A6061-T6 760x520x15, M8 장공 6개",
    "src": "가공",
    "material": "al",
    "mass_kg": 15.99
   },
   {
-   "group": "las_lift_fixed",
-   "label": "las_pulley_FL",
-   "ko": "코너 종동 타이밍풀리(36T)",
-   "spec": "HTD5M 36T 폭15 S45C",
-   "src": "구매",
-   "material": "steel",
-   "mass_kg": 0.26
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_corner_bridge_FL",
-   "ko": "코너 컬럼 지지 브리지",
-   "spec": "A6061-T6 t5",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.113
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_post_x_FL",
-   "ko": "브리지 지지 포스트",
-   "spec": "SS400 14x16",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.033
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_post_y_FL",
-   "ko": "브리지 지지 포스트",
-   "spec": "SS400 16x14",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.033
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_stage0_tube_FL",
-   "ko": "0단 외통(고정 튜브)",
-   "spec": "A6061-T6 경질아노다이징 Ø76/Ø64 L236",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.841
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_stage0_collar_FL",
-   "ko": "0단 상부 가이드 부시",
-   "spec": "오일리스 청동/폴리머 슬라이드 부시",
-   "src": "구매",
-   "material": "카탈로그",
-   "mass_kg": 0.08
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_ball_screw_FL",
-   "ko": "리니어 리프트 볼스크류",
-   "spec": "MISUMI BSST1605 (전조 Ø16 리드5 C7, Ca 6.5 kN / C0a 13.8 kN)",
-   "src": "구매",
-   "material": "steel",
-   "mass_kg": 0.396
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_pulley_FR",
-   "ko": "코너 종동 타이밍풀리(36T)",
-   "spec": "HTD5M 36T 폭15 S45C",
-   "src": "구매",
-   "material": "steel",
-   "mass_kg": 0.26
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_corner_bridge_FR",
-   "ko": "코너 컬럼 지지 브리지",
-   "spec": "A6061-T6 t5",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.113
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_post_x_FR",
-   "ko": "브리지 지지 포스트",
-   "spec": "SS400 14x16",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.033
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_post_y_FR",
-   "ko": "브리지 지지 포스트",
-   "spec": "SS400 16x14",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.033
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_stage0_tube_FR",
-   "ko": "0단 외통(고정 튜브)",
-   "spec": "A6061-T6 경질아노다이징 Ø76/Ø64 L236",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.841
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_stage0_collar_FR",
-   "ko": "0단 상부 가이드 부시",
-   "spec": "오일리스 청동/폴리머 슬라이드 부시",
-   "src": "구매",
-   "material": "카탈로그",
-   "mass_kg": 0.08
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_ball_screw_FR",
-   "ko": "리니어 리프트 볼스크류",
-   "spec": "MISUMI BSST1605 (전조 Ø16 리드5 C7, Ca 6.5 kN / C0a 13.8 kN)",
-   "src": "구매",
-   "material": "steel",
-   "mass_kg": 0.396
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_pulley_RL",
-   "ko": "코너 종동 타이밍풀리(36T)",
-   "spec": "HTD5M 36T 폭15 S45C",
-   "src": "구매",
-   "material": "steel",
-   "mass_kg": 0.26
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_corner_bridge_RL",
-   "ko": "코너 컬럼 지지 브리지",
-   "spec": "A6061-T6 t5",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.113
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_post_x_RL",
-   "ko": "브리지 지지 포스트",
-   "spec": "SS400 14x16",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.033
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_post_y_RL",
-   "ko": "브리지 지지 포스트",
-   "spec": "SS400 16x14",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.033
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_stage0_tube_RL",
-   "ko": "0단 외통(고정 튜브)",
-   "spec": "A6061-T6 경질아노다이징 Ø76/Ø64 L236",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.841
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_stage0_collar_RL",
-   "ko": "0단 상부 가이드 부시",
-   "spec": "오일리스 청동/폴리머 슬라이드 부시",
-   "src": "구매",
-   "material": "카탈로그",
-   "mass_kg": 0.08
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_ball_screw_RL",
-   "ko": "리니어 리프트 볼스크류",
-   "spec": "MISUMI BSST1605 (전조 Ø16 리드5 C7, Ca 6.5 kN / C0a 13.8 kN)",
-   "src": "구매",
-   "material": "steel",
-   "mass_kg": 0.396
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_pulley_RR",
-   "ko": "코너 종동 타이밍풀리(36T)",
-   "spec": "HTD5M 36T 폭15 S45C",
-   "src": "구매",
-   "material": "steel",
-   "mass_kg": 0.26
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_corner_bridge_RR",
-   "ko": "코너 컬럼 지지 브리지",
-   "spec": "A6061-T6 t5",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.113
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_post_x_RR",
-   "ko": "브리지 지지 포스트",
-   "spec": "SS400 14x16",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.033
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_post_y_RR",
-   "ko": "브리지 지지 포스트",
-   "spec": "SS400 16x14",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.033
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_stage0_tube_RR",
-   "ko": "0단 외통(고정 튜브)",
-   "spec": "A6061-T6 경질아노다이징 Ø76/Ø64 L236",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.841
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_stage0_collar_RR",
-   "ko": "0단 상부 가이드 부시",
-   "spec": "오일리스 청동/폴리머 슬라이드 부시",
-   "src": "구매",
-   "material": "카탈로그",
-   "mass_kg": 0.08
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "la_ball_screw_RR",
-   "ko": "리니어 리프트 볼스크류",
-   "spec": "MISUMI BSST1605 (전조 Ø16 리드5 C7, Ca 6.5 kN / C0a 13.8 kN)",
-   "src": "구매",
-   "material": "steel",
-   "mass_kg": 0.396
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_drive_pulley",
-   "ko": "구동 타이밍풀리(36T)",
-   "spec": "HTD5M 36T 폭15 S45C",
-   "src": "구매",
-   "material": "steel",
-   "mass_kg": 0.26
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_drive_shaft",
-   "ko": "감속기 출력축",
-   "spec": "Ø16 S45C",
-   "src": "구매",
-   "material": "steel",
-   "mass_kg": 0.036
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_drive_bridge",
-   "ko": "구동 감속기 브리지",
-   "spec": "A6061-T6 t5",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.13
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_drive_post_FL",
-   "ko": "구동 브리지 포스트",
-   "spec": "SS400 14x14",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.029
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_drive_post_FR",
-   "ko": "구동 브리지 포스트",
-   "spec": "SS400 14x14",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.029
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_drive_post_RL",
-   "ko": "구동 브리지 포스트",
-   "spec": "SS400 14x10",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.021
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_drive_post_RR",
-   "ko": "구동 브리지 포스트",
-   "spec": "SS400 14x10",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.021
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_gearhead_RA_1to5",
-   "ko": "리프트 직교 유성감속기(1:5)",
-   "spec": "80□ 직교 유성 1:5 — 후보 Apex Dynamics ABR090-005",
+   "group": "lm_lift_fixed",
+   "label": "lm_bevel_gearbox_1to5",
+   "ko": "중앙 리프트 직교 베벨·유성 감속기(1:5)",
+   "spec": "80□ 직교 베벨·유성 감속기 1:5 (저상 H40 수직 출력 하우징 일체형)",
    "src": "구매",
    "material": "카탈로그",
    "mass_kg": 2.8
   },
   {
-   "group": "las_lift_fixed",
-   "label": "las_servo_750W",
-   "ko": "리프트 서보모터(1모터)",
+   "group": "lm_lift_fixed",
+   "label": "lm_servo_750W",
+   "ko": "중앙 리프트 서보모터(750W)",
    "spec": "Kinco SMC80S-0075-30MBK-3DSU (48V 750W, 정격 2.39 / 피크 7.16 Nm, 3000 rpm, 24V 브레이크, 80□ L158) + 드라이브 FD134S (시저 버전과 공용)",
    "src": "구매",
    "material": "카탈로그",
    "mass_kg": 3.3
   },
   {
-   "group": "las_lift_fixed",
-   "label": "las_servo_foot",
-   "ko": "서보 후단 받침",
+   "group": "lm_lift_fixed",
+   "label": "lm_servo_foot",
+   "ko": "서보 후단 지지 받침",
    "spec": "SS400",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.136
+   "mass_kg": 0.046
   },
   {
-   "group": "las_lift_fixed",
-   "label": "las_sync_belt",
-   "ko": "4축 동기 타이밍벨트",
-   "spec": "HTD5M 폭15 스틸코드 무한 타이밍벨트 + 36T 풀리 ×5 + 배면 아이들러 ×2 (1:1 기계 동기)",
+   "group": "lm_lift_fixed",
+   "label": "lm_ball_screw_D25",
+   "ko": "중앙 리프팅 볼스크류(Ø25 리드10)",
+   "spec": "MISUMI BSST2510 (전조 Ø25 리드10 C7, Ca 27.5 kN / C0a 76.3 kN)",
    "src": "구매",
-   "material": "카탈로그",
-   "mass_kg": 0.45
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_idler_L",
-   "ko": "배면 아이들러(텐션 겸용)",
-   "spec": "Ø30 평 아이들러, 베어링 내장",
-   "src": "구매",
-   "material": "카탈로그",
-   "mass_kg": 0.15
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_idler_shaft_L",
-   "ko": "아이들러 축",
-   "spec": "Ø10 S45C",
-   "src": "가공",
    "material": "steel",
-   "mass_kg": 0.012
+   "mass_kg": 0.821
   },
   {
-   "group": "las_lift_fixed",
-   "label": "las_idler_R",
-   "ko": "배면 아이들러(텐션 겸용)",
-   "spec": "Ø30 평 아이들러, 베어링 내장",
-   "src": "구매",
-   "material": "카탈로그",
-   "mass_kg": 0.15
-  },
-  {
-   "group": "las_lift_fixed",
-   "label": "las_idler_shaft_R",
-   "ko": "아이들러 축",
-   "spec": "Ø10 S45C",
+   "group": "lm_lift_fixed",
+   "label": "lm_fixed_post_FL",
+   "ko": "코너 고정 가이드 포스트(0단)",
+   "spec": "A6061-T6 경질아노다이징 16x44x257",
    "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.012
+   "material": "al",
+   "mass_kg": 0.489
   },
   {
-   "group": "las_lift_fixed",
-   "label": "la_limit_low",
+   "group": "lm_lift_fixed",
+   "label": "lm_fixed_rib_FL",
+   "ko": "고정 포스트 보강 거셋",
+   "spec": "A6061-T6 t12",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.039
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_rail1_FL",
+   "ko": "1단 LM 레일",
+   "spec": "HIWIN HGR15R L254",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.449
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_fixed_post_FR",
+   "ko": "코너 고정 가이드 포스트(0단)",
+   "spec": "A6061-T6 경질아노다이징 16x44x257",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.489
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_fixed_rib_FR",
+   "ko": "고정 포스트 보강 거셋",
+   "spec": "A6061-T6 t12",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.039
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_rail1_FR",
+   "ko": "1단 LM 레일",
+   "spec": "HIWIN HGR15R L254",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.449
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_fixed_post_RL",
+   "ko": "코너 고정 가이드 포스트(0단)",
+   "spec": "A6061-T6 경질아노다이징 16x44x257",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.489
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_fixed_rib_RL",
+   "ko": "고정 포스트 보강 거셋",
+   "spec": "A6061-T6 t12",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.039
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_rail1_RL",
+   "ko": "1단 LM 레일",
+   "spec": "HIWIN HGR15R L254",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.449
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_fixed_post_RR",
+   "ko": "코너 고정 가이드 포스트(0단)",
+   "spec": "A6061-T6 경질아노다이징 16x44x257",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.489
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_fixed_rib_RR",
+   "ko": "고정 포스트 보강 거셋",
+   "spec": "A6061-T6 t12",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.039
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_rail1_RR",
+   "ko": "1단 LM 레일",
+   "spec": "HIWIN HGR15R L254",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.449
+  },
+  {
+   "group": "lm_lift_fixed",
+   "label": "lm_limit_low",
    "ko": "리프트 하한 근접센서",
    "spec": "Autonics PRD12-4DP (M12, 4 mm, PNP NO)",
    "src": "구매",
@@ -1179,8 +936,8 @@
    "mass_kg": 0.05
   },
   {
-   "group": "las_lift_fixed",
-   "label": "la_limit_high",
+   "group": "lm_lift_fixed",
+   "label": "lm_limit_high",
    "ko": "리프트 상한 근접센서",
    "spec": "Autonics PRD12-4DP (M12, 4 mm, PNP NO)",
    "src": "구매",
@@ -1188,16 +945,16 @@
    "mass_kg": 0.05
   },
   {
-   "group": "las_lift_fixed",
-   "label": "las_cable_bracket",
+   "group": "lm_lift_fixed",
+   "label": "lm_cable_bracket",
    "ko": "수직 케이블 체인 하부 브래킷",
-   "spec": "SS400 t5, 상부 배선 루프 고정",
+   "spec": "SS400 t5",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.141
+   "mass_kg": 0.177
   },
   {
-   "group": "las_lift_fixed",
+   "group": "lm_lift_fixed",
    "label": "ebox_rear",
    "ko": "후방 전장박스",
    "spec": "서보드라이브 2(리프트1+회전1), 안전릴레이, 단자대, 퓨즈 (IP54)",
@@ -1206,7 +963,7 @@
    "mass_kg": 9.0
   },
   {
-   "group": "las_lift_fixed",
+   "group": "lm_lift_fixed",
    "label": "ebox_front",
    "ko": "전방 전장박스",
    "spec": "상부 IPC, DC/DC 48→24V, I/O, 스위치 허브 (IP54)",
@@ -1215,7 +972,7 @@
    "mass_kg": 7.0
   },
   {
-   "group": "las_lift_fixed",
+   "group": "lm_lift_fixed",
    "label": "estop_L",
    "ko": "상부 비상정지 스위치",
    "spec": "Ø40 머시룸, 2NC (ROVER-X E-stop 루프 직렬)",
@@ -1224,7 +981,7 @@
    "mass_kg": 0.15
   },
   {
-   "group": "las_lift_fixed",
+   "group": "lm_lift_fixed",
    "label": "estop_R",
    "ko": "상부 비상정지 스위치",
    "spec": "Ø40 머시룸, 2NC (ROVER-X E-stop 루프 직렬)",
@@ -1233,232 +990,349 @@
    "mass_kg": 0.15
   },
   {
-   "group": "la_stage1",
-   "label": "la_stage1_tube_FL",
-   "ko": "1단 중간 튜브(2:1 텔레스코픽)",
-   "spec": "STKM/S45C 경질크롬 Ø60/Ø48 L234",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 1.87
-  },
-  {
-   "group": "la_stage1",
-   "label": "la_stage1_collar_FL",
-   "ko": "1단 상부 가이드 부시",
-   "spec": "오일리스 청동/폴리머 슬라이드 부시",
+   "group": "lm_stage1",
+   "label": "lm_ball_nut_D25",
+   "ko": "중앙 볼너트(플랜지형)",
+   "spec": "BSST2510 볼너트",
    "src": "구매",
    "material": "카탈로그",
-   "mass_kg": 0.06
+   "mass_kg": 0.65
   },
   {
-   "group": "la_stage1",
-   "label": "la_stage1_nut_FL",
-   "ko": "1단 하부 볼너트·풀리 플랜지(2:1 동기)",
-   "spec": "볼너트 + 와이어/타이밍벨트 2:1 동기 풀리 블록",
-   "src": "구매/가공",
-   "material": "카탈로그",
-   "mass_kg": 0.55
-  },
-  {
-   "group": "la_stage1",
-   "label": "la_stage1_tube_FR",
-   "ko": "1단 중간 튜브(2:1 텔레스코픽)",
-   "spec": "STKM/S45C 경질크롬 Ø60/Ø48 L234",
+   "group": "lm_stage1",
+   "label": "lm_nut_collar",
+   "ko": "볼너트 연결 하우징",
+   "spec": "S45C Ø62",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 1.87
+   "mass_kg": 0.091
   },
   {
-   "group": "la_stage1",
-   "label": "la_stage1_collar_FR",
-   "ko": "1단 상부 가이드 부시",
-   "spec": "오일리스 청동/폴리머 슬라이드 부시",
+   "group": "lm_stage1",
+   "label": "lm_hframe_cross",
+   "ko": "1단 H-프레임 중앙 크로스빔",
+   "spec": "A6061-T6 60x278x28",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 1.208
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_hframe_side_L",
+   "ko": "1단 H-프레임 종방향 사이드빔",
+   "spec": "A6061-T6 606x28x28",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 1.283
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_hframe_side_R",
+   "ko": "1단 H-프레임 종방향 사이드빔",
+   "spec": "A6061-T6 606x28x28",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 1.283
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_mid_mast_FL",
+   "ko": "1단 중간 마스트 플레이트",
+   "spec": "A6061-T6 14x50x254",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.48
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_block1_FL",
+   "ko": "1단 LM 블록 세트(2개/열)",
+   "spec": "HIWIN HGH15CA ×2",
    "src": "구매",
    "material": "카탈로그",
-   "mass_kg": 0.06
+   "mass_kg": 0.36
   },
   {
-   "group": "la_stage1",
-   "label": "la_stage1_nut_FR",
-   "ko": "1단 하부 볼너트·풀리 플랜지(2:1 동기)",
-   "spec": "볼너트 + 와이어/타이밍벨트 2:1 동기 풀리 블록",
-   "src": "구매/가공",
-   "material": "카탈로그",
-   "mass_kg": 0.55
-  },
-  {
-   "group": "la_stage1",
-   "label": "la_stage1_tube_RL",
-   "ko": "1단 중간 튜브(2:1 텔레스코픽)",
-   "spec": "STKM/S45C 경질크롬 Ø60/Ø48 L234",
-   "src": "가공",
+   "group": "lm_stage1",
+   "label": "lm_rail2_FL",
+   "ko": "2단 LM 레일",
+   "spec": "HIWIN HGR15R L253",
+   "src": "구매",
    "material": "steel",
-   "mass_kg": 1.87
+   "mass_kg": 0.447
   },
   {
-   "group": "la_stage1",
-   "label": "la_stage1_collar_RL",
-   "ko": "1단 상부 가이드 부시",
-   "spec": "오일리스 청동/폴리머 슬라이드 부시",
+   "group": "lm_stage1",
+   "label": "lm_sync_roller_FL",
+   "ko": "2:1 마스트 승강 아이들 롤러",
+   "spec": "Ø22 복열 베어링 롤러 + HTD5M 스트랩",
    "src": "구매",
    "material": "카탈로그",
-   "mass_kg": 0.06
+   "mass_kg": 0.14
   },
   {
-   "group": "la_stage1",
-   "label": "la_stage1_nut_RL",
-   "ko": "1단 하부 볼너트·풀리 플랜지(2:1 동기)",
-   "spec": "볼너트 + 와이어/타이밍벨트 2:1 동기 풀리 블록",
-   "src": "구매/가공",
-   "material": "카탈로그",
-   "mass_kg": 0.55
-  },
-  {
-   "group": "la_stage1",
-   "label": "la_stage1_tube_RR",
-   "ko": "1단 중간 튜브(2:1 텔레스코픽)",
-   "spec": "STKM/S45C 경질크롬 Ø60/Ø48 L234",
+   "group": "lm_stage1",
+   "label": "lm_roller_pin_FL",
+   "ko": "마스트 롤러 핀",
+   "spec": "Ø8 SCM435",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 1.87
+   "mass_kg": 0.001
   },
   {
-   "group": "la_stage1",
-   "label": "la_stage1_collar_RR",
-   "ko": "1단 상부 가이드 부시",
-   "spec": "오일리스 청동/폴리머 슬라이드 부시",
+   "group": "lm_stage1",
+   "label": "lm_mid_mast_FR",
+   "ko": "1단 중간 마스트 플레이트",
+   "spec": "A6061-T6 14x50x254",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.48
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_block1_FR",
+   "ko": "1단 LM 블록 세트(2개/열)",
+   "spec": "HIWIN HGH15CA ×2",
    "src": "구매",
    "material": "카탈로그",
-   "mass_kg": 0.06
+   "mass_kg": 0.36
   },
   {
-   "group": "la_stage1",
-   "label": "la_stage1_nut_RR",
-   "ko": "1단 하부 볼너트·풀리 플랜지(2:1 동기)",
-   "spec": "볼너트 + 와이어/타이밍벨트 2:1 동기 풀리 블록",
-   "src": "구매/가공",
+   "group": "lm_stage1",
+   "label": "lm_rail2_FR",
+   "ko": "2단 LM 레일",
+   "spec": "HIWIN HGR15R L253",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.447
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_sync_roller_FR",
+   "ko": "2:1 마스트 승강 아이들 롤러",
+   "spec": "Ø22 복열 베어링 롤러 + HTD5M 스트랩",
+   "src": "구매",
    "material": "카탈로그",
-   "mass_kg": 0.55
+   "mass_kg": 0.14
   },
   {
-   "group": "la_top_fixed",
-   "label": "la_top_plate",
-   "ko": "리프트 상판(탑햇 관통)",
-   "spec": "A6061-T6 760x520x15, 선회베어링 탭 + 코너 Ø82 리세스 홀 4개",
+   "group": "lm_stage1",
+   "label": "lm_roller_pin_FR",
+   "ko": "마스트 롤러 핀",
+   "spec": "Ø8 SCM435",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.001
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_mid_mast_RL",
+   "ko": "1단 중간 마스트 플레이트",
+   "spec": "A6061-T6 14x50x254",
    "src": "가공",
    "material": "al",
-   "mass_kg": 15.007
+   "mass_kg": 0.48
   },
   {
-   "group": "la_top_fixed",
-   "label": "la_turret_wall_FL",
-   "ko": "상판 탑햇 리세스 하우징",
-   "spec": "A6061-T6 Ø96/Ø82 H59",
+   "group": "lm_stage1",
+   "label": "lm_block1_RL",
+   "ko": "1단 LM 블록 세트(2개/열)",
+   "spec": "HIWIN HGH15CA ×2",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.36
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_rail2_RL",
+   "ko": "2단 LM 레일",
+   "spec": "HIWIN HGR15R L253",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.447
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_sync_roller_RL",
+   "ko": "2:1 마스트 승강 아이들 롤러",
+   "spec": "Ø22 복열 베어링 롤러 + HTD5M 스트랩",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.14
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_roller_pin_RL",
+   "ko": "마스트 롤러 핀",
+   "spec": "Ø8 SCM435",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.001
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_mid_mast_RR",
+   "ko": "1단 중간 마스트 플레이트",
+   "spec": "A6061-T6 14x50x254",
    "src": "가공",
    "material": "al",
-   "mass_kg": 0.312
+   "mass_kg": 0.48
   },
   {
-   "group": "la_top_fixed",
-   "label": "la_turret_cap_FL",
-   "ko": "탑햇 상단 고정 캡",
-   "spec": "S45C Ø96 t7",
+   "group": "lm_stage1",
+   "label": "lm_block1_RR",
+   "ko": "1단 LM 블록 세트(2개/열)",
+   "spec": "HIWIN HGH15CA ×2",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.36
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_rail2_RR",
+   "ko": "2단 LM 레일",
+   "spec": "HIWIN HGR15R L253",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.447
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_sync_roller_RR",
+   "ko": "2:1 마스트 승강 아이들 롤러",
+   "spec": "Ø22 복열 베어링 롤러 + HTD5M 스트랩",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.14
+  },
+  {
+   "group": "lm_stage1",
+   "label": "lm_roller_pin_RR",
+   "ko": "마스트 롤러 핀",
+   "spec": "Ø8 SCM435",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.398
+   "mass_kg": 0.001
   },
   {
-   "group": "la_top_fixed",
-   "label": "la_stage2_tube_FL",
-   "ko": "2단 내통 튜브(상판 고정)",
-   "spec": "S45C 경질크롬 Ø44/Ø32 L231",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 1.299
-  },
-  {
-   "group": "la_top_fixed",
-   "label": "la_turret_wall_FR",
-   "ko": "상판 탑햇 리세스 하우징",
-   "spec": "A6061-T6 Ø96/Ø82 H59",
+   "group": "lm_top_fixed",
+   "label": "lm_top_plate",
+   "ko": "리프트 상판(코너 LM 마스트 관통)",
+   "spec": "A6061-T6 760x520x15, 선회베어링 탭 + 중앙 스크류 여유홀 Ø32 + 코너 마스트 포켓 4개",
    "src": "가공",
    "material": "al",
-   "mass_kg": 0.312
+   "mass_kg": 14.756
   },
   {
-   "group": "la_top_fixed",
-   "label": "la_turret_cap_FR",
-   "ko": "탑햇 상단 고정 캡",
-   "spec": "S45C Ø96 t7",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 0.398
-  },
-  {
-   "group": "la_top_fixed",
-   "label": "la_stage2_tube_FR",
-   "ko": "2단 내통 튜브(상판 고정)",
-   "spec": "S45C 경질크롬 Ø44/Ø32 L231",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 1.299
-  },
-  {
-   "group": "la_top_fixed",
-   "label": "la_turret_wall_RL",
-   "ko": "상판 탑햇 리세스 하우징",
-   "spec": "A6061-T6 Ø96/Ø82 H59",
+   "group": "lm_top_fixed",
+   "label": "lm_hood_FL",
+   "ko": "상판 LM 마스트 보호 후드(탑햇)",
+   "spec": "A6061-T6 105x86x66 (방진·끼임 방지 및 상부 캐리지 고정)",
    "src": "가공",
    "material": "al",
-   "mass_kg": 0.312
+   "mass_kg": 0.513
   },
   {
-   "group": "la_top_fixed",
-   "label": "la_turret_cap_RL",
-   "ko": "탑햇 상단 고정 캡",
-   "spec": "S45C Ø96 t7",
+   "group": "lm_top_fixed",
+   "label": "lm_carriage2_FL",
+   "ko": "2단 상부 LM 캐리지 플레이트",
+   "spec": "S45C 12x44x259",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.398
+   "mass_kg": 1.074
   },
   {
-   "group": "la_top_fixed",
-   "label": "la_stage2_tube_RL",
-   "ko": "2단 내통 튜브(상판 고정)",
-   "spec": "S45C 경질크롬 Ø44/Ø32 L231",
-   "src": "가공",
-   "material": "steel",
-   "mass_kg": 1.299
+   "group": "lm_top_fixed",
+   "label": "lm_block2_FL",
+   "ko": "2단 LM 블록 세트(2개/열)",
+   "spec": "HIWIN HGH15CA ×2",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.36
   },
   {
-   "group": "la_top_fixed",
-   "label": "la_turret_wall_RR",
-   "ko": "상판 탑햇 리세스 하우징",
-   "spec": "A6061-T6 Ø96/Ø82 H59",
+   "group": "lm_top_fixed",
+   "label": "lm_hood_FR",
+   "ko": "상판 LM 마스트 보호 후드(탑햇)",
+   "spec": "A6061-T6 105x86x66 (방진·끼임 방지 및 상부 캐리지 고정)",
    "src": "가공",
    "material": "al",
-   "mass_kg": 0.312
+   "mass_kg": 0.513
   },
   {
-   "group": "la_top_fixed",
-   "label": "la_turret_cap_RR",
-   "ko": "탑햇 상단 고정 캡",
-   "spec": "S45C Ø96 t7",
+   "group": "lm_top_fixed",
+   "label": "lm_carriage2_FR",
+   "ko": "2단 상부 LM 캐리지 플레이트",
+   "spec": "S45C 12x44x259",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.398
+   "mass_kg": 1.074
   },
   {
-   "group": "la_top_fixed",
-   "label": "la_stage2_tube_RR",
-   "ko": "2단 내통 튜브(상판 고정)",
-   "spec": "S45C 경질크롬 Ø44/Ø32 L231",
+   "group": "lm_top_fixed",
+   "label": "lm_block2_FR",
+   "ko": "2단 LM 블록 세트(2개/열)",
+   "spec": "HIWIN HGH15CA ×2",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.36
+  },
+  {
+   "group": "lm_top_fixed",
+   "label": "lm_hood_RL",
+   "ko": "상판 LM 마스트 보호 후드(탑햇)",
+   "spec": "A6061-T6 105x86x66 (방진·끼임 방지 및 상부 캐리지 고정)",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.513
+  },
+  {
+   "group": "lm_top_fixed",
+   "label": "lm_carriage2_RL",
+   "ko": "2단 상부 LM 캐리지 플레이트",
+   "spec": "S45C 12x44x259",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 1.299
+   "mass_kg": 1.074
   },
   {
-   "group": "la_top_fixed",
+   "group": "lm_top_fixed",
+   "label": "lm_block2_RL",
+   "ko": "2단 LM 블록 세트(2개/열)",
+   "spec": "HIWIN HGH15CA ×2",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.36
+  },
+  {
+   "group": "lm_top_fixed",
+   "label": "lm_hood_RR",
+   "ko": "상판 LM 마스트 보호 후드(탑햇)",
+   "spec": "A6061-T6 105x86x66 (방진·끼임 방지 및 상부 캐리지 고정)",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.513
+  },
+  {
+   "group": "lm_top_fixed",
+   "label": "lm_carriage2_RR",
+   "ko": "2단 상부 LM 캐리지 플레이트",
+   "spec": "S45C 12x44x259",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 1.074
+  },
+  {
+   "group": "lm_top_fixed",
+   "label": "lm_block2_RR",
+   "ko": "2단 LM 블록 세트(2개/열)",
+   "spec": "HIWIN HGH15CA ×2",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.36
+  },
+  {
+   "group": "lm_top_fixed",
    "label": "slewing_inner_ring_fixed",
    "ko": "선회베어링 내륜(고정)",
    "spec": "JB/T 2300 011.20.250 (XZWD·LYC 등 표준품): 외경 330급/내경 170/높이 60, 외치 m4 z86 da352, 기어폭 40 — 질량은 형상 추정(카탈로그 확인)",
@@ -1467,7 +1341,7 @@
    "mass_kg": 11.0
   },
   {
-   "group": "la_top_fixed",
+   "group": "lm_top_fixed",
    "label": "slip_ring_stator",
    "ko": "슬립링 고정자",
    "spec": "후보 Moflon ME2251 (Ø86, 관통 Ø25.4, 1000BASE-T 1ch + 전원·신호 링 10 A) — 전원 48V×2·24V×2 + CAN×2 + E-stop 2ch 회로 구성 확인",
@@ -1476,7 +1350,7 @@
    "mass_kg": 0.5
   },
   {
-   "group": "la_top_fixed",
+   "group": "lm_top_fixed",
    "label": "rot_gearhead_RA_1to20",
    "ko": "회전 직교 유성감속기",
    "spec": "60□ 직교 유성 1:20 — 후보 Apex Dynamics ABR060-020",
@@ -1485,7 +1359,7 @@
    "mass_kg": 2.0
   },
   {
-   "group": "la_top_fixed",
+   "group": "lm_top_fixed",
    "label": "rot_servo_200W",
    "ko": "회전 서보모터",
    "spec": "Kinco SMC60S-0020-30MBK-3DSU (48V 200W, 정격 0.64 Nm, 3000 rpm, 브레이크, 60□ L121) + 드라이브 FD124S급",
@@ -1494,7 +1368,7 @@
    "mass_kg": 1.4
   },
   {
-   "group": "la_top_fixed",
+   "group": "lm_top_fixed",
    "label": "rot_output_shaft",
    "ko": "감속기 출력축(표시)",
    "spec": "—",
@@ -1503,7 +1377,7 @@
    "mass_kg": 0.047
   },
   {
-   "group": "la_top_fixed",
+   "group": "lm_top_fixed",
    "label": "pinion_gear",
    "ko": "피니언",
    "spec": "m4 z15 폭30 S45C 고주파",
@@ -1512,7 +1386,7 @@
    "mass_kg": 0.59
   },
   {
-   "group": "la_top_fixed",
+   "group": "lm_top_fixed",
    "label": "home_sensor",
    "ko": "회전 원점 근접센서",
    "spec": "Autonics PRD12-4DP (M12, 4 mm, PNP NO)",
@@ -1521,7 +1395,7 @@
    "mass_kg": 0.05
   },
   {
-   "group": "la_top_fixed",
+   "group": "lm_top_fixed",
    "label": "home_sensor_bracket",
    "ko": "원점 센서 브래킷",
    "spec": "SS400",
@@ -1530,7 +1404,7 @@
    "mass_kg": 0.057
   },
   {
-   "group": "la_top_fixed",
+   "group": "lm_top_fixed",
    "label": "pinion_guard",
    "ko": "피니언 가드",
    "spec": "SPCC t1.6 (표시는 t6)",
@@ -1542,7 +1416,7 @@
    "group": "cover",
    "label": "lift_bellows",
    "ko": "리프트 벨로즈 커버(끼임 방지)",
-   "spec": "나일론 코팅 직물 주름 벨로즈 792x540 (접힘 ≤ 220, 신장 ≥ 570)",
+   "spec": "나일론 코팅 직물 주름 벨로즈 792x540 (접힘 ≤ 218, 신장 ≥ 560)",
    "src": "구매",
    "material": "카탈로그",
    "mass_kg": 2.5

@@ -1,29 +1,31 @@
 {
-  "mass_source": "CAD (docs/mass_budget_linear_sync.json)",
+  "mass_source": "CAD (docs/mass_budget_linear_central.json)",
   "geometry": {
     "z_base_top": 415,
-    "z_gear_top": 439,
+    "z_bevel_top": 455.0,
     "rot_h": 75,
     "belt_rel_lift_top": 175,
+    "act_xy": [
+      64,
+      0
+    ],
     "lift_top": [
-      620.0,
-      970.0
+      618.0,
+      958.0
     ],
     "belt": [
-      795.0,
-      1145.0
+      793.0,
+      1133.0
     ],
-    "stroke": 350.0,
+    "stroke": 340.0,
     "overall_height": [
-      1575.0,
-      1925.0
+      1573.0,
+      1913.0
     ],
-    "collapsed_lift_h": 220.0,
-    "without_turret_belt_min": 865,
-    "overlap_01_mm": 59.0,
-    "overlap_12_mm": 52.0,
-    "s_A": 5.0,
-    "s_B": 305.0,
+    "collapsed_lift_h": 218.0,
+    "without_hood_belt_min": 862.0,
+    "s_A": 7.0,
+    "s_B": 307.0,
     "gear": {
       "module": 4,
       "ring_z": 86,
@@ -35,90 +37,78 @@
     },
     "stations_reachable": true
   },
-  "linear_lift": {
+  "lm_guide": {
     "load_factor": 1.3,
     "uneven_factor": 1.25,
-    "W_top_kg": 152.0,
+    "W_top_kg": 151.5,
     "cases": [
       {
         "case": "중앙",
-        "F_corner_N": 706,
-        "F_screw_N": 1641
+        "F_strap_N": 731,
+        "F_block_N": 374
       },
       {
         "case": "스토퍼 정지(+)",
-        "F_corner_N": 719,
-        "F_screw_N": 1669
+        "F_strap_N": 719,
+        "F_block_N": 364
       },
       {
-        "case": "이송 끝단(+)",
-        "F_corner_N": 837,
-        "F_screw_N": 1938
+        "case": "이송 끝단(-)",
+        "F_strap_N": 862,
+        "F_block_N": 483
       },
       {
         "case": "90° 회전 끝단(Y)",
-        "F_corner_N": 911,
-        "F_screw_N": 2105
+        "F_strap_N": 935,
+        "F_block_N": 445
       }
     ],
     "worst": {
       "case": "90° 회전 끝단(Y)",
-      "F_corner_N": 911,
-      "F_screw_N": 2105,
-      "V_col_N": 71
+      "F_strap_N": 935,
+      "F_block_N": 445,
+      "M_max_Nm": 158.5
     },
-    "stage2_section": "Ø44/Ø32 S45C",
-    "sigma_stage2_MPa": 4.8,
-    "SF_tube_yield": 71.9,
-    "buckling_tube": {
-      "P_cr_kN": 534.9,
-      "F_max_kN": 0.91,
-      "SF": 587.1
-    },
+    "lm_spec": "HIWIN HGR15 레일(L254 ×8) + HGH15CA 블록(×16, 블록당 C 11.38 kN / C0 16.97 kN) 2단 마스트",
+    "lm_block_C0_N": 16970,
+    "lm_SF_static": 38.1,
+    "strap_allowable_N": 2000,
+    "strap_SF": 2.14,
+    "hframe_sigma_MPa": 49.8,
+    "hframe_SF": 5.52,
     "buckling_screw": {
-      "P_cr_kN": 63.5,
-      "F_max_kN": 2.1,
-      "SF": 30.1
-    },
-    "overlap": {
-      "stage0_1_mm": 59.0,
-      "ratio_01": 0.98,
-      "stage1_2_mm": 52.0,
-      "ratio_12": 1.18
+      "P_cr_kN": 425.7,
+      "F_max_kN": 4.34,
+      "SF": 98.0
     }
   },
   "lift_drive": {
     "vz_mm_s": 80,
     "accel_mm_s2": 300,
-    "time_full_s": 4.64,
-    "time_to_A_s": 0.26,
-    "time_to_B_s": 4.08,
-    "F_screw_total_N": 4551,
-    "T_drive_pulley_Nm": 4.47,
-    "belt_F_eff_N": 156,
-    "belt_allowable_N": 600,
-    "belt_SF": 3.85,
-    "motor_T_peak_Nm": 0.97,
-    "motor_T_ratio_rated": 0.41,
-    "motor_rpm": 2400,
-    "screw_rpm": 480,
-    "brake_hold_req_Nm": 0.37,
+    "time_full_s": 4.52,
+    "time_to_A_s": 0.31,
+    "time_to_B_s": 4.1,
+    "motor_T_peak_Nm": 1.71,
+    "motor_T_ratio_rated": 0.71,
+    "motor_rpm": 1200,
+    "screw_rpm": 240,
+    "brake_hold_req_Nm": 0.77,
     "P_mech_total_W": 123,
     "screw": {
-      "F_max_N": 2105,
-      "Fm_N": 872,
+      "F_max_N": 4343,
+      "Fm_N": 2905,
       "fw": 1.2,
-      "Ca_kN": 6.5,
-      "Ca_required_kN": 4.58,
-      "L10_rev_M": 240.0,
-      "rev_per_lift": 70.0,
+      "Ca_kN": 27.5,
+      "Ca_required_kN": 12.0,
+      "L10_rev_M": 490.7,
+      "rev_per_lift": 34.0,
       "lifts_per_year": 240000,
-      "life_years": 14.3,
+      "life_years": 60.1,
       "target_years": 5,
-      "critical_rpm": 8830,
-      "max_rpm": 480,
-      "DN": 7968,
-      "load_dir": "상승·하강 모두 압축 (좌굴 검토 필요)"
+      "critical_rpm": 15738,
+      "max_rpm": 240,
+      "DN": 6144,
+      "load_dir": "순수 축압축 (횡모멘트는 4코너 LM 가이드가 부담)"
     }
   },
   "rotation": {
@@ -237,67 +227,67 @@
   "stability": [
     {
       "case": "공차, 최저",
-      "mass": 302,
+      "mass": 298,
       "cg": [
-        0,
-        2,
-        444
+        3,
+        -2,
+        441
       ],
-      "tip_ax": 7.73,
-      "tip_ay": 6.58,
+      "tip_ax": 7.74,
+      "tip_ay": 6.63,
       "sf_estop": 4.4,
       "static_margin_mm": 298
     },
     {
       "case": "최대적재, 최저",
-      "mass": 352,
+      "mass": 348,
       "cg": [
-        0,
         2,
-        516
+        -2,
+        514
       ],
-      "tip_ax": 6.65,
-      "tip_ay": 5.66,
+      "tip_ax": 6.63,
+      "tip_ay": 5.69,
       "sf_estop": 3.8,
       "static_margin_mm": 298
     },
     {
       "case": "최대적재, 최고",
-      "mass": 352,
+      "mass": 348,
       "cg": [
-        0,
         2,
-        674
+        -2,
+        669
       ],
-      "tip_ax": 5.09,
-      "tip_ay": 4.34,
+      "tip_ax": 5.1,
+      "tip_ay": 4.37,
       "sf_estop": 2.9,
       "static_margin_mm": 298
     },
     {
       "case": "최대적재, 최고, 90° 회전 이송 중(끝단)",
-      "mass": 352,
+      "mass": 348,
       "cg": [
-        -3,
-        35,
-        674
+        0,
+        31,
+        669
       ],
-      "tip_ax": 5.06,
-      "tip_ay": 3.86,
+      "tip_ax": 5.13,
+      "tip_ay": 3.94,
       "sf_estop": 2.6,
-      "static_margin_mm": 265
+      "static_margin_mm": 269
     }
   ],
   "deck_load": {
-    "upper_kg": 161.6,
-    "with_payload_kg": 211.6,
+    "upper_kg": 157.7,
+    "with_payload_kg": 207.7,
     "capacity_kg_EST": 300,
-    "ratio": 0.71
+    "ratio": 0.69
   },
   "power": {
     "cycle_s": 120.0,
     "active_s": {
-      "lift": 8.7,
+      "lift": 8.8,
       "rot": 3.0,
       "conv": 9.8
     },
@@ -306,7 +296,7 @@
         "name": "리프트 서보 750W (구동 중)",
         "bus": 48,
         "P_peak": 750,
-        "P_avg": 10.1
+        "P_avg": 10.3
       },
       {
         "name": "회전 서보 (구동 중)",
@@ -364,42 +354,42 @@
     {
       "item": "스테이션 A/B 높이 도달",
       "ok": true,
-      "value": "795.0~1145.0 mm"
+      "value": "793.0~1133.0 mm"
     },
     {
-      "item": "2단 내통 응력 SF ≥ 2",
+      "item": "4코너 LM 블록 정적 안전율 ≥ 5",
       "ok": true,
-      "value": "SF 71.9 (σ 4.8 MPa)"
+      "value": "SF 38.1 (최대 445 N / C0 16970 N)"
     },
     {
-      "item": "볼스크류 압축 좌굴 SF ≥ 3",
+      "item": "1단 H-프레임 굽힘 SF ≥ 2",
       "ok": true,
-      "value": "SF 30.1"
+      "value": "SF 5.52 (σ 49.8 MPa)"
     },
     {
-      "item": "텔레스코픽 겹침비 L/D ≥ 0.9",
+      "item": "2:1 마스트 벨트 안전율 ≥ 2",
       "ok": true,
-      "value": "0-1단 0.98 / 1-2단 1.18"
+      "value": "SF 2.14 (935 / 2000 N)"
     },
     {
-      "item": "동기 타이밍벨트 안전율 ≥ 2",
+      "item": "중앙 볼스크류 압축 좌굴 SF ≥ 5",
       "ok": true,
-      "value": "SF 3.85 (156 / 600 N)"
+      "value": "SF 98.0"
     },
     {
-      "item": "볼스크류 수명 ≥ 목표",
+      "item": "중앙 볼스크류 수명 ≥ 목표",
       "ok": true,
-      "value": "14.3년"
+      "value": "60.1년"
     },
     {
       "item": "리프트 모터 피크 ≤ 정격 ×1.0",
       "ok": true,
-      "value": "0.41 (750W ×1)"
+      "value": "0.71 (750W ×1)"
     },
     {
       "item": "리프트 모터 회전수 ≤ 최고",
       "ok": true,
-      "value": "2400 rpm"
+      "value": "1200 rpm"
     },
     {
       "item": "회전 모터 토크 여유",
@@ -434,7 +424,7 @@
     {
       "item": "데크 하중 ≤ ROVER-X 적재능력(EST)",
       "ok": true,
-      "value": "211.6 / 300 kg"
+      "value": "207.7 / 300 kg"
     },
     {
       "item": "스테이션 앞 회전 금지(포락 > 도킹 간격)",

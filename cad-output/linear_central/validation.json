@@ -1,25 +1,25 @@
 {
-  "revision": "C0.2-LA-SYNC (1-Motor Sync Linear)",
+  "revision": "C0.2-LM (Central Linear + 4-Corner LM)",
   "units": "mm",
-  "note": "1모터(750W) + 직교 1:5 + HTD5M 타이밍벨트 기계 동기 4코너 3단 텔레스코픽 리니어.",
+  "note": "중앙(+64, 0) 1축 볼스크류 리니어 액추에이터(750W ×1) + 4코너 2단 마스트 HIWIN LM 가이드.",
   "groups": {
     "rover_body": 5,
     "wheel": 3,
     "rot": 63,
     "belt": 1,
     "finger": 3,
-    "las_lift_fixed": 51,
-    "la_stage1": 12,
-    "la_top_fixed": 22
+    "lm_lift_fixed": 24,
+    "lm_stage1": 25,
+    "lm_top_fixed": 22
   },
   "configs": {
     "lowered": {
       "stroke_mm": 0.0,
-      "belt_z_cad": 795.0,
-      "belt_z_geom": 795.0,
+      "belt_z_cad": 793.0,
+      "belt_z_geom": 793.0,
       "belt_matches": true,
-      "solids": 180,
-      "boolean_checks": 264,
+      "solids": 166,
+      "boolean_checks": 167,
       "bbox": {
         "x": [
           -540,
@@ -31,18 +31,18 @@
         ],
         "z": [
           0,
-          1575
+          1573
         ]
       },
       "interference": []
     },
     "raised": {
-      "stroke_mm": 350.0,
-      "belt_z_cad": 1145.0,
-      "belt_z_geom": 1145.0,
+      "stroke_mm": 340.0,
+      "belt_z_cad": 1133.0,
+      "belt_z_geom": 1133.0,
       "belt_matches": true,
-      "solids": 180,
-      "boolean_checks": 116,
+      "solids": 166,
+      "boolean_checks": 88,
       "bbox": {
         "x": [
           -540,
@@ -54,7 +54,7 @@
         ],
         "z": [
           0,
-          1925
+          1913
         ]
       },
       "interference": []
@@ -62,31 +62,36 @@
   },
   "invalid_solids": [],
   "sweep": {
-    "cases": 27,
+    "cases": 30,
     "total_hits": 0,
     "hits": [],
     "strokes": [
       0.0,
-      25.0,
-      50.0,
-      75.0,
+      20.0,
+      40.0,
+      60.0,
+      80.0,
       100.0,
-      125.0,
-      150.0,
-      175.0,
+      120.0,
+      140.0,
+      160.0,
+      180.0,
       200.0,
-      225.0,
-      250.0,
-      275.0,
+      220.0,
+      240.0,
+      260.0,
+      280.0,
       300.0,
-      325.0,
-      350.0
+      320.0,
+      340.0
     ]
   },
   "glb_kb": {
-    "las_lift_fixed": 677
+    "lm_lift_fixed": 193,
+    "lm_stage1": 174,
+    "lm_top_fixed": 362
   },
-  "bom_lines": 71,
-  "upper_mass_kg": 161.6,
+  "bom_lines": 66,
+  "upper_mass_kg": 157.7,
   "elapsed_s": 102
 }

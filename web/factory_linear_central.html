@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ROVER-X 1모터 동기 리니어 리프트·회전 컨베이어 AMR — 대안 컨셉 시뮬레이션</title>
+<title>ROVER-X 중앙 리니어 액추에이터 + 4코너 LM 가이드 AMR — 최적화 컨셉 시뮬레이션</title>
 <style>
   :root { --bg:#f4f6f8; --panel:#ffffffee; --ink:#1d232a; --mute:#6b7682; --line:#d9dee4; --acc:#0f8f86; --warn:#c2410c; --ok:#15803d; }
   * { box-sizing:border-box; }
@@ -38,7 +38,7 @@
   .tag.ok { background:#dcfce7; color:var(--ok); } .tag.ng { background:#ffedd5; color:var(--warn); }
   #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px; color:#334; background:#e6e9ed; z-index:9; }
 </style>
-<script>document.write('<script src="params_linear_sync.js?t=' + Date.now() + '"><\/script>');  /* 캐시 방지: 계산 재실행 결과 즉시 반영 */</script>
+<script>document.write('<script src="params_linear_central.js?t=' + Date.now() + '"><\/script>');  /* 캐시 방지: 계산 재실행 결과 즉시 반영 */</script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -51,8 +51,8 @@
 <div id="loading">CAD 모델(glTF) 불러오는 중…</div>
 
 <div id="panel">
-  <h1>ROVER-X 1모터 동기 리니어 AMR</h1>
-  <div class="sub">750W 1모터 + HTD5M 벨트 기계동기 4코너 · Rev <span id="rev"></span> · CAD glTF · ROVER-X는 추정값</div>
+  <h1>ROVER-X 중앙 리니어 + 4코너 LM AMR</h1>
+  <div class="sub">중앙(+64 mm) 1축 Ø25 볼스크류 + 4코너 2단 HIWIN LM · Rev <span id="rev"></span> · CAD glTF</div>
 
   <h2>자동 미션 (스테이션 A 800 → B 1100)</h2>
   <div class="row">
@@ -70,10 +70,10 @@
   <div class="row" id="modes"></div>
   <div class="hint">수동: <b>W/S</b> 전후 · <b>A/D</b> 조향(모드별: 크랩=좌우 평행, 제자리=회전, 대각=좌/우 선택). 모드 전환은 정지 상태에서만.</div>
 
-  <h2>리프트 (1모터 기계동기 4코너) — 벨트면 높이</h2>
+  <h2>리프트 (중앙 1축 + 4코너 2단 LM) — 벨트면 높이</h2>
   <div class="row"><input type="range" id="lift" step="1"><span class="val" id="liftV"></span></div>
   <div class="row"><button data-lift="min">최저</button><button data-lift="800">A 800</button><button data-lift="1100">B 1100</button><button data-lift="max">최고</button></div>
-  <div class="hint">전 구간 80 mm/s 등속 (750W ×1 + 직교 1:5 + HTD5M 루프 → 2400 rpm)</div>
+  <div class="hint">전 구간 80 mm/s 등속 (중앙 Ø25 리드10 + 1:5 직교 + 750W → 1200 rpm, 4코너 HGH15CA 2단 마스트)</div>
 
   <h2>회전 모듈 (360°)</h2>
   <div class="row"><input type="range" id="rot" min="-180" max="180" step="1"><span class="val" id="rotV"></span></div>
@@ -92,12 +92,12 @@
   <canvas id="stab" width="580" height="340"></canvas>
   <div class="hint" id="stabTxt"></div>
 
-  <h2>설계 검토 결과 (cad/calc_linear_sync.py)</h2>
+  <h2>설계 검토 결과 (cad/calc_linear_central.py)</h2>
   <table id="checks"></table>
 
   <h2>주요 사양</h2>
   <table id="spec"></table>
-  <div class="hint" style="margin-top:6px">비교분석: <code>docs/03_리니어액추에이터_설계_및_시저비교분석.md</code>, 계산: <code>docs/calc_results_linear_sync.json</code>, BOM: <code>bom/bom_detail_linear_sync.csv</code></div>
+  <div class="hint" style="margin-top:6px">비교분석: <code>docs/03_리니어액추에이터_설계_및_시저비교분석.md</code>, 계산: <code>docs/calc_results_linear_central.json</code>, BOM: <code>bom/bom_detail_linear_central.csv</code></div>
 </div>
 
 <div id="hud">
@@ -114,9 +114,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { setupQuality, finishModel, registerEdges, makeGearPivot } from './quality.js';
 
-// ================================================================ 파라미터 (params.json → calc_linear_sync.py → params_linear_sync.js)
+// ================================================================ 파라미터 (params.json → calc_linear_central.py → params_linear_central.js)
 const P = window.PARAMS, CALC = window.CALC, GEOM = window.GEOM, MASS = window.MASS;
-const RV = P.rover, LS = P.linear_sync_lift, RT = P.rotation, CV = P.conveyor, CAM = P.camera, PL = P.payload, ST = P.stations;
+const RV = P.rover, LM = P.linear_central_lift, RT = P.rotation, CV = P.conveyor, CAM = P.camera, PL = P.payload, ST = P.stations;
 const mm = v => v / 1000, D2R = Math.PI / 180, G = 9.81;
 const deckZ = mm(RV.deck_z);
 const liftTopMin = mm(GEOM.LIFT_TOP_MIN), liftTopMax = mm(GEOM.LIFT_TOP_MAX);
@@ -126,8 +126,8 @@ const camH = mm(CAM.height_above_belt), stopFace = mm(GEOM.STOP_FACE);
 const WB = mm(RV.wheelbase), TR = mm(RV.track), WR = mm(RV.wheel_diameter) / 2;
 const [BL, BW, BH] = PL.demo_box.map(mm);
 const tolH = mm(ST.align_tol_height), tolL = mm(ST.align_tol_lateral), tolA = ST.align_tol_angle_deg * D2R;
-const vzMax = mm(LS.vertical_speed_max);
-document.getElementById('rev').textContent = LS.revision;
+const vzMax = mm(LM.vertical_speed_max);
+document.getElementById('rev').textContent = LM.revision;
 
 // ================================================================ 씬
 const scene = new THREE.Scene();
@@ -244,7 +244,7 @@ const homeLab = textSprite('HOME / 충전', '#1d4ed8', 'rgba(255,255,255,0.8)', 
 // ================================================================ CAD 모델 (glTF)
 const GLB = {};
 const loader = new GLTFLoader();
-await Promise.all(['rover_body', 'wheel', 'las_lift_fixed', 'la_stage1', 'la_top_fixed', 'rot', 'finger'].map(n =>
+await Promise.all(['rover_body', 'wheel', 'lm_lift_fixed', 'lm_stage1', 'lm_top_fixed', 'rot', 'finger'].map(n =>
   loader.loadAsync(`models/${n}.glb?t=${Date.now()}`).then(g => {
     finishModel(g.scene, { keep: ['pinion_gear'] });
     GLB[n] = g.scene;
@@ -256,7 +256,7 @@ const inst = n => { const o = GLB[n].clone(true); registerEdges(o); return o; };
 const R = {};
 function buildRobot() {
   const root = new THREE.Group(); scene.add(root); R.root = root;
-  root.add(inst('rover_body'), inst('las_lift_fixed'));
+  root.add(inst('rover_body'), inst('lm_lift_fixed'));
   R.wheels = [];
   for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
     const x = sx * WB / 2, y = sy * TR / 2;
@@ -264,10 +264,10 @@ function buildRobot() {
     const spin = new THREE.Group(); steer.add(spin); spin.add(inst('wheel'));
     R.wheels.push({ x, y, steer, spin, ang: 0 });
   }
-  R.stage1 = inst('la_stage1'); root.add(R.stage1);
+  R.stage1 = inst('lm_stage1'); root.add(R.stage1);
   R.bellows = new THREE.Mesh(new THREE.BoxGeometry(0.792, 1, 0.54), new THREE.MeshStandardMaterial({ color: 0x33373c, roughness: 0.9, transparent: true, opacity: 0.85 }));
   R.bellows.visible = false; root.add(R.bellows);
-  const top = new THREE.Group(); root.add(top); R.top = top; const tfi = inst('la_top_fixed'); top.add(tfi); R.pinion = makeGearPivot(tfi, 'pinion_gear');
+  const top = new THREE.Group(); root.add(top); R.top = top; const tfi = inst('lm_top_fixed'); top.add(tfi); R.pinion = makeGearPivot(tfi, 'pinion_gear');
   const rot = new THREE.Group(); top.add(rot); R.rot = rot; rot.add(inst('rot'));
   R.beltTex = beltTexture(); const bl = mm(CV.pulley_x) * 2 + mm(CV.pulley_d) / 2 + 0.004; R.beltTex.repeat.set(bl / 0.1, 1);
   const belt = new THREE.Mesh(new THREE.BoxGeometry(bl, mm(CV.belt_t), beltW), [MAT.black, MAT.black, new THREE.MeshStandardMaterial({ map: R.beltTex, roughness: 0.8 }), MAT.black, MAT.black, MAT.black]);
@@ -449,7 +449,7 @@ function stepActuators(dt) {
   const e = S.liftTarget - S.liftTop;
   const dz = Math.sign(e) * Math.min(Math.abs(e), vzMax * dt);
   S.liftTop += dz;
-  S.liftRpm = Math.abs(dz / dt) / 2 / mm(LS.screw_lead) * 60 * LS.gear_ratio;
+  S.liftRpm = Math.abs(dz / dt) / 2 / mm(LM.screw_lead) * 60 * LM.gear_ratio;
   const vmax = RT.max_speed_dps, acc = RT.accel_dps2;
   let er = S.rotTarget - S.rot, want = Math.sign(er) * Math.min(vmax, Math.sqrt(2 * acc * Math.abs(er)) * 0.95);
   if (!isStopped()) { if (Math.abs(er) > 0.05) warn('회전 인터록: 차량 정지 상태에서만 회전'); want = 0; }
@@ -594,18 +594,17 @@ addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
 // 검토 결과 / 사양 표
 $('checks').innerHTML = CALC.checks.map(c => `<tr><td>${c.item}</td><td><span class="tag ${c.ok ? 'ok' : 'ng'}">${c.ok ? 'OK' : 'NG'}</span> ${c.value}</td></tr>`).join('');
-const g = CALC.geometry, ld = CALC.lift_drive, ll = CALC.linear_lift, ro = CALC.rotation, cv = CALC.conveyor, cm = CALC.camera, st3 = CALC.stability[3];
+const g = CALC.geometry, ld = CALC.lift_drive, lg = CALC.lm_guide, ro = CALC.rotation, cv = CALC.conveyor, cm = CALC.camera, st3 = CALC.stability[3];
 const specRows = [
   ['벨트면 높이', `${beltMin} ~ ${beltMax} mm (스트로크 ${g.stroke})`],
-  ['리프트', `1모터 동기 4코너 3단, 전행정 ${ld.time_full_s} s, 접힘 ${g.collapsed_lift_h} mm`],
-  ['탑햇 리세스 효과', `미적용 최저 ${g.without_turret_belt_min} mm → 적용 ${beltMin} mm`],
+  ['리프트 구성', `중앙(+${g.act_xy[0]} mm) 1축 + 4코너 2단 LM, 전행정 ${ld.time_full_s} s`],
+  ['중앙 볼스크류', `Ø25 리드10 ×1, 축력 ${(ld.screw.F_max_N / 1000).toFixed(2)} kN, 수명 ${ld.screw.life_years} 년`],
+  ['리프트 모터', `750W ×1 (1:5 직교), 피크 ${ld.motor_T_peak_Nm} N·m (정격 ${Math.round(ld.motor_T_ratio_rated * 100)}%)`],
+  ['4코너 LM 가이드', `HIWIN HGR15×8 + HGH15CA×16, 정적 SF ${lg.lm_SF_static}`],
+  ['H-프레임 / 마스트 벨트', `굽힘 σ ${lg.hframe_sigma_MPa} MPa (SF ${lg.hframe_SF}), 벨트 SF ${lg.strap_SF}`],
   ['전고 (최저/최고)', `${Math.round(g.overall_height[0])} / ${Math.round(g.overall_height[1])} mm`],
   ['페이로드', `최대 ${PL.max_mass} kg, ${PL.max_length}×${PL.max_width}×≤${PL.max_height}`],
   ['상부 질량 (CAD)', `${CALC.deck_load.upper_kg} kg (+ 페이로드 → ${CALC.deck_load.with_payload_kg} kg)`],
-  ['구동 모터 (1축)', `750W ×1 (1:5 직교), 피크 ${ld.motor_T_peak_Nm} N·m (정격 ${Math.round(ld.motor_T_ratio_rated * 100)}%)`],
-  ['동기 타이밍벨트', `HTD5M 폭15, 유효장력 ${ld.belt_F_eff_N} N (SF ${ld.belt_SF})`],
-  ['볼스크류 수명 / 좌굴', `${ld.screw.life_years} 년 (Ca ${ld.screw.Ca_kN} kN), 좌굴 SF ${ll.buckling_screw.SF}`],
-  ['2단 내통 / 겹침비', `σ ${ll.sigma_stage2_MPa} MPa (SF ${ll.SF_tube_yield}), 겹침비 ${ll.overlap.ratio_01}/${ll.overlap.ratio_12}`],
   ['회전', `${g.gear.ratio_total}:1, 90° ${ro.t_90deg_s} s, 포락 r${ro.sweep_r}`],
   ['컨베이어', `유효장력 ${cv.Te_N} N, ${cv.power_W} W / ${CV.motor_rated_W} W`],
   ['카메라 시야 (박스 윗면)', `${cm.footprint_box_top.join('×')} mm @ ${cm.d_box_top} mm`],
@@ -620,9 +619,9 @@ function computeCG() {
   const lt = S.liftTop, s = lt - liftTopMin, phi = S.rot * D2R;
   const rxy = (x, y) => [x * Math.cos(phi) - y * Math.sin(phi), x * Math.sin(phi) + y * Math.cos(phi)];
   const L = k => MASS[k].cg_local.map(mm), it = [];
-  it.push([MASS.rover_body.mass, ...L('rover_body')], [MASS.las_lift_fixed.mass, ...L('las_lift_fixed')]);
-  const s1 = L('la_stage1'); it.push([MASS.la_stage1.mass, s1[0], s1[1], s1[2] + s / 2]);
-  const tf = L('la_top_fixed'); it.push([MASS.la_top_fixed.mass, tf[0], tf[1], lt + tf[2]]);
+  it.push([MASS.rover_body.mass, ...L('rover_body')], [MASS.lm_lift_fixed.mass, ...L('lm_lift_fixed')]);
+  const s1 = L('lm_stage1'); it.push([MASS.lm_stage1.mass, s1[0], s1[1], s1[2] + s / 2]);
+  const tf = L('lm_top_fixed'); it.push([MASS.lm_top_fixed.mass, tf[0], tf[1], lt + tf[2]]);
   const r = L('rot'), [rx, ry] = rxy(r[0], r[1]); it.push([MASS.rot.mass + MASS.belt.mass + 4 * MASS.finger.mass, rx, ry, lt + r[2]]);
   it.push([MASS.cover.mass, 0, 0, (deckZ + lt) / 2]);
   if (S.box && S.box.carrier === robotCarrier) { const [bx, by] = rxy(S.box.s, S.box.d); it.push([S.payloadMass, bx, by, lt + beltRel + BH / 2]); }
@@ -682,7 +681,7 @@ function updateHUD() {
   $('hBody').innerHTML = `
     <div><span class="k">주행 모드</span> <b>${MODE_NAME[S.mode]}</b> · ${Math.hypot(S.vx, S.vy).toFixed(2)} m/s · ω ${(S.w / D2R).toFixed(0)}°/s</div>
     <div><span class="k">위치</span> (${S.x.toFixed(2)}, ${S.y.toFixed(2)}) m · 헤딩 ${((S.psi / D2R) % 360).toFixed(0)}°</div>
-    <div><span class="k">리프트</span> 벨트면 <b>${beltmm}</b> mm · 스트로크 ${strokeMm} mm · ${Math.round(liftRatio() * 100)}% · 750W×1 ${Math.round(S.liftRpm)} rpm</div>
+    <div><span class="k">리프트</span> 벨트면 <b>${beltmm}</b> mm · 스트로크 ${strokeMm} mm · ${Math.round(liftRatio() * 100)}% · 중앙 750W ${Math.round(S.liftRpm)} rpm</div>
     <div><span class="k">회전</span> <b>${S.rot.toFixed(1)}°</b> · <span class="k">벨트</span> ${S.beltV.toFixed(2)} m/s</div>
     <div><span class="k">스토퍼</span> −X ${fs(-1)} · +X ${fs(1)}</div>
     ${dock}

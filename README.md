@@ -1,21 +1,21 @@
 # ROVER-X 탑재형 AMR — 공장용 · 식당용 컨셉 설계
 
-클레빌 **ROVER-X**(하부, 4륜 변환조향·자율주행) 위에 **수직 리프트 → 360° 회전 모듈 → 작업 모듈 → RGB-D 카메라**를 올린 로봇의 컨셉 설계입니다. 하부·회전 모듈은 공용이고 리프트 방식(시저 / 4축 리니어 / 1모터 동기 리니어) 및 상부 작업 모듈을 바꿔 네 가지 버전을 구성했습니다.
+클레빌 **ROVER-X**(하부, 4륜 변환조향·자율주행) 위에 **수직 리프트 → 360° 회전 모듈 → 작업 모듈 → RGB-D 카메라**를 올린 로봇의 컨셉 설계입니다. 하부·회전 모듈은 공용이고 리프트 방식(시저 / 중앙 1축 리니어 + 4코너 LM 가이드 / 4축 리니어 초기안) 및 상부 작업 모듈을 바꿔 네 가지 버전을 구성했습니다.
 
 | 버전 | 리프트 / 상부 모듈 | 페이로드 | 작업 높이 |
 |---|---|---|---|
 | 공장용 시저 (`C0.2`) | 단단 시저 리프트 / 양방향 벨트 컨베이어 + 스토퍼 | 600×400 토트, 최대 50 kg | 컨베이어면 786.6~1168.5 mm |
-| 공장용 4축 리니어 (`C0.2-LA`) | 4축 3단 텔레스코픽 리니어 액추에이터(200W ×4) / 컨베이어 | 600×400 토트, 최대 50 kg | 컨베이어면 795.0~1145.0 mm |
-| **공장용 1모터 동기 리니어 (`C0.2-LA-SYNC`)** | **750W 1모터 + HTD5M 벨트 기계동기 4코너 3단 리니어** / 컨베이어 | 600×400 토트, 최대 50 kg | 컨베이어면 **795.0~1145.0 mm** |
+| **공장용 중앙 리니어 + 4코너 LM (`C0.2-LM`)** | **중앙(+64 mm) 1축 Ø25 볼스크류(750W ×1) + 4코너 2단 HIWIN LM 가이드** / 컨베이어 | 600×400 토트, 최대 50 kg | 컨베이어면 **793.0~1133.0 mm** |
+| 공장용 4축 리니어 (`C0.2-LA`, 초기안) | 4축 3단 텔레스코픽 리니어 액추에이터(200W ×4) / 컨베이어 | 600×400 토트, 최대 50 kg | 컨베이어면 795.0~1145.0 mm |
 | 식당용 (`R0.1`) | 단단 시저 리프트 / 트레이 서빙 모듈(슬라이딩 덱 + 벨트 푸셔 + 플립 립) | 460×360 트레이 1장, 최대 10 kg | 트레이면 721.6~1103.5 mm |
 
 > ROVER-X 수치 사양은 공개된 것이 없어 **추정값**입니다. 클레빌 자료를 받으면 `params.json`의 `rover` 항목을 바꾸고 아래 빌드를 다시 실행하면 CAD·계산·웹이 모두 갱신됩니다.
 
 ## 웹 시뮬레이션
 
-상단 탭으로 **공장용(시저) / 공장용(4축 리니어) / 공장용(1모터 동기 리니어) / 식당용**을 전환합니다(숨은 탭은 일시정지). 형상은 CAD에서 내보낸 glTF를 그대로 씁니다.
+상단 탭으로 **공장용(시저) / 공장용(중앙 리니어 + 4코너 LM) / 공장용(4축 리니어 초기안) / 식당용**을 전환합니다(숨은 탭은 일시정지). 형상은 CAD에서 내보낸 glTF를 그대로 씁니다.
 
-- **공장용 (시저 `C0.2` / 4축 리니어 `C0.2-LA` / 1모터 동기 `C0.2-LA-SYNC`)**: 스테이션 A 수령 → 카메라 검사 → 스테이션 B 배출 자동 미션, 크랩 도킹, 정렬 불일치 시 이송 거부 (리니어 버전 2종은 전 구간 80 mm/s 등속 3단 텔레스코픽 승강)
+- **공장용 (시저 `C0.2` / 중앙 리니어+4코너 LM `C0.2-LM` / 4축 리니어 `C0.2-LA`)**: 스테이션 A 수령 → 카메라 검사 → 스테이션 B 배출 자동 미션, 크랩 도킹, 정렬 불일치 시 이송 거부 (리니어 버전 2종은 전 구간 80 mm/s 등속 다단 승강)
 - **식당용**: 주방 패스에서 트레이 적재 → 테이블 6개(일반 720~760 / 하이 1050 mm)로 서빙
   - 측면 접근: 모듈 ±90° 회전 → 크랩 접근 → 익스텐션 92 mm → 푸셔로 밀어 놓기
   - 정면 접근: 통로 중앙 제자리회전 → 전진 → 익스텐션 252 mm
@@ -28,33 +28,33 @@
 ```powershell
 python -m http.server 8771
 ```
-→ 저장소 폴더에서 실행한 뒤 http://localhost:8771/web/index.html (4축 리니어: `#factory_linear`, 1모터 동기 리니어: `#factory_linear_sync`, 식당용: `#restaurant`)
+→ 저장소 폴더에서 실행한 뒤 http://localhost:8771/web/index.html (중앙 리니어+4코너 LM: `#factory_linear_central`, 4축 리니어: `#factory_linear`, 식당용: `#restaurant`)
 
 ## 파일
 
 | 경로 | 내용 |
 |---|---|
-| [params.json](params.json) | **단일 원본 파라미터** (mm, kg). 리니어는 `linear_lift` / `linear_sync_lift`, 식당용은 `serving` 섹션 |
-| [cad/geom.py](cad/geom.py), [cad/geom_la.py](cad/geom_la.py), [cad/geom_r.py](cad/geom_r.py) | 공용(시저) / 리니어 / 식당용 파생 치수 |
+| [params.json](params.json) | **단일 원본 파라미터** (mm, kg). 리니어는 `linear_central_lift` / `linear_lift`, 식당용은 `serving` 섹션 |
+| [cad/geom.py](cad/geom.py), [cad/geom_lm.py](cad/geom_lm.py), [cad/geom_la.py](cad/geom_la.py), [cad/geom_r.py](cad/geom_r.py) | 공용(시저) / 중앙 리니어+LM / 4축 리니어 / 식당용 파생 치수 |
 | [cad/build_cad.py](cad/build_cad.py) | 공장용(시저) build123d 조립체 → STEP·glTF·질량·간섭 검사 → `calc.py` 실행 |
-| [cad/build_linear.py](cad/build_linear.py), [cad/build_linear_sync.py](cad/build_linear_sync.py) | 공장용(4축 리니어 / 1모터 동기 리니어) 조립체 → STEP·glTF·간섭 검사(27개 자세) → `calc_linear*.py` 실행 |
+| [cad/build_linear_central.py](cad/build_linear_central.py), [cad/build_linear.py](cad/build_linear.py) | 공장용(중앙 리니어+4코너 LM / 4축 리니어) 조립체 → STEP·glTF·간섭 검사(30/27개 자세) → `calc_linear*.py` 실행 |
 | [cad/build_restaurant.py](cad/build_restaurant.py) | 식당용 조립체(리프트 등은 공용 재사용) → STEP·glTF·간섭 검사(41개 자세) → `calc_restaurant.py` 실행 |
-| [cad/calc.py](cad/calc.py), [cad/calc_linear.py](cad/calc_linear.py), [cad/calc_linear_sync.py](cad/calc_linear_sync.py), [cad/calc_restaurant.py](cad/calc_restaurant.py) | 설계 계산·검토 → `docs/calc_results*.json`, `web/params*.js` |
-| `cad-output/` | 조립체·모듈 STEP, `validation.json` (리니어 `linear/`, 동기 리니어 `linear_sync/`, 식당용 `restaurant/`) |
-| [web/index.html](web/index.html) | 탭 셸 → [factory.html](web/factory.html) / [factory_linear.html](web/factory_linear.html) / [factory_linear_sync.html](web/factory_linear_sync.html) / [restaurant.html](web/restaurant.html) |
-| [docs/](docs/) | ROVER-X 공개자료 조사, 컨셉 설계서, **리니어(4축·1모터 동기)·시저 3자 비교분석**, 계산 결과·질량 |
-| [bom/](bom/) | 공장용 시저(`bom_detail.csv`) / 4축 리니어(`bom_detail_linear.csv`) / 1모터 동기 리니어(`bom_detail_linear_sync.csv`) BOM |
+| [cad/calc.py](cad/calc.py), [cad/calc_linear_central.py](cad/calc_linear_central.py), [cad/calc_linear.py](cad/calc_linear.py), [cad/calc_restaurant.py](cad/calc_restaurant.py) | 설계 계산·검토 → `docs/calc_results*.json`, `web/params*.js` |
+| `cad-output/` | 조립체·모듈 STEP, `validation.json` (중앙 리니어+LM `linear_central/`, 4축 리니어 `linear/`, 식당용 `restaurant/`) |
+| [web/index.html](web/index.html) | 탭 셸 → [factory.html](web/factory.html) / [factory_linear_central.html](web/factory_linear_central.html) / [factory_linear.html](web/factory_linear.html) / [restaurant.html](web/restaurant.html) |
+| [docs/](docs/) | ROVER-X 공개자료 조사, 컨셉 설계서, **중앙 리니어+4코너 LM·시저·4축 리니어 비교분석**, 계산 결과·질량 |
+| [bom/](bom/) | 공장용 시저(`bom_detail.csv`) / 중앙 리니어+4코너 LM(`bom_detail_linear_central.csv`) / 4축 리니어(`bom_detail_linear.csv`) BOM |
 
 ## 빌드
 
 [build123d](https://github.com/gumyr/build123d)가 설치된 Python에서:
 ```powershell
 python cad\build_cad.py
+python cad\build_linear_central.py
 python cad\build_linear.py
-python cad\build_linear_sync.py
 python cad\build_restaurant.py
 ```
-계산만 다시 할 때는 `python cad\calc.py`, `python cad\calc_linear.py`, `python cad\calc_linear_sync.py`, `python cad\calc_restaurant.py`.
+계산만 다시 할 때는 `python cad\calc.py`, `python cad\calc_linear_central.py`, `python cad\calc_linear.py`, `python cad\calc_restaurant.py`.
 
 ## 주요 구매품 (선정 모델)
 `params.json`에 반영. **확정** = 사양 확인 후 치수·질량을 CAD·계산에 적용, **후보** = 사양 일부 미확인(제조사 확인 필요).
@@ -92,6 +92,6 @@ python cad\build_restaurant.py
 - GLB마다 같은 재질끼리 형상을 병합해 드로콜을 줄임(식당용 렌더 1회 43 → 7 ms). 피니언은 링기어 회전에 맞춰 역회전
 
 ## 검증 상태
-- 계산: 1차 정적·개념 검토(구조 해석 아님). 공장용 시저 14항목, 4축 리니어 15항목, **1모터 동기 리니어 16항목**, 식당용 26항목 모두 OK
+- 계산: 1차 정적·개념 검토(구조 해석 아님). 공장용 시저 14항목, **중앙 리니어+4코너 LM 16항목**, 4축 리니어 15항목, 식당용 26항목 모두 OK
 - CAD: 네 버전 모두 최저/최고 자세 + 리프트 전 구간·회전·동작 자세에서 부품 간 간섭 0
-- 웹: 공장용 3종(시저·4축 리니어·1모터 동기 리니어) 미션 반복, 식당용 6개 테이블 측면·정면 서빙 반복 동작 확인
+- 웹: 공장용 3종(시저·중앙 리니어+4코너 LM·4축 리니어) 미션 반복, 식당용 6개 테이블 측면·정면 서빙 반복 동작 확인
