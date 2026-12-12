@@ -1,0 +1,72 @@
+﻿No,모듈,품명,사양,구분,재질,수량,단중(kg),소계(kg),CAD 라벨
+1,회전부·컨베이어·비전,"선회베어링 외륜(외치, 회전)","JB/T 2300 011.20.250 (XZWD·LYC 등 표준품) 외륜, 외치 m4 z86",구매,카탈로그,1,15.0,15.0,slewing_outer_ring_gear
+2,회전부·컨베이어·비전,턴테이블,A6061 Ø400 t15,가공,알루미늄,1,5.038,5.04,turntable
+3,회전부·컨베이어·비전,슬립링 회전자,(고정자와 세트),구매,카탈로그,1,0.3,0.3,slip_ring_rotor
+4,회전부·컨베이어·비전,원점 도그,SS400,가공,강,1,0.006,0.01,home_dog
+5,회전부·컨베이어·비전,컨베이어 바닥판,A5052 t6,가공,알루미늄,1,5.897,5.9,conv_bottom_plate
+6,회전부·컨베이어·비전,컨베이어 사이드판,"A6061 t10, 풀리 장공(텐션 조정)",가공,알루미늄,2,1.871,3.74,conv_side_plate_L conv_side_plate_R
+7,회전부·컨베이어·비전,드럼모터(구동),"48V BLDC 드럼모터 Ø80, 120W급 — 표준품 미확인(Interroll DM 0080은 AC). 대안: Interroll RollerDrive EC5000 48V 구동 롤러, 제조사 문의",구매,카탈로그,1,7.0,7.0,drum_motor_D80
+8,회전부·컨베이어·비전,아이들 풀리(텐션측),"Ø80 크라운, 베어링 내장",구매,카탈로그,1,3.0,3.0,idler_pulley_D80
+9,회전부·컨베이어·비전,슬라이더 베드,A5052 t4 + UHMW 테이프,가공,알루미늄,1,2.479,2.48,slider_bed
+10,회전부·컨베이어·비전,베드 지지 채널,A6063 ㄷ채널 40x70,가공,알루미늄 채널,2,1.377,2.75,bed_support_n bed_support_p
+11,회전부·컨베이어·비전,사이드 가이드(양끝 30° 플레어),"A6061 t8 H40, UHMW 라이너",가공,알루미늄,2,0.607,1.21,side_guide_L side_guide_R
+12,회전부·컨베이어·비전,가이드 브래킷,A6061 L브래킷,가공,알루미늄,6,0.049,0.29,guide_bracket_L_-200 guide_bracket_L_0 guide_bracket_L_200 guide_bracket_R_-200 guide_bracket_R_0 guide_bracket_R_200
+13,회전부·컨베이어·비전,스토퍼 액추에이터 브래킷,SS400 t2,가공,강,4,0.044,0.18,stopper_mount_nL stopper_mount_nR stopper_mount_pL stopper_mount_pR
+14,회전부·컨베이어·비전,스토퍼 로터리 액추에이터,"ROBOTIS DYNAMIXEL XH430-V350-R (24V, RS-485, 28.5×46.5×34) + 기계식 하드스톱",구매,카탈로그,4,0.12,0.48,stopper_actuator_nL stopper_actuator_nR stopper_actuator_pL stopper_actuator_pR
+15,회전부·컨베이어·비전,스토퍼 연장축,Ø8 SUS303,가공,강,4,0.018,0.07,stopper_shaft_nL stopper_shaft_nR stopper_shaft_pL stopper_shaft_pR
+16,회전부·컨베이어·비전,광전센서(끝단 도착),"소형 확산반사형, 가이드 관통 Ø8",구매,카탈로그,2,0.05,0.1,photo_sensor_n photo_sensor_p
+17,회전부·컨베이어·비전,포스트 베이스 브래킷,"SS400 t20 L형 + 거셋, 컨베이어 사이드판 M8×4",가공,강,2,1.568,3.14,mast_base_bracket_L mast_base_bracket_R
+18,회전부·컨베이어·비전,카메라 포스트,알루미늄 프로파일 4040 L855,구매(재단),카탈로그,2,1.248,2.5,camera_post_4040_L camera_post_4040_R
+19,회전부·컨베이어·비전,브레이스 발 브래킷,"A6061 t20 L형, 컨베이어 사이드판 M8×2",가공,알루미늄,4,0.336,1.34,brace_foot_Ln brace_foot_Lp brace_foot_Rn brace_foot_Rp
+20,회전부·컨베이어·비전,카메라 포스트 대각 브레이스,"알루미늄 프로파일 3030 L461, 양끝 45° 커넥터",구매(재단),카탈로그,4,0.378,1.51,camera_brace_Ln camera_brace_Lp camera_brace_Rn camera_brace_Rp
+21,회전부·컨베이어·비전,문형 모서리 거셋,"SS400 t6, M8 T너트 체결",가공,강,4,0.53,2.12,portal_gusset_Ln portal_gusset_Lp portal_gusset_Rn portal_gusset_Rp
+22,회전부·컨베이어·비전,카메라 크로스빔,알루미늄 프로파일 4040 L550,구매(재단),카탈로그,1,0.803,0.8,camera_crossbeam_4040
+23,회전부·컨베이어·비전,카메라 브래킷,"A6061, 틸트 조정",가공,알루미늄,1,0.054,0.05,camera_bracket
+24,회전부·컨베이어·비전,RGB-D 카메라,"Orbbec Gemini 335Le (깊이 FOV 90°×65°, 0.25 m~, GbE M12·IP67, 124×29×50 mm, 220 g)",구매,카탈로그,1,0.22,0.22,rgbd_camera
+25,회전부·컨베이어·비전,회전부 I/O 박스,"CAN I/O, 드럼모터 드라이버, 스토퍼 버스, 단자 (−Y 포스트 외측)",구매/조립,카탈로그,1,1.2,1.2,rot_io_box
+26,회전부·컨베이어·비전,상태 표시등(3색 적층),24V LED 3색 + 부저,구매,카탈로그,5,0.05,0.25,status_light_base status_light_cap status_light_green status_light_red status_light_yellow
+27,컨베이어,평벨트,"PU 폭440 t2.5, 무단 이음",구매,우레탄/PU,1,1.926,1.93,conv_belt_PU
+28,컨베이어(스토퍼),스토퍼 허브,S45C,가공,강,4,0.03,0.12,finger_hub
+29,컨베이어(스토퍼),스토퍼 손가락,S45C 12x12,가공,강,4,0.113,0.45,finger_bar
+30,컨베이어(스토퍼),스토퍼 우레탄 패드,우레탄 Hs90,가공,우레탄/PU,4,0.002,0.01,finger_pad
+31,동기 리니어 리프트(고정),리니어 리프트 베이스판 (ROVER-X 어댑터 겸용),"A6061-T6 760x520x15, M8 장공 6개",가공,알루미늄,1,15.99,15.99,las_base_plate
+32,동기 리니어 리프트(고정),코너 종동 타이밍풀리(36T),HTD5M 36T 폭15 S45C,구매,강,4,0.26,1.04,las_pulley_FL las_pulley_FR las_pulley_RL las_pulley_RR
+33,동기 리니어 리프트(고정),코너 컬럼 지지 브리지,A6061-T6 t5,가공,알루미늄,4,0.113,0.45,las_corner_bridge_FL las_corner_bridge_FR las_corner_bridge_RL las_corner_bridge_RR
+34,동기 리니어 리프트(고정),브리지 지지 포스트,SS400 14x16,가공,강,4,0.033,0.13,las_post_x_FL las_post_x_FR las_post_x_RL las_post_x_RR
+35,동기 리니어 리프트(고정),브리지 지지 포스트,SS400 16x14,가공,강,4,0.033,0.13,las_post_y_FL las_post_y_FR las_post_y_RL las_post_y_RR
+36,동기 리니어 리프트(고정),0단 외통(고정 튜브),A6061-T6 경질아노다이징 Ø76/Ø64 L236,가공,알루미늄,4,0.841,3.36,la_stage0_tube_FL la_stage0_tube_FR la_stage0_tube_RL la_stage0_tube_RR
+37,동기 리니어 리프트(고정),0단 상부 가이드 부시,오일리스 청동/폴리머 슬라이드 부시,구매,카탈로그,4,0.08,0.32,la_stage0_collar_FL la_stage0_collar_FR la_stage0_collar_RL la_stage0_collar_RR
+38,동기 리니어 리프트(고정),리니어 리프트 볼스크류,"MISUMI BSST1605 (전조 Ø16 리드5 C7, Ca 6.5 kN / C0a 13.8 kN)",구매,강,4,0.396,1.58,la_ball_screw_FL la_ball_screw_FR la_ball_screw_RL la_ball_screw_RR
+39,동기 리니어 리프트(고정),구동 타이밍풀리(36T),HTD5M 36T 폭15 S45C,구매,강,1,0.26,0.26,las_drive_pulley
+40,동기 리니어 리프트(고정),감속기 출력축,Ø16 S45C,구매,강,1,0.036,0.04,las_drive_shaft
+41,동기 리니어 리프트(고정),구동 감속기 브리지,A6061-T6 t5,가공,알루미늄,1,0.13,0.13,las_drive_bridge
+42,동기 리니어 리프트(고정),구동 브리지 포스트,SS400 14x14,가공,강,2,0.029,0.06,las_drive_post_FL las_drive_post_FR
+43,동기 리니어 리프트(고정),구동 브리지 포스트,SS400 14x10,가공,강,2,0.021,0.04,las_drive_post_RL las_drive_post_RR
+44,동기 리니어 리프트(고정),리프트 직교 유성감속기(1:5),80□ 직교 유성 1:5 — 후보 Apex Dynamics ABR090-005,구매,카탈로그,1,2.8,2.8,las_gearhead_RA_1to5
+45,동기 리니어 리프트(고정),리프트 서보모터(1모터),"Kinco SMC80S-0075-30MBK-3DSU (48V 750W, 정격 2.39 / 피크 7.16 Nm, 3000 rpm, 24V 브레이크, 80□ L158) + 드라이브 FD134S (시저 버전과 공용)",구매,카탈로그,1,3.3,3.3,las_servo_750W
+46,동기 리니어 리프트(고정),서보 후단 받침,SS400,가공,강,1,0.136,0.14,las_servo_foot
+47,동기 리니어 리프트(고정),4축 동기 타이밍벨트,HTD5M 폭15 스틸코드 무한 타이밍벨트 + 36T 풀리 ×5 + 배면 아이들러 ×2 (1:1 기계 동기),구매,카탈로그,1,0.45,0.45,las_sync_belt
+48,동기 리니어 리프트(고정),배면 아이들러(텐션 겸용),"Ø30 평 아이들러, 베어링 내장",구매,카탈로그,2,0.15,0.3,las_idler_L las_idler_R
+49,동기 리니어 리프트(고정),아이들러 축,Ø10 S45C,가공,강,2,0.012,0.02,las_idler_shaft_L las_idler_shaft_R
+50,동기 리니어 리프트(고정),리프트 하한 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,la_limit_low
+51,동기 리니어 리프트(고정),리프트 상한 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,la_limit_high
+52,동기 리니어 리프트(고정),수직 케이블 체인 하부 브래킷,"SS400 t5, 상부 배선 루프 고정",가공,강,1,0.141,0.14,las_cable_bracket
+53,동기 리니어 리프트(고정),후방 전장박스,"서보드라이브 2(리프트1+회전1), 안전릴레이, 단자대, 퓨즈 (IP54)",구매/조립,카탈로그,1,9.0,9.0,ebox_rear
+54,동기 리니어 리프트(고정),전방 전장박스,"상부 IPC, DC/DC 48→24V, I/O, 스위치 허브 (IP54)",구매/조립,카탈로그,1,7.0,7.0,ebox_front
+55,동기 리니어 리프트(고정),상부 비상정지 스위치,"Ø40 머시룸, 2NC (ROVER-X E-stop 루프 직렬)",구매,카탈로그,2,0.15,0.3,estop_L estop_R
+56,리니어 리프트(1단),1단 중간 튜브(2:1 텔레스코픽),STKM/S45C 경질크롬 Ø60/Ø48 L234,가공,강,4,1.87,7.48,la_stage1_tube_FL la_stage1_tube_FR la_stage1_tube_RL la_stage1_tube_RR
+57,리니어 리프트(1단),1단 상부 가이드 부시,오일리스 청동/폴리머 슬라이드 부시,구매,카탈로그,4,0.06,0.24,la_stage1_collar_FL la_stage1_collar_FR la_stage1_collar_RL la_stage1_collar_RR
+58,리니어 리프트(1단),1단 하부 볼너트·풀리 플랜지(2:1 동기),볼너트 + 와이어/타이밍벨트 2:1 동기 풀리 블록,구매/가공,카탈로그,4,0.55,2.2,la_stage1_nut_FL la_stage1_nut_FR la_stage1_nut_RL la_stage1_nut_RR
+59,상판·회전(고정측),리프트 상판(탑햇 관통),"A6061-T6 760x520x15, 선회베어링 탭 + 코너 Ø82 리세스 홀 4개",가공,알루미늄,1,15.007,15.01,la_top_plate
+60,상판·회전(고정측),상판 탑햇 리세스 하우징,A6061-T6 Ø96/Ø82 H59,가공,알루미늄,4,0.312,1.25,la_turret_wall_FL la_turret_wall_FR la_turret_wall_RL la_turret_wall_RR
+61,상판·회전(고정측),탑햇 상단 고정 캡,S45C Ø96 t7,가공,강,4,0.398,1.59,la_turret_cap_FL la_turret_cap_FR la_turret_cap_RL la_turret_cap_RR
+62,상판·회전(고정측),2단 내통 튜브(상판 고정),S45C 경질크롬 Ø44/Ø32 L231,가공,강,4,1.299,5.2,la_stage2_tube_FL la_stage2_tube_FR la_stage2_tube_RL la_stage2_tube_RR
+63,상판·회전(고정측),선회베어링 내륜(고정),"JB/T 2300 011.20.250 (XZWD·LYC 등 표준품): 외경 330급/내경 170/높이 60, 외치 m4 z86 da352, 기어폭 40 — 질량은 형상 추정(카탈로그 확인)",구매,카탈로그,1,11.0,11.0,slewing_inner_ring_fixed
+64,상판·회전(고정측),슬립링 고정자,"후보 Moflon ME2251 (Ø86, 관통 Ø25.4, 1000BASE-T 1ch + 전원·신호 링 10 A) — 전원 48V×2·24V×2 + CAN×2 + E-stop 2ch 회로 구성 확인",구매,카탈로그,1,0.5,0.5,slip_ring_stator
+65,상판·회전(고정측),회전 직교 유성감속기,60□ 직교 유성 1:20 — 후보 Apex Dynamics ABR060-020,구매,카탈로그,1,2.0,2.0,rot_gearhead_RA_1to20
+66,상판·회전(고정측),회전 서보모터,"Kinco SMC60S-0020-30MBK-3DSU (48V 200W, 정격 0.64 Nm, 3000 rpm, 브레이크, 60□ L121) + 드라이브 FD124S급",구매,카탈로그,1,1.4,1.4,rot_servo_200W
+67,상판·회전(고정측),피니언,m4 z15 폭30 S45C 고주파,구매,강,1,0.59,0.59,pinion_gear
+68,상판·회전(고정측),회전 원점 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,home_sensor
+69,상판·회전(고정측),원점 센서 브래킷,SS400,가공,강,1,0.057,0.06,home_sensor_bracket
+70,상판·회전(고정측),피니언 가드,SPCC t1.6 (표시는 t6),가공,강,1,0.17,0.17,pinion_guard
+71,커버,리프트 벨로즈 커버(끼임 방지),"나일론 코팅 직물 주름 벨로즈 792x540 (접힘 ≤ 220, 신장 ≥ 570)",구매,카탈로그,1,2.5,2.5,lift_bellows

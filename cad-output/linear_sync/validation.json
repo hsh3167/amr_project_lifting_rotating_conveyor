@@ -1,0 +1,92 @@
+{
+  "revision": "C0.2-LA-SYNC (1-Motor Sync Linear)",
+  "units": "mm",
+  "note": "1모터(750W) + 직교 1:5 + HTD5M 타이밍벨트 기계 동기 4코너 3단 텔레스코픽 리니어.",
+  "groups": {
+    "rover_body": 5,
+    "wheel": 3,
+    "rot": 63,
+    "belt": 1,
+    "finger": 3,
+    "las_lift_fixed": 51,
+    "la_stage1": 12,
+    "la_top_fixed": 22
+  },
+  "configs": {
+    "lowered": {
+      "stroke_mm": 0.0,
+      "belt_z_cad": 795.0,
+      "belt_z_geom": 795.0,
+      "belt_matches": true,
+      "solids": 180,
+      "boolean_checks": 264,
+      "bbox": {
+        "x": [
+          -540,
+          540
+        ],
+        "y": [
+          -360,
+          346
+        ],
+        "z": [
+          0,
+          1575
+        ]
+      },
+      "interference": []
+    },
+    "raised": {
+      "stroke_mm": 350.0,
+      "belt_z_cad": 1145.0,
+      "belt_z_geom": 1145.0,
+      "belt_matches": true,
+      "solids": 180,
+      "boolean_checks": 116,
+      "bbox": {
+        "x": [
+          -540,
+          540
+        ],
+        "y": [
+          -360,
+          346
+        ],
+        "z": [
+          0,
+          1925
+        ]
+      },
+      "interference": []
+    }
+  },
+  "invalid_solids": [],
+  "sweep": {
+    "cases": 27,
+    "total_hits": 0,
+    "hits": [],
+    "strokes": [
+      0.0,
+      25.0,
+      50.0,
+      75.0,
+      100.0,
+      125.0,
+      150.0,
+      175.0,
+      200.0,
+      225.0,
+      250.0,
+      275.0,
+      300.0,
+      325.0,
+      350.0
+    ]
+  },
+  "glb_kb": {
+    "las_lift_fixed": 677
+  },
+  "bom_lines": 71,
+  "upper_mass_kg": 161.6,
+  "elapsed_s": 102
+}

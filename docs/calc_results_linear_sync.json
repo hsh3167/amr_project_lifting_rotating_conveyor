@@ -1,0 +1,445 @@
+{
+  "mass_source": "CAD (docs/mass_budget_linear_sync.json)",
+  "geometry": {
+    "z_base_top": 415,
+    "z_gear_top": 439,
+    "rot_h": 75,
+    "belt_rel_lift_top": 175,
+    "lift_top": [
+      620.0,
+      970.0
+    ],
+    "belt": [
+      795.0,
+      1145.0
+    ],
+    "stroke": 350.0,
+    "overall_height": [
+      1575.0,
+      1925.0
+    ],
+    "collapsed_lift_h": 220.0,
+    "without_turret_belt_min": 865,
+    "overlap_01_mm": 59.0,
+    "overlap_12_mm": 52.0,
+    "s_A": 5.0,
+    "s_B": 305.0,
+    "gear": {
+      "module": 4,
+      "ring_z": 86,
+      "pinion_z": 15,
+      "ring_pcd": 344,
+      "center_dist": 202.0,
+      "ratio_gear": 5.733,
+      "ratio_total": 114.7
+    },
+    "stations_reachable": true
+  },
+  "linear_lift": {
+    "load_factor": 1.3,
+    "uneven_factor": 1.25,
+    "W_top_kg": 152.0,
+    "cases": [
+      {
+        "case": "중앙",
+        "F_corner_N": 706,
+        "F_screw_N": 1641
+      },
+      {
+        "case": "스토퍼 정지(+)",
+        "F_corner_N": 719,
+        "F_screw_N": 1669
+      },
+      {
+        "case": "이송 끝단(+)",
+        "F_corner_N": 837,
+        "F_screw_N": 1938
+      },
+      {
+        "case": "90° 회전 끝단(Y)",
+        "F_corner_N": 911,
+        "F_screw_N": 2105
+      }
+    ],
+    "worst": {
+      "case": "90° 회전 끝단(Y)",
+      "F_corner_N": 911,
+      "F_screw_N": 2105,
+      "V_col_N": 71
+    },
+    "stage2_section": "Ø44/Ø32 S45C",
+    "sigma_stage2_MPa": 4.8,
+    "SF_tube_yield": 71.9,
+    "buckling_tube": {
+      "P_cr_kN": 534.9,
+      "F_max_kN": 0.91,
+      "SF": 587.1
+    },
+    "buckling_screw": {
+      "P_cr_kN": 63.5,
+      "F_max_kN": 2.1,
+      "SF": 30.1
+    },
+    "overlap": {
+      "stage0_1_mm": 59.0,
+      "ratio_01": 0.98,
+      "stage1_2_mm": 52.0,
+      "ratio_12": 1.18
+    }
+  },
+  "lift_drive": {
+    "vz_mm_s": 80,
+    "accel_mm_s2": 300,
+    "time_full_s": 4.64,
+    "time_to_A_s": 0.26,
+    "time_to_B_s": 4.08,
+    "F_screw_total_N": 4551,
+    "T_drive_pulley_Nm": 4.47,
+    "belt_F_eff_N": 156,
+    "belt_allowable_N": 600,
+    "belt_SF": 3.85,
+    "motor_T_peak_Nm": 0.97,
+    "motor_T_ratio_rated": 0.41,
+    "motor_rpm": 2400,
+    "screw_rpm": 480,
+    "brake_hold_req_Nm": 0.37,
+    "P_mech_total_W": 123,
+    "screw": {
+      "F_max_N": 2105,
+      "Fm_N": 872,
+      "fw": 1.2,
+      "Ca_kN": 6.5,
+      "Ca_required_kN": 4.58,
+      "L10_rev_M": 240.0,
+      "rev_per_lift": 70.0,
+      "lifts_per_year": 240000,
+      "life_years": 14.3,
+      "target_years": 5,
+      "critical_rpm": 8830,
+      "max_rpm": 480,
+      "DN": 7968,
+      "load_dir": "상승·하강 모두 압축 (좌굴 검토 필요)"
+    }
+  },
+  "rotation": {
+    "J_kgm2": 6.34,
+    "J_rot_only": 4.17,
+    "T_out_Nm": 29.9,
+    "T_motor_Nm": 0.326,
+    "T_motor_ratio_rated": 0.51,
+    "motor_rpm": 1720,
+    "inertia_ratio_est": 13.0,
+    "t_90deg_s": 1.5,
+    "gear_Ft_N": 174,
+    "gear_sigma_MPa": 7.0,
+    "gear_SF": 28.5,
+    "bearing_Fa_N": 1388,
+    "bearing_Mk_Nm": 183,
+    "yaw_hold_Nm": 9.5,
+    "sweep_r": 450,
+    "sweep_r_frame": 436,
+    "dock_clear_mm": 380,
+    "rotate_at_dock_ok": false,
+    "standoff_needed_mm": 130
+  },
+  "conveyor": {
+    "Te_N": 210,
+    "T1_N": 315,
+    "T2_N": 105,
+    "drum_torque_Nm": 8.4,
+    "power_W": 74,
+    "motor_W": 120,
+    "drum_rpm": 72,
+    "transfer_time_s": 4.9,
+    "stopper_push_N_each": 86,
+    "stopper_moment_Nm": 9.9,
+    "stopper_estop_N_each": 38,
+    "impact_J": 2.25,
+    "stop_position_mm": 19.0,
+    "guide_clear_mm": 32.0
+  },
+  "camera": {
+    "footprint_belt": [
+      1360,
+      866
+    ],
+    "footprint_box_top": [
+      720,
+      459
+    ],
+    "d_box_top": 360,
+    "box_fits": true,
+    "min_range_ok": true,
+    "conveyor_covered": true,
+    "mount": {
+      "type": "문형 프레임(포털): 4040 포스트 2 + 4040 크로스빔(카메라 중앙 매달기) + 포스트별 전후 3030 대각 브레이스, 모서리 강판 거셋 t6 양면",
+      "old_L_3030": {
+        "modes": [
+          {
+            "f_Hz": 9.4,
+            "dir": "X"
+          },
+          {
+            "f_Hz": 12.3,
+            "dir": "Y"
+          },
+          {
+            "f_Hz": 27.0,
+            "dir": "X"
+          }
+        ],
+        "f1_Hz": 9.4,
+        "estop_X": {
+          "disp_mm": 0.5025,
+          "rot_deg": 0.0597
+        },
+        "estop_Y": {
+          "disp_mm": 0.2469,
+          "rot_deg": 0.0229
+        },
+        "frame_kg": 1.91
+      },
+      "new": {
+        "modes": [
+          {
+            "f_Hz": 34.8,
+            "dir": "Y"
+          },
+          {
+            "f_Hz": 57.8,
+            "dir": "X"
+          },
+          {
+            "f_Hz": 115.1,
+            "dir": "X"
+          }
+        ],
+        "f1_Hz": 34.8,
+        "estop_X": {
+          "disp_mm": 0.0119,
+          "rot_deg": 0.0015
+        },
+        "estop_Y": {
+          "disp_mm": 0.0408,
+          "rot_deg": 0.0004
+        },
+        "frame_kg": 7.03
+      },
+      "f_min_Hz": 30,
+      "estop_tilt_deg": 0.0015,
+      "estop_tilt_max_deg": 0.05,
+      "ok": true,
+      "basis": "가진원: 바닥 이음매·휠 5~15 Hz, 서보 위치루프 대역 ≤ 15 Hz → 1차 고유진동수 ≥ 30 Hz(2배 이격). 체결부 강성: 베이스 브래킷(강판 t20+거셋, M8×4) 2e8, 프로파일 거셋 체결 5e7 N·mm/rad (추정, 실측 권장)"
+    },
+    "mast_f_Hz": 34.8,
+    "px_per_mm_belt_1280": 0.94
+  },
+  "stability": [
+    {
+      "case": "공차, 최저",
+      "mass": 302,
+      "cg": [
+        0,
+        2,
+        444
+      ],
+      "tip_ax": 7.73,
+      "tip_ay": 6.58,
+      "sf_estop": 4.4,
+      "static_margin_mm": 298
+    },
+    {
+      "case": "최대적재, 최저",
+      "mass": 352,
+      "cg": [
+        0,
+        2,
+        516
+      ],
+      "tip_ax": 6.65,
+      "tip_ay": 5.66,
+      "sf_estop": 3.8,
+      "static_margin_mm": 298
+    },
+    {
+      "case": "최대적재, 최고",
+      "mass": 352,
+      "cg": [
+        0,
+        2,
+        674
+      ],
+      "tip_ax": 5.09,
+      "tip_ay": 4.34,
+      "sf_estop": 2.9,
+      "static_margin_mm": 298
+    },
+    {
+      "case": "최대적재, 최고, 90° 회전 이송 중(끝단)",
+      "mass": 352,
+      "cg": [
+        -3,
+        35,
+        674
+      ],
+      "tip_ax": 5.06,
+      "tip_ay": 3.86,
+      "sf_estop": 2.6,
+      "static_margin_mm": 265
+    }
+  ],
+  "deck_load": {
+    "upper_kg": 161.6,
+    "with_payload_kg": 211.6,
+    "capacity_kg_EST": 300,
+    "ratio": 0.71
+  },
+  "power": {
+    "cycle_s": 120.0,
+    "active_s": {
+      "lift": 8.7,
+      "rot": 3.0,
+      "conv": 9.8
+    },
+    "rows": [
+      {
+        "name": "리프트 서보 750W (구동 중)",
+        "bus": 48,
+        "P_peak": 750,
+        "P_avg": 10.1
+      },
+      {
+        "name": "회전 서보 (구동 중)",
+        "bus": 48,
+        "P_peak": 200,
+        "P_avg": 1.5
+      },
+      {
+        "name": "컨베이어 드럼모터 (구동 중)",
+        "bus": 48,
+        "P_peak": 120,
+        "P_avg": 4.1
+      },
+      {
+        "name": "서보 드라이브 2대 대기 (리프트 1 + 회전 1)",
+        "bus": 48,
+        "P_peak": 16,
+        "P_avg": 16.0
+      },
+      {
+        "name": "상부 컨트롤러 (소형 IPC)",
+        "bus": 24,
+        "P_peak": 45,
+        "P_avg": 25.0
+      },
+      {
+        "name": "RGB-D 카메라 + PoE/GbE",
+        "bus": 24,
+        "P_peak": 8,
+        "P_avg": 5.0
+      },
+      {
+        "name": "스토퍼 서보 4개",
+        "bus": 24,
+        "P_peak": 40,
+        "P_avg": 4.0
+      },
+      {
+        "name": "센서·I/O·안전릴레이·경광등",
+        "bus": 24,
+        "P_peak": 15,
+        "P_avg": 10.0
+      }
+    ],
+    "P_avg_W": 81,
+    "Wh_per_hour": 81,
+    "battery_pct_per_hour_EST": 4.2,
+    "I_peak_48V_A": 25.1,
+    "P_peak_24V_W": 108,
+    "dcdc_W": 240,
+    "slip_ring_48V_A": 5.0,
+    "slip_ring_24V_A": 2.6
+  },
+  "checks": [
+    {
+      "item": "스테이션 A/B 높이 도달",
+      "ok": true,
+      "value": "795.0~1145.0 mm"
+    },
+    {
+      "item": "2단 내통 응력 SF ≥ 2",
+      "ok": true,
+      "value": "SF 71.9 (σ 4.8 MPa)"
+    },
+    {
+      "item": "볼스크류 압축 좌굴 SF ≥ 3",
+      "ok": true,
+      "value": "SF 30.1"
+    },
+    {
+      "item": "텔레스코픽 겹침비 L/D ≥ 0.9",
+      "ok": true,
+      "value": "0-1단 0.98 / 1-2단 1.18"
+    },
+    {
+      "item": "동기 타이밍벨트 안전율 ≥ 2",
+      "ok": true,
+      "value": "SF 3.85 (156 / 600 N)"
+    },
+    {
+      "item": "볼스크류 수명 ≥ 목표",
+      "ok": true,
+      "value": "14.3년"
+    },
+    {
+      "item": "리프트 모터 피크 ≤ 정격 ×1.0",
+      "ok": true,
+      "value": "0.41 (750W ×1)"
+    },
+    {
+      "item": "리프트 모터 회전수 ≤ 최고",
+      "ok": true,
+      "value": "2400 rpm"
+    },
+    {
+      "item": "회전 모터 토크 여유",
+      "ok": true,
+      "value": "정격의 0.51"
+    },
+    {
+      "item": "컨베이어 모터 출력",
+      "ok": true,
+      "value": "74 W / 120 W"
+    },
+    {
+      "item": "카메라: 최대 높이 박스 전체 시야",
+      "ok": true,
+      "value": "720x459 @ 360 mm"
+    },
+    {
+      "item": "카메라 거치대 1차 고유진동수 ≥ 30 Hz (골조 FE)",
+      "ok": true,
+      "value": "34.8 Hz (Y) — 기존 3030 L형 9.4 Hz"
+    },
+    {
+      "item": "카메라: 비상정지 감속 시 기울기 ≤ 0.05°",
+      "ok": true,
+      "value": "0.0015° (기존 0.0597°)"
+    },
+    {
+      "item": "전도: 비상정지 대비 ≥ 2배",
+      "ok": true,
+      "value": "최소 2.6배"
+    },
+    {
+      "item": "데크 하중 ≤ ROVER-X 적재능력(EST)",
+      "ok": true,
+      "value": "211.6 / 300 kg"
+    },
+    {
+      "item": "스테이션 앞 회전 금지(포락 > 도킹 간격)",
+      "ok": true,
+      "value": "포락 r450 > 380 → 이격 후 회전"
+    }
+  ]
+}
