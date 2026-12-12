@@ -600,5 +600,119 @@
    "J_factor": 0.2,
    "kg_m": 2.7
   }
+ },
+ "linear_lift": {
+  "_note": "공장용 변형 (Rev C0.2-LA): ROVER-X·회전 모듈·컨베이어·카메라는 C0.2와 동일, 시저 리프트를 4축 동기 3단 텔레스코픽 리니어 액추에이터로 교체",
+  "revision": "C0.2-LA (Linear Actuator Lift)",
+  "type": "4축 동기 3단 텔레스코픽 전동 리니어 액추에이터 (평행 폴딩 200W 서보 ×4 + 상판 탑햇 리세스)",
+  "base_plate": [
+   760,
+   520,
+   15
+  ],
+  "top_plate": [
+   760,
+   520,
+   15
+  ],
+  "col_x": 305,
+  "col_y": 195,
+  "motor_x": 227,
+  "motor_y": 195,
+  "gear_h": 24,
+  "lift_top_min": 620.0,
+  "stroke": 350.0,
+  "stage0_od": 76,
+  "stage0_id": 64,
+  "stage0_len": 236,
+  "stage1_od": 60,
+  "stage1_id": 48,
+  "stage1_len": 234,
+  "stage2_od": 44,
+  "stage2_id": 32,
+  "stage2_len": 231,
+  "turret_od": 96,
+  "turret_id": 82,
+  "turret_h": 66,
+  "turret_cap_t": 7,
+  "screw_d": 16,
+  "screw_root_d": 13.5,
+  "screw_lead": 5,
+  "screw_len": 228,
+  "screw_Ca_kN": 6.5,
+  "screw_spec": "MISUMI BSST1605 (전조 Ø16 리드5 C7, Ca 6.5 kN / C0a 13.8 kN) ×4",
+  "motor": "Kinco SMC60S-0020-30MBK-3DSU (48V 200W, 정격 0.64 / 피크 1.91 Nm, 3000 rpm, 24V 브레이크, 60□ L121) ×4 (회전 서보와 공용)",
+  "motor_count": 4,
+  "motor_rated_Nm": 0.64,
+  "motor_peak_Nm": 1.91,
+  "motor_max_rpm": 3000,
+  "motor_len": 121,
+  "belt_ratio": 4.0,
+  "eta_belt": 0.94,
+  "eta_screw": 0.9,
+  "eta_tele": 0.88,
+  "dynamic_factor": 1.3,
+  "vertical_speed_max": 80,
+  "vertical_accel": 300,
+  "ebox_rear_mass": 10.5,
+  "ebox_front_mass": 7.0,
+  "loads": [
+   {
+    "name": "리프트 서보 ×4 (구동 중)",
+    "bus": 48,
+    "P_peak": 800,
+    "P_avg_active": 140,
+    "duty_key": "lift"
+   },
+   {
+    "name": "회전 서보 (구동 중)",
+    "bus": 48,
+    "P_peak": 200,
+    "P_avg_active": 60,
+    "duty_key": "rot"
+   },
+   {
+    "name": "컨베이어 드럼모터 (구동 중)",
+    "bus": 48,
+    "P_peak": 120,
+    "P_avg_active": 50,
+    "duty_key": "conv"
+   },
+   {
+    "name": "서보 드라이브 5대 대기 (리프트 4 + 회전 1)",
+    "bus": 48,
+    "P_peak": 28,
+    "P_avg_active": 28,
+    "duty_key": "always"
+   },
+   {
+    "name": "상부 컨트롤러 (소형 IPC)",
+    "bus": 24,
+    "P_peak": 45,
+    "P_avg_active": 25,
+    "duty_key": "always"
+   },
+   {
+    "name": "RGB-D 카메라 + PoE/GbE",
+    "bus": 24,
+    "P_peak": 8,
+    "P_avg_active": 5,
+    "duty_key": "always"
+   },
+   {
+    "name": "스토퍼 서보 4개",
+    "bus": 24,
+    "P_peak": 40,
+    "P_avg_active": 4,
+    "duty_key": "always"
+   },
+   {
+    "name": "센서·I/O·안전릴레이·경광등",
+    "bus": 24,
+    "P_peak": 15,
+    "P_avg_active": 10,
+    "duty_key": "always"
+   }
+  ]
  }
 }

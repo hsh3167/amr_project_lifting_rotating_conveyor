@@ -1,0 +1,94 @@
+{
+  "revision": "C0.2-LA (Linear Actuator Lift)",
+  "units": "mm",
+  "note": "ROVER-X·회전부·컨베이어는 공장용(C0.2)과 동일, 리프트만 4축 3단 텔레스코픽 리니어 액추에이터.",
+  "groups": {
+    "rover_body": 5,
+    "wheel": 3,
+    "rot": 63,
+    "belt": 1,
+    "finger": 3,
+    "la_lift_fixed": 28,
+    "la_stage1": 12,
+    "la_top_fixed": 22
+  },
+  "configs": {
+    "lowered": {
+      "stroke_mm": 0.0,
+      "belt_z_cad": 795.0,
+      "belt_z_geom": 795.0,
+      "belt_matches": true,
+      "solids": 157,
+      "boolean_checks": 201,
+      "bbox": {
+        "x": [
+          -540,
+          540
+        ],
+        "y": [
+          -360,
+          346
+        ],
+        "z": [
+          0,
+          1575
+        ]
+      },
+      "interference": []
+    },
+    "raised": {
+      "stroke_mm": 350.0,
+      "belt_z_cad": 1145.0,
+      "belt_z_geom": 1145.0,
+      "belt_matches": true,
+      "solids": 157,
+      "boolean_checks": 93,
+      "bbox": {
+        "x": [
+          -540,
+          540
+        ],
+        "y": [
+          -360,
+          346
+        ],
+        "z": [
+          0,
+          1925
+        ]
+      },
+      "interference": []
+    }
+  },
+  "invalid_solids": [],
+  "sweep": {
+    "cases": 27,
+    "total_hits": 0,
+    "hits": [],
+    "strokes": [
+      0.0,
+      25.0,
+      50.0,
+      75.0,
+      100.0,
+      125.0,
+      150.0,
+      175.0,
+      200.0,
+      225.0,
+      250.0,
+      275.0,
+      300.0,
+      325.0,
+      350.0
+    ]
+  },
+  "glb_kb": {
+    "la_lift_fixed": 366,
+    "la_stage1": 177,
+    "la_top_fixed": 451
+  },
+  "bom_lines": 58,
+  "upper_mass_kg": 164.9,
+  "elapsed_s": 105
+}
