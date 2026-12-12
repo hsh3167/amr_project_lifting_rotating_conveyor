@@ -1,0 +1,66 @@
+{
+  "revision": "R0.1 (식당용 서빙 컨셉 상세)",
+  "note": "공통 그룹(ROVER-X·리프트·회전 고정측)은 공장용과 동일 형상",
+  "groups": {
+    "rover_body": 5,
+    "wheel": 3,
+    "lift_fixed": 27,
+    "slider": 4,
+    "armA": 9,
+    "armB": 3,
+    "top_fixed": 22,
+    "r_rot": 34,
+    "r_deck": 23,
+    "r_pusher": 8,
+    "r_lip": 2
+  },
+  "configs": {
+    "lowered": {
+      "theta_deg": 10,
+      "serve_z_cad": 721.55,
+      "serve_z_geom": 721.55,
+      "serve_matches": true,
+      "solids": 152,
+      "boolean_checks": 142,
+      "bbox_z": [
+        0,
+        1521
+      ],
+      "interference": []
+    },
+    "raised": {
+      "theta_deg": 46,
+      "serve_z_cad": 1103.54,
+      "serve_z_geom": 1103.54,
+      "serve_matches": true,
+      "solids": 152,
+      "boolean_checks": 111,
+      "bbox_z": [
+        0,
+        1903
+      ],
+      "interference": []
+    }
+  },
+  "invalid_solids": [],
+  "sweep": {
+    "cases": 41,
+    "total_hits": 0,
+    "hits": [],
+    "states": [
+      "주행(트레이 고정)",
+      "적재 대기(펜스 후퇴)",
+      "측면 서빙 밀기 끝",
+      "정면 서빙 밀기 끝(최대)",
+      "익스텐션 최대·펜스 복귀"
+    ]
+  },
+  "upper_mass_kg": 155.1,
+  "glb_kb": {
+    "r_rot": 1236,
+    "r_deck": 118,
+    "r_pusher": 34,
+    "r_lip": 12
+  },
+  "elapsed_s": 82
+}

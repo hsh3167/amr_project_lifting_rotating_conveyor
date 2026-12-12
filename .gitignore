@@ -1,0 +1,7 @@
+# 로컬 설정·캐시
+.claude/
+web/.claude/
+__pycache__/
+*.pyc
+.venv/
+Thumbs.db

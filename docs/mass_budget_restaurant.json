@@ -1,0 +1,1382 @@
+{
+ "revision": "R0.1 (식당용 서빙 컨셉 상세)",
+ "frames": {
+  "r_rot": "리프트 상판 윗면(회전)",
+  "r_deck": "r_rot + (E,0,0)",
+  "r_pusher": "r_deck + (xc,0,0)",
+  "r_lip": "힌지축"
+ },
+ "groups": {
+  "rover_body": {
+   "mass": 140.0,
+   "cg_local": [
+    0.0,
+    0.0,
+    230.0
+   ],
+   "Izz_kgm2": 17.0613
+  },
+  "wheel": {
+   "mass": 0.0,
+   "cg_local": [
+    0,
+    0,
+    0
+   ],
+   "Izz_kgm2": 0.0,
+   "count": 4
+  },
+  "lift_fixed": {
+   "mass": 42.903,
+   "cg_local": [
+    -57.7,
+    -0.3,
+    445.2
+   ],
+   "Izz_kgm2": 5.2666
+  },
+  "slider": {
+   "mass": 2.758,
+   "cg_local": [
+    -12.3,
+    -0.0,
+    24.1
+   ],
+   "Izz_kgm2": 0.0115
+  },
+  "armA": {
+   "mass": 10.849,
+   "cg_local": [
+    46.1,
+    -0.0,
+    -0.0
+   ],
+   "Izz_kgm2": 1.0115
+  },
+  "armB": {
+   "mass": 10.974,
+   "cg_local": [
+    61.7,
+    -0.0,
+    -0.0
+   ],
+   "Izz_kgm2": 0.9516
+  },
+  "top_fixed": {
+   "mass": 34.645,
+   "cg_local": [
+    -5.8,
+    -11.7,
+    -2.1
+   ],
+   "Izz_kgm2": 1.7532
+  },
+  "r_rot": {
+   "mass": 38.257,
+   "cg_local": [
+    -28.8,
+    -69.7,
+    114.4
+   ],
+   "Izz_kgm2": 1.8223
+  },
+  "r_deck": {
+   "mass": 10.555,
+   "cg_local": [
+    -41.0,
+    59.6,
+    105.7
+   ],
+   "Izz_kgm2": 0.7387
+  },
+  "r_pusher": {
+   "mass": 1.388,
+   "cg_local": [
+    68.5,
+    78.5,
+    141.0
+   ],
+   "Izz_kgm2": 0.0699
+  },
+  "r_lip": {
+   "mass": 0.236,
+   "cg_local": [
+    0.5,
+    -5.2,
+    8.2
+   ],
+   "Izz_kgm2": 0.0045
+  },
+  "cover": {
+   "mass": 2.5,
+   "cg_local": [
+    0,
+    0,
+    0
+   ],
+   "Izz_kgm2": 0
+  }
+ },
+ "parts": [
+  {
+   "group": "rover_body",
+   "label": "ROVERX_body_EST",
+   "ko": "ROVER-X 차체(추정 외곽, 휠 포함 질량)",
+   "spec": "클레빌 제공 — 치수·질량 추정",
+   "src": "클레빌",
+   "material": "카탈로그",
+   "mass_kg": 140
+  },
+  {
+   "group": "rover_body",
+   "label": "ROVERX_deck_EST",
+   "ko": "ROVER-X 데크(추정)",
+   "spec": "",
+   "src": "클레빌",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "rover_body",
+   "label": "ROVERX_light_strip",
+   "ko": "ROVER-X 라이트 스트립",
+   "spec": "",
+   "src": "클레빌",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "rover_body",
+   "label": "ROVERX_lidar_F_EST",
+   "ko": "ROVER-X 안전 라이다(추정 위치)",
+   "spec": "",
+   "src": "클레빌",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "rover_body",
+   "label": "ROVERX_lidar_R_EST",
+   "ko": "ROVER-X 안전 라이다(추정 위치)",
+   "spec": "",
+   "src": "클레빌",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "wheel",
+   "label": "wheel_tire_EST",
+   "ko": "ROVER-X 휠",
+   "spec": "",
+   "src": "클레빌",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "wheel",
+   "label": "wheel_rim_EST",
+   "ko": "ROVER-X 휠 림",
+   "spec": "",
+   "src": "클레빌",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "wheel",
+   "label": "wheel_hub_EST",
+   "ko": "ROVER-X 허브",
+   "spec": "",
+   "src": "클레빌",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "lift_fixed",
+   "label": "lift_base_plate",
+   "ko": "리프트 베이스판 (ROVER-X 어댑터 겸용)",
+   "spec": "A6061-T6 760x520x15, M8 장공 6개 (ROVER-X 홀패턴 확정 후 가공)",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 15.99
+  },
+  {
+   "group": "lift_fixed",
+   "label": "track_B_L",
+   "ko": "하부 롤러 트랙(B암)",
+   "spec": "S45C 평강 22x5 고주파 경화",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.229
+  },
+  {
+   "group": "lift_fixed",
+   "label": "clevis_A_bottom_L_in",
+   "ko": "A암 하부 고정 피벗 브래킷",
+   "spec": "SS400 t6, 베이스판 볼트 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.089
+  },
+  {
+   "group": "lift_fixed",
+   "label": "clevis_A_bottom_L_out",
+   "ko": "A암 하부 고정 피벗 브래킷",
+   "spec": "SS400 t6, 베이스판 볼트 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.089
+  },
+  {
+   "group": "lift_fixed",
+   "label": "pin_A_bottom_L",
+   "ko": "A암 하부 피벗핀",
+   "spec": "Ø20 SCM435 고주파, 스냅링 (숄더볼트 BN1359 적용 검토)",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.084
+  },
+  {
+   "group": "lift_fixed",
+   "label": "stop_low_L",
+   "ko": "하한 우레탄 스토퍼",
+   "spec": "C-USLH10 + 브래킷",
+   "src": "보유",
+   "material": "pu",
+   "mass_kg": 0.038
+  },
+  {
+   "group": "lift_fixed",
+   "label": "stop_high_L",
+   "ko": "상한 우레탄 스토퍼",
+   "spec": "C-USLH10 + 브래킷",
+   "src": "보유",
+   "material": "pu",
+   "mass_kg": 0.038
+  },
+  {
+   "group": "lift_fixed",
+   "label": "track_B_R",
+   "ko": "하부 롤러 트랙(B암)",
+   "spec": "S45C 평강 22x5 고주파 경화",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.229
+  },
+  {
+   "group": "lift_fixed",
+   "label": "clevis_A_bottom_R_in",
+   "ko": "A암 하부 고정 피벗 브래킷",
+   "spec": "SS400 t6, 베이스판 볼트 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.089
+  },
+  {
+   "group": "lift_fixed",
+   "label": "clevis_A_bottom_R_out",
+   "ko": "A암 하부 고정 피벗 브래킷",
+   "spec": "SS400 t6, 베이스판 볼트 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.089
+  },
+  {
+   "group": "lift_fixed",
+   "label": "pin_A_bottom_R",
+   "ko": "A암 하부 피벗핀",
+   "spec": "Ø20 SCM435 고주파, 스냅링 (숄더볼트 BN1359 적용 검토)",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.084
+  },
+  {
+   "group": "lift_fixed",
+   "label": "stop_low_R",
+   "ko": "하한 우레탄 스토퍼",
+   "spec": "C-USLH10 + 브래킷",
+   "src": "보유",
+   "material": "pu",
+   "mass_kg": 0.038
+  },
+  {
+   "group": "lift_fixed",
+   "label": "stop_high_R",
+   "ko": "상한 우레탄 스토퍼",
+   "spec": "C-USLH10 + 브래킷",
+   "src": "보유",
+   "material": "pu",
+   "mass_kg": 0.038
+  },
+  {
+   "group": "lift_fixed",
+   "label": "limit_sensor_low",
+   "ko": "리프트 하한 근접센서",
+   "spec": "Autonics PRD12-4DP (M12, 4 mm, PNP NO)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.05
+  },
+  {
+   "group": "lift_fixed",
+   "label": "limit_sensor_high",
+   "ko": "리프트 상한 근접센서",
+   "spec": "Autonics PRD12-4DP (M12, 4 mm, PNP NO)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.05
+  },
+  {
+   "group": "lift_fixed",
+   "label": "lift_servo_750W",
+   "ko": "리프트 서보모터",
+   "spec": "Kinco SMC80S-0075-30MBK-3DSU (48V 750W, 정격 2.39 / 피크 7.16 Nm, 3000 rpm, 24V 브레이크, 80□ L158) + 드라이브 FD134S (24–70 VDC)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 3.3
+  },
+  {
+   "group": "lift_fixed",
+   "label": "lift_servo_foot",
+   "ko": "서보 후단 받침",
+   "spec": "SS400",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.217
+  },
+  {
+   "group": "lift_fixed",
+   "label": "lift_gearbox_1to10",
+   "ko": "리프트 유성감속기",
+   "spec": "80□ 유성 1:10, 백래시 ≤ 15 arcmin — 후보 Apex Dynamics AB090-010 (모터 어댑터 80□ 확인)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 2.4
+  },
+  {
+   "group": "lift_fixed",
+   "label": "lift_drive_bracket",
+   "ko": "감속기 플랜지 브래킷",
+   "spec": "A6061 t12",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.351
+  },
+  {
+   "group": "lift_fixed",
+   "label": "lift_output_shaft",
+   "ko": "감속기 출력축(표시)",
+   "spec": "—",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.022
+  },
+  {
+   "group": "lift_fixed",
+   "label": "lift_coupling",
+   "ko": "커플링",
+   "spec": "디스크형 Ø40, 클램프",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.3
+  },
+  {
+   "group": "lift_fixed",
+   "label": "screw_support_BK20",
+   "ko": "볼스크류 고정측 지지유닛",
+   "spec": "대성정밀 BK20 (MISUMI 판매, 고정측 각형)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 1.2
+  },
+  {
+   "group": "lift_fixed",
+   "label": "ball_screw_D25_L10",
+   "ko": "볼스크류",
+   "spec": "MISUMI BSST2510 (전조 Ø25 리드10 C7, 스탠다드 너트, Ca 27.5 kN / C0a 76.3 kN), 고정-자유 지지, 축단 가공 추가, 고정-자유 지지",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 1.591
+  },
+  {
+   "group": "lift_fixed",
+   "label": "ebox_rear",
+   "ko": "후방 전장박스",
+   "spec": "서보드라이브 2, 안전릴레이, 단자대, 퓨즈 (IP54)",
+   "src": "구매/조립",
+   "material": "카탈로그",
+   "mass_kg": 9.0
+  },
+  {
+   "group": "lift_fixed",
+   "label": "ebox_front",
+   "ko": "전방 전장박스",
+   "spec": "상부 IPC, DC/DC 48→24V, I/O, 스위치 허브 (IP54)",
+   "src": "구매/조립",
+   "material": "카탈로그",
+   "mass_kg": 7.0
+  },
+  {
+   "group": "lift_fixed",
+   "label": "estop_L",
+   "ko": "상부 비상정지 스위치",
+   "spec": "Ø40 머시룸, 2NC (ROVER-X E-stop 루프 직렬)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.15
+  },
+  {
+   "group": "lift_fixed",
+   "label": "estop_R",
+   "ko": "상부 비상정지 스위치",
+   "spec": "Ø40 머시룸, 2NC (ROVER-X E-stop 루프 직렬)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.15
+  },
+  {
+   "group": "slider",
+   "label": "roller_B_L",
+   "ko": "B암 하단 롤러",
+   "spec": "트랙롤러 OD50 W18 (NUTR급, 내경 Ø30)",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.175
+  },
+  {
+   "group": "slider",
+   "label": "roller_B_R",
+   "ko": "B암 하단 롤러",
+   "spec": "트랙롤러 OD50 W18 (NUTR급, 내경 Ø30)",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.175
+  },
+  {
+   "group": "slider",
+   "label": "nut_bracket",
+   "ko": "너트 브래킷(크로스축 부시 일체)",
+   "spec": "S45C, 오일리스 부시 Ø30 2개 (표준 부시 검토)",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 1.508
+  },
+  {
+   "group": "slider",
+   "label": "ball_nut_flange",
+   "ko": "볼너트(플랜지형)",
+   "spec": "볼스크류 세트",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.9
+  },
+  {
+   "group": "armA",
+   "label": "arm_A_L",
+   "ko": "시저 A암(외측)",
+   "spec": "S45C 평강 50x16 (양끝 R25 라운드), 피벗간 700",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 4.519
+  },
+  {
+   "group": "armA",
+   "label": "axle_A_top_L",
+   "ko": "A암 상부 롤러축",
+   "spec": "Ø20 S45C",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.101
+  },
+  {
+   "group": "armA",
+   "label": "roller_A_L",
+   "ko": "A암 상단 롤러",
+   "spec": "트랙롤러 OD50 W18 (내경 Ø20)",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.231
+  },
+  {
+   "group": "armA",
+   "label": "pin_center_L",
+   "ko": "시저 중앙핀",
+   "spec": "Ø20 SCM435 + 오일리스 부시 + 스러스트 와셔",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.191
+  },
+  {
+   "group": "armA",
+   "label": "arm_A_R",
+   "ko": "시저 A암(외측)",
+   "spec": "S45C 평강 50x16 (양끝 R25 라운드), 피벗간 700",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 4.519
+  },
+  {
+   "group": "armA",
+   "label": "axle_A_top_R",
+   "ko": "A암 상부 롤러축",
+   "spec": "Ø20 S45C",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.101
+  },
+  {
+   "group": "armA",
+   "label": "roller_A_R",
+   "ko": "A암 상단 롤러",
+   "spec": "트랙롤러 OD50 W18 (내경 Ø20)",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.231
+  },
+  {
+   "group": "armA",
+   "label": "pin_center_R",
+   "ko": "시저 중앙핀",
+   "spec": "Ø20 SCM435 + 오일리스 부시 + 스러스트 와셔",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.191
+  },
+  {
+   "group": "armA",
+   "label": "cross_tube_A_top",
+   "ko": "A암 상부 크로스튜브",
+   "spec": "STKM Ø30x3, 암 용접",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.763
+  },
+  {
+   "group": "armB",
+   "label": "arm_B_L",
+   "ko": "시저 B암(내측)",
+   "spec": "S45C 평강 50x16 (양끝 R25 라운드), 피벗간 700",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 4.561
+  },
+  {
+   "group": "armB",
+   "label": "arm_B_R",
+   "ko": "시저 B암(내측)",
+   "spec": "S45C 평강 50x16 (양끝 R25 라운드), 피벗간 700",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 4.561
+  },
+  {
+   "group": "armB",
+   "label": "cross_shaft_B_bottom",
+   "ko": "B암 하부 크로스축(구동)",
+   "spec": "S45C Ø30 연마, 암 용접",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 1.853
+  },
+  {
+   "group": "top_fixed",
+   "label": "lift_top_plate",
+   "ko": "리프트 상판",
+   "spec": "A6061-T6 760x520x15, 선회베어링 탭 가공",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 15.862
+  },
+  {
+   "group": "top_fixed",
+   "label": "track_A_top_L",
+   "ko": "상부 롤러 트랙(C채널 상부)",
+   "spec": "S45C 평강 30x5 경화",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.311
+  },
+  {
+   "group": "top_fixed",
+   "label": "channel_web_A_L",
+   "ko": "C채널 웹(이탈 방지)",
+   "spec": "SS400 t6",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.696
+  },
+  {
+   "group": "top_fixed",
+   "label": "channel_lip_A_L",
+   "ko": "C채널 하부 립(들림 방지)",
+   "spec": "SS400 t5",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.217
+  },
+  {
+   "group": "top_fixed",
+   "label": "clevis_B_top_L_in",
+   "ko": "B암 상부 고정 피벗 브래킷",
+   "spec": "SS400 t6, 상판 볼트 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.089
+  },
+  {
+   "group": "top_fixed",
+   "label": "clevis_B_top_L_out",
+   "ko": "B암 상부 고정 피벗 브래킷",
+   "spec": "SS400 t6, 상판 볼트 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.089
+  },
+  {
+   "group": "top_fixed",
+   "label": "pin_B_top_L",
+   "ko": "B암 상부 피벗핀",
+   "spec": "Ø20 SCM435",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.084
+  },
+  {
+   "group": "top_fixed",
+   "label": "track_A_top_R",
+   "ko": "상부 롤러 트랙(C채널 상부)",
+   "spec": "S45C 평강 30x5 경화",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.311
+  },
+  {
+   "group": "top_fixed",
+   "label": "channel_web_A_R",
+   "ko": "C채널 웹(이탈 방지)",
+   "spec": "SS400 t6",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.696
+  },
+  {
+   "group": "top_fixed",
+   "label": "channel_lip_A_R",
+   "ko": "C채널 하부 립(들림 방지)",
+   "spec": "SS400 t5",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.217
+  },
+  {
+   "group": "top_fixed",
+   "label": "clevis_B_top_R_in",
+   "ko": "B암 상부 고정 피벗 브래킷",
+   "spec": "SS400 t6, 상판 볼트 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.089
+  },
+  {
+   "group": "top_fixed",
+   "label": "clevis_B_top_R_out",
+   "ko": "B암 상부 고정 피벗 브래킷",
+   "spec": "SS400 t6, 상판 볼트 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.089
+  },
+  {
+   "group": "top_fixed",
+   "label": "pin_B_top_R",
+   "ko": "B암 상부 피벗핀",
+   "spec": "Ø20 SCM435",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.084
+  },
+  {
+   "group": "top_fixed",
+   "label": "slewing_inner_ring_fixed",
+   "ko": "선회베어링 내륜(고정)",
+   "spec": "JB/T 2300 011.20.250 (XZWD·LYC 등 표준품): 외경 330급/내경 170/높이 60, 외치 m4 z86 da352, 기어폭 40 — 질량은 형상 추정(카탈로그 확인)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 11.0
+  },
+  {
+   "group": "top_fixed",
+   "label": "slip_ring_stator",
+   "ko": "슬립링 고정자",
+   "spec": "후보 Moflon ME2251 (Ø86, 관통 Ø25.4, 1000BASE-T 1ch + 전원·신호 링 10 A) — 전원 48V×2·24V×2 + CAN×2 + E-stop 2ch 회로 구성 확인",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.5
+  },
+  {
+   "group": "top_fixed",
+   "label": "rot_gearhead_RA_1to20",
+   "ko": "회전 직교 유성감속기",
+   "spec": "60□ 직교 유성 1:20 — 후보 Apex Dynamics ABR060-020",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 2.0
+  },
+  {
+   "group": "top_fixed",
+   "label": "rot_servo_200W",
+   "ko": "회전 서보모터",
+   "spec": "Kinco SMC60S-0020-30MBK-3DSU (48V 200W, 정격 0.64 Nm, 3000 rpm, 브레이크, 60□ L121) + 드라이브 FD124S급",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 1.4
+  },
+  {
+   "group": "top_fixed",
+   "label": "rot_output_shaft",
+   "ko": "감속기 출력축(표시)",
+   "spec": "—",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.047
+  },
+  {
+   "group": "top_fixed",
+   "label": "pinion_gear",
+   "ko": "피니언",
+   "spec": "m4 z15 폭30 S45C 고주파",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.59
+  },
+  {
+   "group": "top_fixed",
+   "label": "home_sensor",
+   "ko": "회전 원점 근접센서",
+   "spec": "Autonics PRD12-4DP (M12, 4 mm, PNP NO)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.05
+  },
+  {
+   "group": "top_fixed",
+   "label": "home_sensor_bracket",
+   "ko": "원점 센서 브래킷",
+   "spec": "SS400",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.057
+  },
+  {
+   "group": "top_fixed",
+   "label": "pinion_guard",
+   "ko": "피니언 가드",
+   "spec": "SPCC t1.6 (표시는 t6)",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.17
+  },
+  {
+   "group": "r_rot",
+   "label": "slewing_outer_ring_gear",
+   "ko": "선회베어링 외륜(외치, 회전)",
+   "spec": "JB/T 2300 011.20.250 (XZWD·LYC 등 표준품) 외륜, PCD 344 (공장용과 동일)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 15.0
+  },
+  {
+   "group": "r_rot",
+   "label": "turntable",
+   "ko": "턴테이블",
+   "spec": "A6061 Ø400 t15",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 5.038
+  },
+  {
+   "group": "r_rot",
+   "label": "slip_ring_rotor",
+   "ko": "슬립링 회전자",
+   "spec": "(고정자와 세트)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.3
+  },
+  {
+   "group": "r_rot",
+   "label": "home_dog",
+   "ko": "원점 도그",
+   "spec": "SS400",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.006
+  },
+  {
+   "group": "r_rot",
+   "label": "serve_base_plate",
+   "ko": "서빙 베이스판",
+   "spec": "A6061-T6 t8, 경량화 포켓 4개, 중앙 케이블 구멍 Ø40",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 5.69
+  },
+  {
+   "group": "r_rot",
+   "label": "ext_rail_L",
+   "ko": "익스텐션 LM 레일",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열, L540",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.636
+  },
+  {
+   "group": "r_rot",
+   "label": "ext_rail_R",
+   "ko": "익스텐션 LM 레일",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열, L540",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.636
+  },
+  {
+   "group": "r_rot",
+   "label": "ext_drive_pulley",
+   "ko": "익스텐션 구동풀리",
+   "spec": "MISUMI 경제형 타이밍풀리 S3M 20T",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.027
+  },
+  {
+   "group": "r_rot",
+   "label": "ext_idler_pulley",
+   "ko": "익스텐션 아이들풀리",
+   "spec": "MISUMI 경제형 타이밍풀리 S3M 20T",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.027
+  },
+  {
+   "group": "r_rot",
+   "label": "ext_belt_a",
+   "ko": "익스텐션 타이밍벨트",
+   "spec": "MISUMI 경제형 S3M 오픈엔드 타이밍벨트 폭9 + 경제형 S3M 타이밍풀리 20T (HTD3M 대체)",
+   "src": "구매",
+   "material": "pu",
+   "mass_kg": 0.018
+  },
+  {
+   "group": "r_rot",
+   "label": "ext_belt_b",
+   "ko": "익스텐션 타이밍벨트",
+   "spec": "MISUMI 경제형 S3M 오픈엔드 타이밍벨트 폭9 + 경제형 S3M 타이밍풀리 20T (HTD3M 대체)",
+   "src": "구매",
+   "material": "pu",
+   "mass_kg": 0.018
+  },
+  {
+   "group": "r_rot",
+   "label": "ext_motor_BLDC42",
+   "ko": "익스텐션 모터(베이스판 아래)",
+   "spec": "후보 Nanotec DB42M03 (24V 52W, 정격 약 0.125 Nm, 4000 rpm, Ø42) + GP42 유성 1:15급 (감속비·브레이크 조합 확인)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.9
+  },
+  {
+   "group": "r_rot",
+   "label": "flat_cable_chain",
+   "ko": "플랫 케이블 체인(덱 이동부 배선)",
+   "spec": "내고 8 mm 슬림 체인",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.3
+  },
+  {
+   "group": "r_rot",
+   "label": "rot_io_box",
+   "ko": "회전부 I/O 박스",
+   "spec": "CAN I/O, 모터 드라이버 2, 립 서보 버스, 변위센서·센서 단자",
+   "src": "구매/조립",
+   "material": "카탈로그",
+   "mass_kg": 1.2
+  },
+  {
+   "group": "r_rot",
+   "label": "mast_base_bracket",
+   "ko": "마스트 베이스 브래킷",
+   "spec": "SS400 t18 + 거셋 2, 베이스판 측면 M8×4",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 2.264
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_mast_4080",
+   "ko": "카메라 마스트",
+   "spec": "알루미늄 프로파일 4080 (80=좌우) L740",
+   "src": "구매(재단)",
+   "material": "카탈로그",
+   "mass_kg": 1.998
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_arm_4040",
+   "ko": "카메라 수평암",
+   "spec": "알루미늄 프로파일 4040 L295",
+   "src": "구매(재단)",
+   "material": "카탈로그",
+   "mass_kg": 0.431
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_knee_brace",
+   "ko": "수평암 니브레이스",
+   "spec": "알루미늄 프로파일 3030 L184, 45° 커넥터",
+   "src": "구매(재단)",
+   "material": "카탈로그",
+   "mass_kg": 0.151
+  },
+  {
+   "group": "r_rot",
+   "label": "brace_node_block",
+   "ko": "브레이스 연결 블록",
+   "spec": "A6061 70×44×26, 수평암 T너트 M8×2 + 브레이스 M6×4",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.216
+  },
+  {
+   "group": "r_rot",
+   "label": "brace_foot_f",
+   "ko": "브레이스 발 브래킷",
+   "spec": "SS400 t18, 베이스판 측면 M8×2",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.846
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_brace_f",
+   "ko": "마스트 전후 대각 브레이스(→ 수평암)",
+   "spec": "알루미늄 프로파일 3030 L719, 양끝 각도 커넥터",
+   "src": "구매(재단)",
+   "material": "카탈로그",
+   "mass_kg": 0.589
+  },
+  {
+   "group": "r_rot",
+   "label": "brace_foot_r",
+   "ko": "브레이스 발 브래킷",
+   "spec": "SS400 t18, 베이스판 측면 M8×2",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.846
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_brace_r",
+   "ko": "마스트 전후 대각 브레이스(→ 수평암)",
+   "spec": "알루미늄 프로파일 3030 L700, 양끝 각도 커넥터",
+   "src": "구매(재단)",
+   "material": "카탈로그",
+   "mass_kg": 0.574
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_bracket",
+   "ko": "카메라 틸트 브래킷",
+   "spec": "A6061, 전방 20° 틸트 고정",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.076
+  },
+  {
+   "group": "r_rot",
+   "label": "rgbd_camera",
+   "ko": "RGB-D 카메라(전방 틸트)",
+   "spec": "Orbbec Gemini 335Le (공장용과 동일)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.22
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_lens_-46",
+   "ko": "카메라 렌즈창(표시)",
+   "spec": "—",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_lens_+46",
+   "ko": "카메라 렌즈창(표시)",
+   "spec": "—",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_lens_+22",
+   "ko": "카메라 렌즈창(표시)",
+   "spec": "—",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "r_rot",
+   "label": "camera_lens_-14",
+   "ko": "카메라 렌즈창(표시)",
+   "spec": "—",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0
+  },
+  {
+   "group": "r_rot",
+   "label": "status_light_base",
+   "ko": "상태 표시등(3색 적층)",
+   "spec": "24V LED 3색 + 부저 (서빙 도착 알림음)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.05
+  },
+  {
+   "group": "r_rot",
+   "label": "status_light_green",
+   "ko": "상태 표시등(3색 적층)",
+   "spec": "24V LED 3색 + 부저 (서빙 도착 알림음)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.05
+  },
+  {
+   "group": "r_rot",
+   "label": "status_light_yellow",
+   "ko": "상태 표시등(3색 적층)",
+   "spec": "24V LED 3색 + 부저 (서빙 도착 알림음)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.05
+  },
+  {
+   "group": "r_rot",
+   "label": "status_light_red",
+   "ko": "상태 표시등(3색 적층)",
+   "spec": "24V LED 3색 + 부저 (서빙 도착 알림음)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.05
+  },
+  {
+   "group": "r_rot",
+   "label": "status_light_cap",
+   "ko": "상태 표시등(3색 적층)",
+   "spec": "24V LED 3색 + 부저 (서빙 도착 알림음)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.05
+  },
+  {
+   "group": "r_deck",
+   "label": "slide_deck_plate",
+   "ko": "슬라이드 덱판",
+   "spec": "A6061-T6 t8 + UHMW 슬라이드 스트립 t3 ×4, 노즈바 UHMW",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 6.178
+  },
+  {
+   "group": "r_deck",
+   "label": "uhmw_strip_-170",
+   "ko": "UHMW 슬라이드 스트립",
+   "spec": "UHMW-PE t3 폭30, 식품접촉 등급",
+   "src": "가공",
+   "material": "pu",
+   "mass_kg": 0.059
+  },
+  {
+   "group": "r_deck",
+   "label": "uhmw_strip_-60",
+   "ko": "UHMW 슬라이드 스트립",
+   "spec": "UHMW-PE t3 폭30, 식품접촉 등급",
+   "src": "가공",
+   "material": "pu",
+   "mass_kg": 0.059
+  },
+  {
+   "group": "r_deck",
+   "label": "uhmw_strip_+60",
+   "ko": "UHMW 슬라이드 스트립",
+   "spec": "UHMW-PE t3 폭30, 식품접촉 등급",
+   "src": "가공",
+   "material": "pu",
+   "mass_kg": 0.059
+  },
+  {
+   "group": "r_deck",
+   "label": "uhmw_strip_+170",
+   "ko": "UHMW 슬라이드 스트립",
+   "spec": "UHMW-PE t3 폭30, 식품접촉 등급",
+   "src": "가공",
+   "material": "pu",
+   "mass_kg": 0.059
+  },
+  {
+   "group": "r_deck",
+   "label": "nose_bar",
+   "ko": "노즈바",
+   "spec": "UHMW-PE, 상면 R3",
+   "src": "가공",
+   "material": "pu",
+   "mass_kg": 0.063
+  },
+  {
+   "group": "r_deck",
+   "label": "ext_block_L_-270",
+   "ko": "익스텐션 LM 블록",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.17
+  },
+  {
+   "group": "r_deck",
+   "label": "ext_block_L_-150",
+   "ko": "익스텐션 LM 블록",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.17
+  },
+  {
+   "group": "r_deck",
+   "label": "ext_block_R_-270",
+   "ko": "익스텐션 LM 블록",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.17
+  },
+  {
+   "group": "r_deck",
+   "label": "ext_block_R_-150",
+   "ko": "익스텐션 LM 블록",
+   "spec": "HIWIN MGN15H (레일 MGNR15R) 2열 블록",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.17
+  },
+  {
+   "group": "r_deck",
+   "label": "ext_belt_clamp_o",
+   "ko": "익스텐션 벨트 클램프",
+   "spec": "S45C, 덱 하면 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.006
+  },
+  {
+   "group": "r_deck",
+   "label": "ext_belt_clamp_i",
+   "ko": "익스텐션 벨트 클램프",
+   "spec": "S45C, 덱 하면 체결",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.006
+  },
+  {
+   "group": "r_deck",
+   "label": "tray_side_guide_L",
+   "ko": "트레이 측면 가이드",
+   "spec": "A6061 t6 H18, 양끝 R 모따기, UHMW 라이너",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.112
+  },
+  {
+   "group": "r_deck",
+   "label": "tray_side_guide_R",
+   "ko": "트레이 측면 가이드",
+   "spec": "A6061 t6 H18, 양끝 R 모따기, UHMW 라이너",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.112
+  },
+  {
+   "group": "r_deck",
+   "label": "pusher_linear_module",
+   "ko": "푸셔 리니어 모듈(벨트 구동)",
+   "spec": "슬림 벨트구동 리니어 모듈 폭40×H30, 리드 60 mm/rev, 스트로크 450, 모터 폴딩형 — 후보 igus drylin ZLN 계열(폭40·높이28) 리드·폴딩 키트 확인",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 2.1
+  },
+  {
+   "group": "r_deck",
+   "label": "pusher_motor_folded",
+   "ko": "푸셔 모터(폴딩, 덱 측면 아래)",
+   "spec": "후보 Nanotec DB42M03 (24V 52W) + GP42 유성 1:15급, 전류 제한으로 밀기력 ≤ 80 N",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.6
+  },
+  {
+   "group": "r_deck",
+   "label": "pusher_passive_rail",
+   "ko": "푸셔 보조 레일(−Y)",
+   "spec": "HIWIN MGN9H (레일 MGNR9R, −Y측) L530",
+   "src": "구매",
+   "material": "steel",
+   "mass_kg": 0.243
+  },
+  {
+   "group": "r_deck",
+   "label": "lip_bearing_L",
+   "ko": "립 축 베어링 블록",
+   "spec": "플랜지 부시 Ø6",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.005
+  },
+  {
+   "group": "r_deck",
+   "label": "lip_bearing_R",
+   "ko": "립 축 베어링 블록",
+   "spec": "플랜지 부시 Ø6",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.005
+  },
+  {
+   "group": "r_deck",
+   "label": "lip_servo",
+   "ko": "립 서보",
+   "spec": "ROBOTIS DYNAMIXEL XH430-V350-R (24V, 정지토크 약 4 Nm) + 기계식 하드스톱 (0°/90°)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.082
+  },
+  {
+   "group": "r_deck",
+   "label": "lip_servo_bracket",
+   "ko": "립 서보 브래킷",
+   "spec": "SS400 t2, 축 관통 Ø7",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.007
+  },
+  {
+   "group": "r_deck",
+   "label": "table_sensor_R",
+   "ko": "테이블 변위센서(−Y)",
+   "spec": "Panasonic HG-C1100-P (CMOS 레이저 변위, 100±35 mm, 반복 70 µm, PNP/아날로그 0–5V, 20×44×25 mm) — 덱 노즈 좌우, 하향 15° (빔 원점 = 센서 중심, 덱면 +22 mm) — 익스텐션 전진 중 거리 급변으로 테이블 모서리 검출, 이후 높이차 측정",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.06
+  },
+  {
+   "group": "r_deck",
+   "label": "table_sensor_L",
+   "ko": "테이블 변위센서(+Y)",
+   "spec": "Panasonic HG-C1100-P (CMOS 레이저 변위, 100±35 mm, 반복 70 µm, PNP/아날로그 0–5V, 20×44×25 mm) — 덱 노즈 좌우, 하향 15° (빔 원점 = 센서 중심, 덱면 +22 mm) — 익스텐션 전진 중 거리 급변으로 테이블 모서리 검출, 이후 높이차 측정",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.06
+  },
+  {
+   "group": "r_pusher",
+   "label": "pusher_carriage",
+   "ko": "리니어 모듈 캐리지",
+   "spec": "(모듈 세트)",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.35
+  },
+  {
+   "group": "r_pusher",
+   "label": "pusher_arm_L",
+   "ko": "푸셔 암(+Y)",
+   "spec": "A6061 t12",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.201
+  },
+  {
+   "group": "r_pusher",
+   "label": "pusher_front_bar",
+   "ko": "푸셔 전면 바",
+   "spec": "A6061 t12 × 20",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.323
+  },
+  {
+   "group": "r_pusher",
+   "label": "pusher_fence",
+   "ko": "푸셔 펜스",
+   "spec": "A6061 t8",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.315
+  },
+  {
+   "group": "r_pusher",
+   "label": "pusher_fence_pad",
+   "ko": "펜스 우레탄 패드",
+   "spec": "우레탄 Hs70 t4 (트레이 테 접촉)",
+   "src": "가공",
+   "material": "pu",
+   "mass_kg": 0.07
+  },
+  {
+   "group": "r_pusher",
+   "label": "pusher_passive_block",
+   "ko": "보조 레일 블록",
+   "spec": "HIWIN MGN9H",
+   "src": "구매",
+   "material": "카탈로그",
+   "mass_kg": 0.03
+  },
+  {
+   "group": "r_pusher",
+   "label": "pusher_post_R",
+   "ko": "푸셔 포스트(−Y)",
+   "spec": "A6061",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.036
+  },
+  {
+   "group": "r_pusher",
+   "label": "pusher_arm_R",
+   "ko": "푸셔 암(−Y)",
+   "spec": "A6061 t12",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.062
+  },
+  {
+   "group": "r_lip",
+   "label": "lip_shaft",
+   "ko": "립 축",
+   "spec": "Ø6 SUS303",
+   "src": "가공",
+   "material": "steel",
+   "mass_kg": 0.111
+  },
+  {
+   "group": "r_lip",
+   "label": "lip_plate",
+   "ko": "플립 립(리테이너/브리지)",
+   "spec": "A5052 t4 × 25 × 460, 상면 논슬립",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.124
+  }
+ ]
+}

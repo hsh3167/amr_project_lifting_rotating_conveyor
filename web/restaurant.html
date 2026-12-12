@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROVER-X 서빙 AMR (식당용) — 상세 컨셉 시뮬레이션</title>
+<style>
+  :root { --bg:#f6f2ec; --panel:#ffffffee; --ink:#1d232a; --mute:#6b7682; --line:#e2ddd5; --acc:#b45309; --warn:#c2410c; --ok:#15803d; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; font:13px/1.45 "Pretendard","Malgun Gothic",system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  #view { position:fixed; inset:0; }
+  #panel { position:fixed; top:10px; left:10px; bottom:10px; width:330px; overflow-y:auto; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; backdrop-filter:blur(6px); }
+  h1 { font-size:15px; margin:0 0 2px; }
+  .sub { color:var(--mute); font-size:11.5px; margin-bottom:8px; }
+  h2 { font-size:12px; margin:12px 0 6px; padding-top:10px; border-top:1px solid var(--line); color:#433; letter-spacing:.02em; }
+  .row { display:flex; gap:5px; flex-wrap:wrap; align-items:center; margin:4px 0; }
+  button { font:inherit; font-size:12px; padding:4px 8px; border:1px solid #d3ccc2; background:#fff; border-radius:6px; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:var(--acc); }
+  button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  button.primary { background:#9a3412; border-color:#9a3412; color:#fff; }
+  input[type=range] { flex:1; accent-color:var(--acc); }
+  .val { min-width:64px; text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }
+  .hint { color:var(--mute); font-size:11.5px; }
+  select { font:inherit; font-size:12px; padding:2px 4px; }
+  label { display:inline-flex; gap:4px; align-items:center; }
+  table { border-collapse:collapse; width:100%; font-size:11.5px; }
+  td { padding:2px 3px; border-bottom:1px solid #f0ece6; vertical-align:top; }
+  td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  #hud { position:fixed; top:10px; right:10px; width:330px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-variant-numeric:tabular-nums; }
+  #hud .k { color:var(--mute); }
+  #hud .big { font-size:14px; font-weight:700; color:#9a3412; margin-bottom:4px; }
+  #warn { margin-top:6px; color:var(--warn); font-weight:600; min-height:18px; }
+  #pipWrap { position:fixed; right:12px; bottom:12px; border:2px solid #222; border-radius:6px; pointer-events:none; }
+  #pipLabel { position:absolute; left:6px; top:4px; color:#7ef9ec; font-size:11px; font-weight:700; text-shadow:0 0 3px #000; }
+  #pipInfo { position:absolute; left:6px; bottom:4px; color:#fff; font-size:11px; text-shadow:0 0 3px #000; white-space:pre; }
+  #stab { width:100%; height:170px; background:#fbfaf8; border:1px solid var(--line); border-radius:6px; }
+  .tag { display:inline-block; padding:0 6px; border-radius:9px; font-size:11px; font-weight:700; }
+  .tag.ok { background:#dcfce7; color:var(--ok); } .tag.ng { background:#ffedd5; color:var(--warn); }
+  .bar { height:6px; background:#eee7dc; border-radius:3px; overflow:hidden; margin-top:2px; } .bar > i { display:block; height:100%; background:#16a34a; }
+  #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px; color:#433; background:#efe9e1; z-index:9; }
+</style>
+<script>document.write('<script src="params_restaurant.js?t=' + Date.now() + '"><\/script>');  /* 캐시 방지 */</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="loading">CAD 모델(glTF) 불러오는 중…</div>
+
+<div id="panel">
+  <h1>ROVER-X 서빙 AMR · 식당용</h1>
+  <div class="sub">상세 컨셉 시뮬레이션 · Rev <span id="rev"></span> · 리프트·회전·ROVER-X는 공장용과 동일, 컨베이어 → 트레이 서빙 모듈 · 형상 = CAD glTF</div>
+
+  <h2>자동 서빙 (주방 패스 → 테이블)</h2>
+  <div class="row">
+    <button id="mStart" class="primary">▶ 자동 서빙</button>
+    <button id="mStop">■ 수동 조작</button>
+    <button id="mReset">↺ 초기화</button>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="mLoop" checked> 반복(순환 주문)</label>
+    <label>접근 <select id="approach"><option value="alt" selected>측면·정면 교대</option><option value="side">측면 (크랩)</option><option value="head">정면</option></select></label>
+    <label>배속 <select id="tScale"><option>1</option><option selected>2</option><option>4</option><option>8</option></select></label>
+  </div>
+  <div class="row" id="orders"></div>
+  <div class="hint"><b>측면</b>: 모듈 ±90° 회전 → 크랩 접근 → 익스텐션 92 mm. <b>정면</b>: 통로 중앙 제자리회전(차체 ±90°, 모듈 0°) → 전진 → 익스텐션 252 mm (벽·부스석처럼 옆으로 못 붙는 테이블용).<br>테이블 버튼 = 주문 추가(대기열). 비어 있으면 T1→T6 순환. 테이블 위 트레이는 90초(시뮬레이션) 후 치워짐.</div>
+
+  <h2>주행 — ROVER-X 변환조향 6모드</h2>
+  <div class="row" id="modes"></div>
+  <div class="hint">수동: <b>W/S</b> 전후 · <b>A/D</b> 조향(모드별). 트레이 적재 중 가속 ≤ 0.3 m/s²·속도 ≤ 0.6 m/s (국물 넘침 방지)</div>
+
+  <h2>리프트 — 트레이면 높이</h2>
+  <div class="row"><input type="range" id="lift" step="1"><span class="val" id="liftV"></span></div>
+  <div class="row"><button data-lift="min">최저</button><button data-lift="723">720+3</button><button data-lift="743">740+3</button><button data-lift="903">패스 900</button><button data-lift="1053">1050+3</button></div>
+
+  <h2>회전 모듈 (360°)</h2>
+  <div class="row"><input type="range" id="rot" min="-180" max="180" step="1"><span class="val" id="rotV"></span></div>
+  <div class="row"><button data-rot="-90">-90°</button><button data-rot="0">0°</button><button data-rot="90">90°</button><button data-rot="180">180°</button></div>
+
+  <h2>트레이 서빙 모듈</h2>
+  <div class="row">익스텐션 <input type="range" id="ext" min="0" step="1"><span class="val" id="extV"></span></div>
+  <div class="row">푸셔 펜스 <input type="range" id="fence" step="1"><span class="val" id="fenceV"></span></div>
+  <div class="row"><button id="lipBtn">립 세움/눕힘</button><button id="fHome">펜스 후퇴</button><button id="fClamp">트레이 고정</button><button id="loadBtn">트레이 적재</button></div>
+  <div class="hint">밀기는 레이저 변위센서가 테이블을 감지(높이차 +1~+6 mm, 모서리 거리 ±15 mm)해야 덱 끝을 넘어감. 회전·주행은 익스텐션이 들어가 있을 때만.</div>
+
+  <h2>보기</h2>
+  <div class="row"><button data-view="iso">3D</button><button data-view="close">근접</button><button data-view="top">위</button><button data-view="side">옆</button><button data-view="follow" id="vFollow">추적</button></div>
+  <div class="row"><label><input type="checkbox" id="showFov" checked> 카메라 FOV</label><label><input type="checkbox" id="showSweep" checked> 회전 포락원</label><label><input type="checkbox" id="showBellows"> 벨로즈 커버</label><label><input type="checkbox" id="showPeople" checked> 손님</label><label><input type="checkbox" id="showEdges" checked> 외곽선</label></div>
+
+  <h2>무게중심 · 전도 여유 (실시간, CAD 질량)</h2>
+  <canvas id="stab" width="580" height="340"></canvas>
+  <div class="hint" id="stabTxt"></div>
+
+  <h2>설계 검토 결과 (cad/calc_restaurant.py)</h2>
+  <table id="checks"></table>
+
+  <h2>주요 사양</h2>
+  <table id="spec"></table>
+</div>
+
+<div id="hud">
+  <div class="big" id="hTask">대기</div>
+  <div id="hBody"></div>
+  <div id="warn"></div>
+</div>
+<div id="pipWrap"><canvas id="pipOv"></canvas><div id="pipLabel">상부 RGB-D 카메라 (전방 20° 틸트)</div><div id="pipInfo"></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { setupQuality, finishModel, registerEdges, makeGearPivot } from './quality.js';
+
+// ================================================================ 파라미터
+const P = window.PARAMS, CALC = window.CALC, GEOM = window.GEOM, MASS = window.MASS;
+const RV = P.rover, LF = P.lift, RT = P.rotation, CAMP = P.camera, SV = P.serving, SE = SV.serve, TRY = SV.tray, PU = SV.pusher, EXT = SV.extension, CM = SV.camera;
+const mm = v => v / 1000, D2R = Math.PI / 180, G = 9.81;
+const deckZ = mm(RV.deck_z), armL = mm(GEOM.L_ARM), XF = mm(GEOM.XF), zPivB = mm(GEOM.Z_PIV_B);
+const liftBase = mm(GEOM.Z_PIV_B + GEOM.PIVOT_H + LF.top_plate[2]);
+const liftTopMin = liftBase + armL * Math.sin(GEOM.TH0 * D2R), liftTopMax = liftBase + armL * Math.sin(GEOM.TH1 * D2R);
+const serveRel = mm(GEOM.SERVE_REL), camRel = mm(GEOM.CAM_REL), camX = mm(GEOM.CAM_XY[0]);
+const TL = mm(TRY.length_x), TW = mm(TRY.width_y), TH = mm(TRY.rim_h);
+const fenceHome = mm(GEOM.FENCE_HOME), fenceMax = mm(GEOM.FENCE_MAX), fenceCarry = mm(GEOM.FENCE_CARRY), fenceFinal = mm(GEOM.FENCE_FINAL);
+const fOff = mm(PU.fence_offset), lipX = mm(GEOM.LIP_X), lipZ = mm(GEOM.LIP_Z), lipEnd = mm(GEOM.LIP_END);
+const trayFront = mm(GEOM.TRAY_FRONT_CARRY), edgeLocal = mm(GEOM.TABLE_EDGE_LOCAL), Emax = mm(EXT.stroke);
+const WB = mm(RV.wheelbase), TRK = mm(RV.track), WR = mm(RV.wheel_diameter) / 2;
+const vSliderMax = mm(GEOM.V_SLIDER_MAX), vzMax = mm(LF.vertical_speed_max);
+document.getElementById('rev').textContent = SV.revision;
+
+// ================================================================ 씬
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xefe9e1);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('view').appendChild(renderer.domElement);
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.05, 200);
+camera.layers.enable(1);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+const hemi = new THREE.HemisphereLight(0xfff6e8, 0x8a7f72, 1.2); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 1.5);
+sun.position.set(4, 11, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 8, bottom: -8, near: 1, far: 40 }); sun.shadow.bias = -0.0005;
+scene.add(sun);
+const Q = setupQuality(renderer, scene, sun, { hemi });   // 환경광·톤매핑·고해상도 그림자
+
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, metalness: 0.05, ...o });
+const setP = (o, x, y, z) => { o.position.set(x, z, -y); return o; };
+const box = (lx, ly, lz, m) => { const g = new THREE.Mesh(new THREE.BoxGeometry(lx, lz, ly), m); g.castShadow = g.receiveShadow = true; return g; };
+const cyl = (r, h, m, seg = 24) => { const g = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); g.castShadow = g.receiveShadow = true; return g; };
+function textSprite(text, color = '#1d232a', bg = 'rgba(255,255,255,0.88)', scale = 1) {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 128;
+  const x = c.getContext('2d'); x.fillStyle = bg; x.beginPath(); x.roundRect(4, 4, 632, 120, 24); x.fill();
+  x.fillStyle = color; x.font = 'bold 54px "Malgun Gothic", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 320, 66);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); s.scale.set(1.5 * scale, 0.3 * scale, 1); s.renderOrder = 10; s.layers.set(1); return s;
+}
+function woodTexture() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d');
+  for (let i = 0; i < 8; i++) { x.fillStyle = `hsl(30, ${32 + (i * 7) % 12}%, ${54 + (i * 13) % 10}%)`; x.fillRect(0, i * 64, 512, 64);
+    x.fillStyle = 'rgba(60,35,15,0.25)'; x.fillRect(0, i * 64, 512, 2); x.fillRect(((i * 197) % 512), i * 64, 2, 64); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 7); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// ================================================================ 식당 레이아웃
+const MAT = { wall: mat(0xf3ede4), top: mat(0x8a5a35, { roughness: 0.5 }), leg: mat(0x2b2b2b, { metalness: 0.5, roughness: 0.4 }),
+  chair: mat(0x6b4a2f), seat: mat(0x3f6e5f), steel: mat(0xc9ced5, { metalness: 0.6, roughness: 0.3 }), plant: mat(0x3d7a3a), pot: mat(0xb46a3c),
+  glass: new THREE.MeshStandardMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.35, roughness: 0.1 }) };
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 14), new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.75 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+{ const w1 = box(18, 0.15, 3.0, MAT.wall); setP(w1, 0, 7.0, 1.5); scene.add(w1);
+  const w2 = box(0.15, 14, 3.0, MAT.wall); setP(w2, -9.0, 0, 1.5); scene.add(w2);
+  for (const x of [-5, -1, 3, 7]) { const g = box(2.2, 0.03, 1.4, MAT.glass); setP(g, x, 6.92, 1.6); scene.add(g); } }
+// 통로 표시 (로봇 주행선)
+{ const m = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 0.03), new THREE.MeshBasicMaterial({ color: 0xd9b26a }));
+  m.rotation.x = -Math.PI / 2; m.position.set(-0.6, 0.002, 0); scene.add(m); }
+
+// 주방 패스 카운터 + 직원
+const PICK = { x: -5.55, y: 0 };
+const PASS_X = -6.2;
+{ const c = box(0.4, 2.6, 0.9, mat(0x5b6470)); setP(c, PASS_X - 0.2, 0, 0.45); scene.add(c);
+  const t = box(0.46, 2.7, 0.04, MAT.steel); setP(t, PASS_X - 0.2, 0, 0.92); scene.add(t);
+  const k = box(1.6, 4.5, 0.9, MAT.steel); setP(k, -8.0, 0, 0.45); scene.add(k);
+  const hood = box(1.4, 3.0, 0.5, MAT.steel); setP(hood, -8.1, 0, 2.4); scene.add(hood);
+  const lab = textSprite('주방 패스 · 트레이 적재', '#9a3412'); lab.position.set(PASS_X - 0.2, 1.9, 0); scene.add(lab); }
+function person(color, seated = true, scale = 1) {
+  const g = new THREE.Group(), skin = mat(0xe0b48f), cloth = mat(color), pants = mat(0x2f3640);
+  const torso = cyl(0.17 * scale, 0.5 * scale, cloth); torso.position.y = 0.25 * scale; g.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.11 * scale, 20, 16), skin); head.position.y = 0.62 * scale; head.castShadow = true; g.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.115 * scale, 20, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x2a1d14)); hair.position.y = 0.64 * scale; g.add(hair);
+  if (seated) { const th = box(0.42 * scale, 0.3 * scale, 0.13 * scale, pants); th.position.set(0.15 * scale, 0.0, 0); g.add(th); }
+  else { const lg = cyl(0.13 * scale, 0.8, pants); lg.position.y = -0.4; g.add(lg); }
+  return g;
+}
+const staff = person(0xffffff, false); staff.position.set(-6.9, 0.8 + 0.02, 0.3); staff.rotation.y = 0; scene.add(staff);
+{ const hat = cyl(0.1, 0.16, mat(0xffffff)); hat.position.y = 0.78; staff.add(hat); }
+
+// 테이블
+const TABLE_W = 0.75, TABLE_L = 1.2, AISLE = 0.9;      // 테이블 끝(통로쪽)이 y = ±0.9
+const TX = [-2.6, 0.6, 3.8];
+const people = new THREE.Group(); scene.add(people);
+const TABLES = SV.tables.map((t, i) => {
+  const side = i < 3 ? 1 : -1, tx = TX[i % 3], h = mm(t.h), cy = side * (AISLE + TABLE_L / 2);
+  const g = new THREE.Group(); scene.add(g);
+  const top = box(TABLE_W, TABLE_L, 0.035, MAT.top); setP(top, tx, cy, h - 0.0175); g.add(top);
+  for (const dx of [-1, 1]) for (const dy of [-1, 1]) { const l = box(0.05, 0.05, h - 0.035, MAT.leg); setP(l, tx + dx * (TABLE_W / 2 - 0.06), cy + dy * (TABLE_L / 2 - 0.06), (h - 0.035) / 2); g.add(l); }
+  const high = h > 0.9, seatH = high ? 0.75 : 0.45;
+  const colors = [0xc0392b, 0x2980b9, 0x8e44ad, 0x16a085, 0xd35400, 0x2c3e50, 0x7f8c8d, 0xe67e22];
+  for (const sx of [-1, 1]) for (const k of [0, 1]) {
+    const px = tx + sx * (TABLE_W / 2 + 0.28), py = cy + side * (k ? 0.28 : -0.22);
+    const ch = new THREE.Group(); setP(ch, px, py, 0); g.add(ch);
+    const seat = box(0.42, 0.42, 0.04, MAT.seat); seat.position.y = seatH; ch.add(seat);
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { const l = box(0.03, 0.03, seatH, MAT.chair); l.position.set(a * 0.18, seatH / 2, b * 0.18); ch.add(l); }
+    if (!high) { const back = box(0.04, 0.42, 0.45, MAT.chair); back.position.set(sx * 0.2, seatH + 0.24, 0); ch.add(back); }
+    if ((i * 4 + sx + k * 2 + 7) % 5 !== 0) {
+      const p = person(colors[(i * 3 + k * 2 + (sx > 0 ? 1 : 0)) % colors.length]); p.position.set(px, seatH + 0.04, -py); p.rotation.y = sx > 0 ? Math.PI : 0; people.add(p);
+    }
+  }
+  const lamp = new THREE.Group(); setP(lamp, tx, cy, 2.2); g.add(lamp);
+  { const cord = cyl(0.005, 0.8, MAT.leg); cord.position.y = 0.4; lamp.add(cord); const sh = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.16, 24, 1, true), mat(0x22313f, { side: THREE.DoubleSide })); lamp.add(sh);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8 })); bulb.position.y = -0.05; lamp.add(bulb); }
+  const lab = textSprite(`${t.id} · ${t.h}${high ? ' (하이)' : ''}`, '#7c2d12', 'rgba(255,255,255,0.85)', 0.8); lab.position.set(tx, h + 0.95, -cy); scene.add(lab);
+  return { id: t.id, h, tx, side, cy, edgeY: side * AISLE, trays: [] };
+});
+for (const [x, y] of [[-8.3, 6.3], [8.3, 6.3], [8.3, -6.3], [-8.3, -6.3]]) {
+  const pot = cyl(0.22, 0.45, MAT.pot); setP(pot, x, y, 0.225); scene.add(pot);
+  const pl = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 1), MAT.plant); setP(pl, x, y, 0.85); pl.castShadow = true; scene.add(pl);
+}
+{ const lab = textSprite('주행 통로 (로봇 회전은 통로 중앙에서)', '#7c5a1e', 'rgba(255,255,255,0.75)', 0.8); lab.material.depthTest = true; lab.position.set(6.8, 0.15, 0); scene.add(lab); }
+
+// ================================================================ CAD 모델
+const GLB = {};
+const loader = new GLTFLoader();
+await Promise.all(['rover_body', 'wheel', 'lift_fixed', 'slider', 'armA', 'armB', 'top_fixed', 'r_rot', 'r_deck', 'r_pusher', 'r_lip'].map(n =>
+  loader.loadAsync(`models/${n}.glb?t=${Date.now()}`).then(g => {
+    finishModel(g.scene, { keep: ['pinion_gear'] });           // 부품별 마감(PBR) + 외곽선 + 재질별 병합
+    GLB[n] = g.scene;
+  })));
+document.getElementById('loading').remove();
+const inst = n => { const o = GLB[n].clone(true); registerEdges(o); return o; };
+
+const R = {};
+{
+  const root = new THREE.Group(); scene.add(root); R.root = root;
+  root.add(inst('rover_body'), inst('lift_fixed'));
+  R.wheels = [];
+  for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const x = sx * WB / 2, y = sy * TRK / 2, steer = new THREE.Group(); setP(steer, x, y, WR); root.add(steer);
+    const spin = new THREE.Group(); steer.add(spin); spin.add(inst('wheel')); R.wheels.push({ x, y, steer, spin, ang: 0 });
+  }
+  R.slider = inst('slider'); R.armA = inst('armA'); R.armB = inst('armB'); root.add(R.slider, R.armA, R.armB);
+  R.bellows = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1, 0.54), new THREE.MeshStandardMaterial({ color: 0x33373c, roughness: 0.9, transparent: true, opacity: 0.85 }));
+  R.bellows.visible = false; root.add(R.bellows);
+  R.top = new THREE.Group(); root.add(R.top); const tfi = inst('top_fixed'); R.top.add(tfi); R.pinion = makeGearPivot(tfi, 'pinion_gear');
+  R.rot = new THREE.Group(); R.top.add(R.rot); R.rot.add(inst('r_rot'));
+  R.deck = new THREE.Group(); R.rot.add(R.deck); R.deck.add(inst('r_deck'));
+  R.pusher = new THREE.Group(); R.deck.add(R.pusher); R.pusher.add(inst('r_pusher'));
+  R.lip = new THREE.Group(); R.lip.position.set(lipX, lipZ, 0); R.deck.add(R.lip); R.lip.add(inst('r_lip'));
+  // 카메라: 아래를 보고 +X(서빙 방향)로 20° 틸트
+  const rc = new THREE.PerspectiveCamera(CAMP.vfov_deg, Math.tan(CAMP.hfov_deg / 2 * D2R) / Math.tan(CAMP.vfov_deg / 2 * D2R), 0.03, 20);
+  rc.position.set(camX, camRel, 0); rc.rotation.set(-Math.PI / 2, 0, CM.pitch_deg * D2R, 'ZYX'); R.rot.add(rc); R.cam = rc;
+  // FOV 표시 (트레이면 투영)
+  const fov = new THREE.Group(); R.rot.add(fov); R.fov = fov;
+  const dirs = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => new THREE.Vector3(a * Math.tan(CAMP.hfov_deg / 2 * D2R), b * Math.tan(CAMP.vfov_deg / 2 * D2R), -1));
+  rc.updateMatrix();
+  const o = new THREE.Vector3(camX, camRel, 0), corners = dirs.map(d => { const w = d.clone().applyEuler(rc.rotation); const t = (serveRel - camRel) / w.y; return o.clone().addScaledVector(w, t); });
+  const pts = []; corners.forEach((c, i) => pts.push(o, c, c, corners[(i + 1) % 4]));
+  fov.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x0ea5e9 })));
+  fov.traverse(c => c.layers.set(1));
+  const rr = mm(CALC.rotation.sweep_r), cp = [];
+  for (let i = 0; i <= 96; i++) { const t = i / 96 * Math.PI * 2; cp.push(new THREE.Vector3(Math.cos(t) * rr, serveRel + 0.003, Math.sin(t) * rr)); }
+  R.sweep = new THREE.Line(new THREE.BufferGeometry().setFromPoints(cp), new THREE.LineDashedMaterial({ color: 0xdc2626, dashSize: 0.05, gapSize: 0.03 }));
+  R.sweep.computeLineDistances(); R.sweep.layers.set(1); R.top.add(R.sweep);
+}
+
+// ================================================================ 트레이·음식
+const trayMat = mat(0x4a3022, { roughness: 0.5 }), matMat = mat(0x2c2c2c, { roughness: 0.9 });
+function foodSet(seed) {
+  const g = new THREE.Group(), r = n => { seed = (seed * 16807) % 2147483647; return (seed % 1000) / 1000 * n; };
+  const plate = (x, y, col) => { const p = cyl(0.11, 0.015, mat(0xffffff, { roughness: 0.3 }), 32); p.position.set(x, 0.0075, y); g.add(p);
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(col)); f.scale.y = 0.5; f.position.set(x, 0.015, y); g.add(f); };
+  const bowl = (x, y, col) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(0xf5f0e6, { side: THREE.DoubleSide })); b.position.set(x, 0.075, y); g.add(b);
+    const s = cyl(0.068, 0.004, mat(col, { roughness: 0.2 })); s.position.set(x, 0.06, y); g.add(s); };
+  const cup = (x, y, col) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.13, 20, 1, true), MAT.glass); c.position.set(x, 0.065, y); g.add(c);
+    const l = cyl(0.035, 0.09, mat(col, { transparent: true, opacity: 0.85 })); l.position.set(x, 0.045, y); g.add(l); };
+  const foods = [0xd35400, 0x27ae60, 0xc0392b, 0xf1c40f, 0x8e5a2b], soups = [0xb03a2e, 0xe5c07b, 0x7b4b2a], drinks = [0x3b1f0e, 0xf5d76e, 0xe74c3c];
+  plate(-0.06, -0.1, foods[Math.floor(r(5))]); bowl(0.07, 0.11, soups[Math.floor(r(3))]);
+  if (r(1) > 0.3) cup(0.1, -0.12, drinks[Math.floor(r(3))]); if (r(1) > 0.5) plate(-0.06, 0.12, foods[Math.floor(r(5))]);
+  g.traverse(c => { if (c.isMesh) c.castShadow = true; });
+  return g;
+}
+let trayId = 0;
+function makeTray() {
+  const g = new THREE.Group(), wt = 0.008;
+  const base = box(TL, TW, 0.004, trayMat); base.position.y = 0.002; g.add(base);
+  const m = box(TL - 2 * wt, TW - 2 * wt, 0.002, matMat); m.position.y = 0.005; g.add(m);
+  for (const s of [-1, 1]) { const a = box(wt, TW, TH, trayMat); a.position.set(s * (TL - wt) / 2, TH / 2, 0); g.add(a);
+    const b = box(TL, wt, TH, trayMat); b.position.set(0, TH / 2, s * (TW - wt) / 2); g.add(b); }
+  const f = foodSet(++trayId * 7919 + 13); f.position.y = 0.006; g.add(f);
+  return { mesh: g, id: trayId, x: 0, drop: 0, where: 'robot', table: null, t: 0 };
+}
+
+// ================================================================ 상태
+const S = {
+  x: PICK.x, y: PICK.y, psi: 0, vx: 0, vy: 0, w: 0, ax: 0, ay: 0, cmd: { vx: 0, vy: 0, w: 0 }, mode: 'FRONT_2WS', diagSide: 1, delta: 0,
+  liftTop: liftTopMin, liftTarget: liftTopMin, theta: GEOM.TH0 * D2R, liftRpm: 0,
+  rot: 0, rotVel: 0, rotTarget: 0,
+  E: 0, Ev: 0, ETarget: 0, fence: fenceCarry, fv: 0, fenceTarget: fenceCarry, lip: 0, lipTarget: 0,
+  tray: null, served: 0, cycleStart: 0, lastCycle: null, simT: 0, queue: [], rr: 0,
+  mission: null, missionN: 0, approachNow: '—', manual: true, timeScale: 2, follow: false, warn: '', warnT: 0, slosh: 0,
+};
+const keys = {};
+function warn(msg) { S.warn = msg; S.warnT = 2.5; }
+const isStopped = () => Math.hypot(S.vx, S.vy) < 0.01 && Math.abs(S.w) < 0.01;
+const clampLift = t => Math.max(liftTopMin, Math.min(liftTopMax, t));
+const serveZ = () => S.liftTop + serveRel;
+const trayOnRobot = () => S.tray && S.tray.where === 'robot';
+const trayClamped = () => trayOnRobot() && S.lip < 0.5 && Math.abs(S.fence - fenceCarry) < 0.003;
+
+// 테이블 정렬(레이저 변위센서 2 + 카메라에 해당): 회전 모듈 +X 방향 앞의 테이블 끝 모서리
+function alignedTable() {
+  const a = S.psi + S.rot * D2R, ax = Math.cos(a), ay = Math.sin(a);
+  let best = null;
+  for (const t of TABLES) {
+    const ny = t.side;                                  // 테이블 끝 모서리 법선(테이블 안쪽) = ±Y
+    const cosA = ay * ny; if (cosA < Math.cos(10 * D2R)) continue;
+    const d = (t.edgeY - S.y) / ay;                    // 회전축 → 모서리 거리 (모듈 X 방향)
+    if (d < 0.2 || d > 1.0) continue;
+    const px = S.x + ax * d, lat = px - t.tx;
+    if (Math.abs(lat) > TABLE_W / 2) continue;
+    const dh = (serveZ() - t.h) * 1000, angle = Math.acos(Math.min(1, cosA)) / D2R;
+    const edgeErr = (d - (edgeLocal + S.E)) * 1000;
+    const okH = dh >= SE.deck_above_table_tol[0] && dh <= SE.deck_above_table_tol[1];
+    const okA = angle <= 3 && Math.abs(lat) <= TABLE_W / 2 - TW / 2 + 0.005, okE = Math.abs(edgeErr) <= 15;
+    if (!best || d < best.d) best = { t, d, dh, edgeErr, angle, lat, okH, okA, okE, ok: okH && okA && okE };
+  }
+  return best;
+}
+function zoneClear(t) {   // 테이블 끝 배치 영역에 기존 트레이가 없는가
+  return !t.trays.some(tr => tr.mesh.visible);
+}
+
+// ================================================================ 운동학 (공장용과 동일)
+const MODES = [['FRONT_2WS', '전륜조향'], ['REAR_2WS', '후륜조향'], ['4WS', '4륜조향'], ['DIAGONAL', '대각선'], ['CRAB', '크랩(평행)'], ['ZERO_TURN', '제자리회전']];
+const MODE_NAME = Object.fromEntries(MODES);
+function wheelTargets(tw) {
+  const moving = Math.hypot(tw.vx, tw.vy) > 1e-4 || Math.abs(tw.w) > 1e-4;
+  return R.wheels.map(wh => {
+    let vx = tw.vx - tw.w * wh.y, vy = tw.vy + tw.w * wh.x;
+    if (!moving) { if (S.mode === 'CRAB') { vx = 0; vy = 1; } else if (S.mode === 'DIAGONAL') { vx = 1; vy = S.diagSide; } else if (S.mode === 'ZERO_TURN') { vx = -wh.y; vy = wh.x; } else { vx = 1; vy = 0; } }
+    let ang = Math.atan2(vy, vx), sp = Math.hypot(tw.vx - tw.w * wh.y, tw.vy + tw.w * wh.x);
+    if (ang > Math.PI / 2 + 1e-3) { ang -= Math.PI; sp = -sp; } else if (ang <= -Math.PI / 2 + 1e-3) { ang += Math.PI; sp = -sp; }
+    return { ang, sp };
+  });
+}
+function manualCmd() {
+  const f = (keys.w ? 1 : 0) - (keys.s ? 1 : 0), side = (keys.a ? 1 : 0) - (keys.d ? 1 : 0), c = { vx: 0, vy: 0, w: 0 };
+  S.delta += Math.sign(side * 30 * D2R - S.delta) * Math.min(Math.abs(side * 30 * D2R - S.delta), 1.2 * 0.016);
+  const v = f * 0.8, td = Math.tan(S.delta);
+  switch (S.mode) {
+    case 'FRONT_2WS': c.vx = v; c.w = v * td / WB; c.vy = c.w * WB / 2; break;
+    case 'REAR_2WS': c.vx = v; c.w = v * td / WB; c.vy = -c.w * WB / 2; break;
+    case '4WS': c.vx = v; c.w = 2 * v * td / WB; break;
+    case 'DIAGONAL': if (side) S.diagSide = side; c.vx = v * Math.SQRT1_2; c.vy = v * Math.SQRT1_2 * S.diagSide; break;
+    case 'CRAB': c.vy = side * 0.4; break;
+    case 'ZERO_TURN': c.w = side * 0.6; break;
+  }
+  return c;
+}
+function stepRobot(dt) {
+  const loaded = trayOnRobot();
+  let vlim = loaded ? SE.travel_speed : 1.0, wlim = loaded ? SE.yaw_speed_loaded : 1.0;
+  if ((S.liftTop - liftTopMin) / (liftTopMax - liftTopMin) > P.safety.drive_lift_limit_ratio) { vlim = Math.min(vlim, P.safety.raised_speed_limit); wlim = 0.3; }
+  const c = { ...S.cmd }, sp = Math.hypot(c.vx, c.vy);
+  if (sp > vlim) { c.vx *= vlim / sp; c.vy *= vlim / sp; }
+  c.w = Math.max(-wlim, Math.min(wlim, c.w));
+  const wantMove = Math.hypot(c.vx, c.vy) + Math.abs(c.w) > 1e-4;
+  if (wantMove) {   // 주행 인터록
+    let why = '';
+    if (S.E > 0.001) why = '익스텐션이 나와 있음';
+    else if (Math.abs(S.rotVel) > 0.5 || S.rot !== S.rotTarget) why = '회전 중';
+    else if (loaded && !trayClamped()) why = '트레이 미고정(립 세움 + 펜스 고정 필요)';
+    if (why) { c.vx = c.vy = c.w = 0; if (S.manual) warn('주행 인터록: ' + why); }
+  }
+  const tg = wheelTargets(Math.hypot(c.vx, c.vy) + Math.abs(c.w) > 1e-4 ? c : { vx: S.vx, vy: S.vy, w: S.w });
+  let maxErr = 0;
+  R.wheels.forEach((wh, i) => { const e = tg[i].ang - wh.ang; maxErr = Math.max(maxErr, Math.abs(e)); wh.ang += Math.sign(e) * Math.min(Math.abs(e), 240 * D2R * dt); });
+  if (maxErr > 8 * D2R) { c.vx = c.vy = c.w = 0; }
+  const a = loaded ? SE.travel_accel : RV.accel, aw = loaded ? SE.yaw_accel_loaded : RV.yaw_accel;
+  const nvx = S.vx + Math.sign(c.vx - S.vx) * Math.min(Math.abs(c.vx - S.vx), a * dt);
+  const nvy = S.vy + Math.sign(c.vy - S.vy) * Math.min(Math.abs(c.vy - S.vy), a * dt);
+  const nw = S.w + Math.sign(c.w - S.w) * Math.min(Math.abs(c.w - S.w), aw * dt);
+  S.wdot = (nw - S.w) / dt;
+  S.ax = (nvx - S.vx) / dt - nw * nvy; S.ay = (nvy - S.vy) / dt + nw * nvx;
+  S.vx = nvx; S.vy = nvy; S.w = nw;
+  const cs = Math.cos(S.psi), sn = Math.sin(S.psi);
+  S.x += (cs * S.vx - sn * S.vy) * dt; S.y += (sn * S.vx + cs * S.vy) * dt; S.psi += S.w * dt;
+  const real = wheelTargets({ vx: S.vx, vy: S.vy, w: S.w });
+  R.wheels.forEach((wh, i) => { wh.spin.rotation.z -= (Math.hypot(S.vx, S.vy) + Math.abs(S.w) > 1e-4 ? real[i].sp : 0) * dt / WR; });
+  // 트레이 위치의 가속도(회전부 + 구심) → 국물 기울기
+  const rc = Math.hypot(trayFront, TW / 2), w = (S.rotVel || 0) * D2R, al = (S.rotAcc || 0) * D2R;
+  const wt = w + S.w, at = al + S.wdot;                                 // 모듈 회전 + 차체 요 회전 (같은 축으로 근사)
+  const ta = Math.hypot(S.ax, S.ay) + Math.hypot(at * rc, wt * wt * rc);   // 주행 + 회전(트레이 앞 모서리) 가속
+  const sl = trayOnRobot() ? Math.atan(ta / G) / D2R : 0;                         // 트레이 적재 시에만 의미
+  S.slosh = S.slosh + (sl - S.slosh) * Math.min(1, dt * 4);
+}
+function axis(pos, vel, target, vmax, acc, dt) {
+  const e = target - pos, want = Math.sign(e) * Math.min(vmax, Math.sqrt(2 * acc * Math.abs(e)) * 0.98);
+  vel += Math.sign(want - vel) * Math.min(Math.abs(want - vel), acc * dt);
+  if (Math.abs(e) < 2e-4 && Math.abs(vel) < 0.02) return [target, 0];
+  return [pos + vel * dt, vel];
+}
+function stepActuators(dt) {
+  // 리프트
+  const e = S.liftTarget - S.liftTop, vz = Math.min(vzMax, vSliderMax / Math.tan(Math.max(S.theta, 1e-3)));
+  const dz = Math.sign(e) * Math.min(Math.abs(e), vz * dt);
+  S.liftTop += dz; S.liftRpm = Math.abs(dz / dt) * Math.tan(S.theta) / mm(LF.screw_lead) * 60 * LF.gear_ratio;
+  // 회전 (정지 + 익스텐션 후퇴 시에만)
+  const loaded = trayOnRobot(), vmax = loaded ? SE.rot_speed_loaded_dps : RT.max_speed_dps, acc = loaded ? SE.rot_accel_loaded_dps2 : RT.accel_dps2;
+  const rv0 = S.rotVel;
+  let er = S.rotTarget - S.rot, want = Math.sign(er) * Math.min(vmax, Math.sqrt(2 * acc * Math.abs(er)) * 0.95);
+  if (Math.abs(er) > 0.05 && (!isStopped() || S.E > 0.001)) { warn(S.E > 0.001 ? '회전 인터록: 익스텐션 후퇴 후 회전' : '회전 인터록: 차량 정지 상태에서만'); want = 0; if (S.manual && Math.abs(S.rotVel) < 1e-6) { S.rotTarget = S.rot; er = 0; } }
+  S.rotVel += Math.sign(want - S.rotVel) * Math.min(Math.abs(want - S.rotVel), acc * dt);
+  if (Math.abs(er) < 0.02 && Math.abs(S.rotVel) < 2) { S.rot = S.rotTarget; S.rotVel = 0; } else S.rot += S.rotVel * dt;
+  S.rotAcc = (S.rotVel - rv0) / dt;
+  // 익스텐션 (정지 중에만)
+  const slow = S.ETarget > S.E && S.ETarget - S.E <= mm(EXT.final_slow_mm) + 1e-4;     // 테이블 쪽 마지막 30 mm 저속 (끼임 방지)
+  if (isStopped()) [S.E, S.Ev] = axis(S.E, S.Ev, S.ETarget, slow ? EXT.final_slow_speed : EXT.speed, EXT.accel, dt);
+  else if (Math.abs(S.ETarget - S.E) > 1e-4) { warn('익스텐션 인터록: 차량 정지 상태에서만'); if (S.manual && S.Ev === 0) S.ETarget = S.E; }
+  // 립 (서보 90°/0.5 s)
+  S.lip += Math.sign(S.lipTarget - S.lip) * Math.min(Math.abs(S.lipTarget - S.lip), 180 * dt);
+  // 푸셔 펜스: 립·트레이·테이블 조건으로 이동 한계
+  let fmax = fenceMax;
+  if (S.lip < 89.5) fmax = trayOnRobot() ? trayFront - TL : trayFront - 0.001;      // 세운 립 앞까지만
+  if (trayOnRobot() && S.lip >= 89.5) {
+    const tg = alignedTable();
+    if (!tg || !tg.ok) { const lim = trayFront - TL; if (S.fenceTarget > lim + 1e-4) { if (S.manual) S.fenceTarget = lim; warn(tg ? `밀기 금지: 테이블 정렬 불일치 (높이차 ${tg.dh.toFixed(0)} mm, 모서리 ${tg.edgeErr.toFixed(0)} mm)` : '밀기 금지: 변위센서 테이블 미감지 (낙하 방지)'); } fmax = Math.min(fmax, lim); }
+  }
+  const ft = Math.min(S.fenceTarget, fmax);
+  [S.fence, S.fv] = axis(S.fence, S.fv, ft, PU.speed, PU.accel, dt);
+  if (S.fence > fmax + 1e-4) { S.fence = fmax; S.fv = 0; }
+  // 트레이: 펜스가 밀면 이동, 다 넘어가면 테이블로
+  const T = S.tray;
+  if (T && T.where === 'robot') {
+    if (T.drop > 0) T.drop = Math.max(0, T.drop - dt * 0.35);
+    T.x = Math.max(T.x, S.fence + TL / 2);
+    if (S.lip < 89.5) T.x = Math.min(T.x, trayFront - TL / 2);
+    const tg = alignedTable();
+    if (tg && tg.ok && T.x - TL / 2 + S.E >= tg.d + 0.005 && S.fv === 0) transferToTable(tg.t);   // 뒷면이 테이블 안 + 펜스 정지
+    else if (T.x > lipEnd && !(tg && tg.ok)) { warn('트레이 낙하! (테이블 미정렬)'); R.deck.remove(T.mesh); S.tray = null; }
+  }
+}
+function transferToTable(t) {
+  const T = S.tray; T.mesh.updateMatrixWorld();
+  scene.attach(T.mesh);
+  T.mesh.position.y = t.h + 0.0005;
+  const e = new THREE.Euler().setFromQuaternion(T.mesh.quaternion, 'YXZ'); T.mesh.rotation.set(0, e.y, 0);
+  T.where = 'table'; T.table = t; T.t = 0; t.trays.push(T); S.tray = null; S.served++;
+  if (S.cycleStart != null) S.lastCycle = S.simT - S.cycleStart;
+  const lab = textSprite(`${t.id} 서빙 완료 ✓`, '#15803d', 'rgba(255,255,255,0.9)', 0.7); lab.position.set(T.mesh.position.x, t.h + 0.5, T.mesh.position.z); scene.add(lab);
+  setTimeout(() => scene.remove(lab), 2500);
+}
+function stepTableTrays(dt) {
+  for (const t of TABLES) for (const tr of t.trays) {
+    if (!tr.mesh.visible) continue;
+    tr.t += dt; if (tr.t > 90) { tr.mesh.visible = false; scene.remove(tr.mesh); }
+  }
+  for (const t of TABLES) t.trays = t.trays.filter(tr => tr.mesh.visible);
+}
+function loadTray() {
+  if (S.tray) { warn('이미 트레이가 있습니다'); return false; }
+  if (S.fence > fenceHome + 0.003 || S.lip > 0.5) { warn('적재 조건: 펜스 후퇴 + 립 세움'); return false; }
+  const T = makeTray(); T.x = (fenceHome + trayFront) / 2; T.drop = 0.25; R.deck.add(T.mesh); S.tray = T; return true;
+}
+function applyPose() {
+  R.root.position.set(S.x, 0, -S.y); R.root.rotation.y = S.psi;
+  R.wheels.forEach(wh => { wh.steer.rotation.y = wh.ang; });
+  const h = S.liftTop - liftBase, th = Math.asin(Math.max(0, Math.min(1, h / armL)));
+  const c = armL * Math.cos(th), mx = XF + c / 2, mz = zPivB + h / 2;
+  R.armA.position.set(mx, mz, 0); R.armA.rotation.z = th; R.armB.position.set(mx, mz, 0); R.armB.rotation.z = -th;
+  R.slider.position.set(XF + c, zPivB, 0); S.theta = th;
+  R.top.position.y = S.liftTop; R.rot.rotation.y = S.rot * D2R; if (R.pinion) R.pinion.rotation.z = -S.rot * D2R * P.rotation.ring_z / P.rotation.pinion_z;
+  R.deck.position.x = S.E; R.pusher.position.x = S.fence - fOff; R.lip.rotation.z = -S.lip * D2R;
+  if (S.tray && S.tray.where === 'robot') {
+    const T = S.tray; T.mesh.position.set(T.x, serveRel + T.drop - (T.x > lipEnd ? 0.002 : 0), 0);
+  }
+  R.bellows.scale.y = S.liftTop - deckZ; R.bellows.position.y = (S.liftTop + deckZ) / 2;
+}
+
+// ================================================================ 미션
+const TASK = {
+  move: (x, y, v, mode, label) => ({ label, mode, update() {
+    const ex = x - S.x, ey = y - S.y, d = Math.hypot(ex, ey);
+    if (d < 0.0015) { S.cmd = { vx: 0, vy: 0, w: 0 }; if (isStopped()) { S.x = x; S.y = y; return true; } return false; }
+    const cs = Math.cos(S.psi), sn = Math.sin(S.psi), bx = cs * ex + sn * ey, by = -sn * ex + cs * ey;
+    const a = trayOnRobot() ? SE.travel_accel : RV.accel, sp = Math.min(v, Math.sqrt(2 * a * d) * 0.9 + 0.01);
+    S.cmd = { vx: bx / d * sp, vy: by / d * sp, w: 0 }; return false; } }),
+  lift: (zServe, label) => ({ label, start() { S.liftTarget = clampLift(zServe - serveRel); }, update() { return Math.abs(S.liftTop - S.liftTarget) < 1e-5; } }),
+  rotate: (deg, label) => ({ label, start() { S.rotTarget = deg; }, update() { return S.rot === S.rotTarget; } }),
+  wait: (t, label) => ({ label, t0: 0, update(dt) { this.t0 += dt; return this.t0 >= t; } }),
+  call: (fn, label) => ({ label, update() { fn(); return true; } }),
+  ext: (fn, label) => ({ label, start() { S.ETarget = Math.max(0, Math.min(Emax, fn())); }, update() { return Math.abs(S.E - S.ETarget) < 1e-5 && S.Ev === 0; } }),
+  fence: (x, label) => ({ label, start() { S.fenceTarget = x; }, update() { return Math.abs(S.fence - Math.min(x, fenceMax)) < 1e-4 && S.fv === 0; } }),
+  lip: (deg, label) => ({ label, start() { S.lipTarget = deg; }, update() { return S.lip === deg; } }),
+  load: label => ({ label, t0: 0, update(dt) { if (!S.tray) loadTray(); this.t0 += dt; return S.tray && S.tray.drop === 0 && this.t0 > 1.2; } }),
+  check: (t, label) => ({ label, t0: 0, update(dt) { if (!zoneClear(t)) { warn(`${t.id} 배치 영역에 기존 트레이 — 치울 때까지 대기`); this.t0 = 0; return false; }
+    const tg = alignedTable(); if (!tg || tg.t !== t || !tg.okH || !tg.okA) { warn('변위센서: 높이·각도 정렬 미달 — 재보정 대기'); this.t0 = 0; return false; }
+    this.t0 += dt; return this.t0 > 1.0; } }),
+  turn: (psi, label) => ({ label, mode: 'ZERO_TURN', update() {
+    let e = psi - S.psi; e = Math.atan2(Math.sin(e), Math.cos(e));
+    if (Math.abs(e) < 0.002) { S.cmd = { vx: 0, vy: 0, w: 0 }; if (isStopped()) { S.psi = psi; return true; } return false; }
+    S.cmd = { vx: 0, vy: 0, w: Math.sign(e) * Math.min(SE.yaw_speed_loaded, Math.sqrt(2 * SE.yaw_accel_loaded * Math.abs(e)) * 0.85 + 0.01) }; return false; } }),
+  push: (t, label) => ({ label, start() { S.fenceTarget = fenceFinal; }, update() { return !S.tray && Math.abs(S.fence - fenceFinal) < 1e-4 && S.fv === 0; } }),
+};
+function nextTable() {
+  if (S.queue.length) return S.queue.shift();
+  const t = TABLES[S.rr % TABLES.length]; S.rr++; return t;
+}
+function buildMission() {
+  const t = nextTable(), s = t.side, yServe = t.edgeY - s * (RV.body_width / 2 + SE.side_clear) / 1000;
+  const yHead = t.edgeY - s * (RV.body_length / 2 + SE.head_clear) / 1000, ap = $('approach').value;
+  const head = ap === 'head' || (ap === 'alt' && S.missionN % 2 === 1); S.missionN++;
+  const approach = head ? [
+    TASK.move(t.tx, 0, SE.travel_speed, 'FRONT_2WS', `통로 주행 → ${t.id} (≤0.6 m/s, 0.3 m/s²)`),
+    TASK.turn(s * Math.PI / 2, `제자리회전 → ${t.id} 정면 (차체 포락 r${CALC.head_on.body_sweep_r_mm} < 통로 반폭 ${CALC.head_on.aisle_half_mm})`),
+    TASK.move(t.tx, yHead, 0.2, 'FRONT_2WS', `정면 전진 → ${t.id} 모서리 ${SE.head_clear} mm 앞`),
+  ] : [
+    TASK.rotate(s * 90, `회전 모듈 ${s > 0 ? '+' : '-'}90° (테이블 쪽, 통로 중앙에서)`),
+    TASK.move(t.tx, 0, SE.travel_speed, 'FRONT_2WS', `통로 주행 → ${t.id} (≤0.6 m/s, 0.3 m/s²)`),
+    TASK.move(t.tx, yServe, 0.2, 'CRAB', `크랩 접근 → ${t.id} 모서리 ${SE.side_clear} mm 앞`),
+  ];
+  const leave = head ? [
+    TASK.move(t.tx, 0, 0.3, 'FRONT_2WS', '후진 → 통로 중앙'),
+    TASK.turn(0, '제자리회전 → 헤딩 0°'),
+  ] : [
+    TASK.move(t.tx, 0, 0.3, 'CRAB', '크랩 → 통로 중앙'),
+    TASK.rotate(0, '회전 모듈 0° 복귀'),
+  ];
+  const away = Math.hypot(S.x - PICK.x, S.y - PICK.y) > 0.02 || Math.abs(Math.atan2(Math.sin(S.psi), Math.cos(S.psi))) > 0.01;
+  const recover = away ? [TASK.fence(S.tray ? fenceCarry : fenceHome, '복귀 준비: 펜스'), TASK.ext(() => 0, '복귀 준비: 익스텐션 후퇴'), TASK.lip(0, '복귀 준비: 립 세움'),
+    TASK.lift(0, '복귀 준비: 리프트 최저'), TASK.move(S.x, 0, 0.3, 'CRAB', '통로 중앙으로'), TASK.rotate(0, '회전 모듈 0°'), TASK.turn(0, '헤딩 0°'),
+    TASK.move(PICK.x, PICK.y, 0.6, 'FRONT_2WS', '주방 패스로 이동')] : [];
+  return [...recover,
+    TASK.call(() => { S.cycleStart = S.simT; S.approachNow = head ? '정면' : '측면'; }, `주문 ${t.id} 접수 (${head ? '정면' : '측면'} 접근)`),
+    TASK.lip(0, '립 세움'),
+    TASK.fence(fenceHome, '펜스 후퇴 (적재 공간 확보)'),
+    TASK.lift(mm(SE.load_height), '트레이면 → 패스 높이 900'),
+    TASK.load('주방 직원 트레이 적재 (카메라: 그릇 확인)'),
+    TASK.fence(fenceCarry, '펜스 전진 → 트레이 고정 (립과 펜스 사이)'),
+    TASK.lift(0, '리프트 최저 (주행 자세)'),
+    ...approach,
+    TASK.lift(t.h + mm(SE.deck_above_table), `트레이면 → 테이블 ${Math.round(t.h * 1000)} + 3 mm`),
+    TASK.check(t, '카메라·변위센서: 배치 영역·높이 확인'),
+    TASK.lip(90, '립 눕힘 (브리지)'),
+    TASK.ext(() => { const tg = alignedTable(); return tg ? tg.d - edgeLocal : 0; }, '익스텐션 전진 (변위센서 모서리 검출)'),
+    TASK.push(t, '푸셔: 트레이를 테이블로 밀기'),
+    TASK.fence(fenceHome, '펜스 후퇴'),
+    TASK.ext(() => 0, '익스텐션 후퇴'),
+    TASK.lip(0, '립 세움'),
+    TASK.lift(0, '리프트 최저'),
+    ...leave,
+    TASK.move(PICK.x, PICK.y, 0.8, 'FRONT_2WS', '복귀 → 주방 패스'),
+  ];
+}
+function startMission() { S.manual = false; S.mission = { tasks: buildMission(), i: 0 }; setModeUI(); }
+function stopMission() { S.mission = null; S.manual = true; S.cmd = { vx: 0, vy: 0, w: 0 }; setModeUI(); }
+function resetAll() {
+  stopMission();
+  if (S.tray) { S.tray.mesh.parent.remove(S.tray.mesh); S.tray = null; }
+  for (const t of TABLES) { for (const tr of t.trays) scene.remove(tr.mesh); t.trays = []; }
+  Object.assign(S, { missionN: 0, approachNow: '—', served: 0, lastCycle: null, x: PICK.x, y: PICK.y, psi: 0, vx: 0, vy: 0, w: 0, liftTop: liftTopMin, liftTarget: liftTopMin, rot: 0, rotTarget: 0, rotVel: 0,
+    E: 0, Ev: 0, ETarget: 0, fence: fenceCarry, fv: 0, fenceTarget: fenceCarry, lip: 0, lipTarget: 0, mode: 'FRONT_2WS', queue: [], rr: 0 });
+  R.wheels.forEach(w => w.ang = 0); setModeUI();
+}
+function stepMission(dt) {
+  const M = S.mission; if (!M) return;
+  const t = M.tasks[M.i];
+  if (!t) { if ($('mLoop').checked || S.queue.length) S.mission = { tasks: buildMission(), i: 0 }; else stopMission(); return; }
+  if (!t.started) { t.started = true; t.start?.(); if (t.mode) S.mode = t.mode; setModeUI(); }
+  if (t.update(dt)) M.i++;
+}
+
+// ================================================================ UI
+const $ = id => document.getElementById(id);
+const modesEl = $('modes');
+MODES.forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.mode = k; b.onclick = () => {
+  if (!S.manual) { warn('자동 서빙 중: 수동 조작을 누르세요'); return; }
+  if (!isStopped()) { warn('모드 전환은 정지 상태에서만'); return; }
+  S.mode = k; S.delta = 0; setModeUI(); }; modesEl.appendChild(b); });
+function setModeUI() { modesEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode)); }
+setModeUI();
+TABLES.forEach(t => { const b = document.createElement('button'); b.textContent = `${t.id} 주문`; b.onclick = () => { S.queue.push(t); warn(`${t.id} 주문 추가 (대기 ${S.queue.length})`); if (!S.mission) { resetLeaveTables(); startMission(); } }; $('orders').appendChild(b); });
+function resetLeaveTables() { if (S.tray && S.tray.where === 'robot') { R.deck.remove(S.tray.mesh); S.tray = null; } }
+$('mStart').onclick = () => { resetAll(); startMission(); };
+$('mStop').onclick = stopMission;
+$('mReset').onclick = resetAll;
+$('tScale').onchange = e => S.timeScale = +e.target.value;
+const manualOnly = fn => (...a) => { if (!S.manual) { warn('자동 서빙 중: 수동 조작을 누르세요'); return; } fn(...a); };
+const [sz0, sz1] = CALC.geometry.serve_z;
+$('lift').min = Math.ceil(sz0); $('lift').max = Math.floor(sz1);
+$('lift').oninput = manualOnly(e => S.liftTarget = clampLift(mm(+e.target.value) - serveRel));
+document.querySelectorAll('[data-lift]').forEach(b => b.onclick = manualOnly(() => { const v = b.dataset.lift; S.liftTarget = v === 'min' ? liftTopMin : clampLift(mm(+v) - serveRel); }));
+$('rot').oninput = manualOnly(e => S.rotTarget = +e.target.value);
+document.querySelectorAll('[data-rot]').forEach(b => b.onclick = manualOnly(() => S.rotTarget = +b.dataset.rot));
+$('ext').max = EXT.stroke; $('ext').value = 0;
+$('ext').oninput = manualOnly(e => S.ETarget = mm(+e.target.value));
+$('fence').min = GEOM.FENCE_HOME; $('fence').max = GEOM.FENCE_MAX;
+$('fence').oninput = manualOnly(e => S.fenceTarget = mm(+e.target.value));
+$('lipBtn').onclick = manualOnly(() => S.lipTarget = S.lipTarget > 45 ? 0 : 90);
+$('fHome').onclick = manualOnly(() => S.fenceTarget = fenceHome);
+$('fClamp').onclick = manualOnly(() => S.fenceTarget = fenceCarry);
+$('loadBtn').onclick = manualOnly(() => loadTray());
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+  const v = b.dataset.view;
+  if (v === 'follow') { S.follow = !S.follow; b.classList.toggle('on', S.follow); return; }
+  S.follow = false; $('vFollow').classList.remove('on');
+  if (v === 'close') { const t = new THREE.Vector3(S.x, 0.85, -S.y); controls.target.copy(t); camera.position.copy(t).add(new THREE.Vector3(1.4, 0.8, 1.5)); return; }
+  const V = { iso: [[2.5, 7.0, 8.5], [0, 0.6, 0]], top: [[0, 15, 0.01], [0, 0, 0]], side: [[0, 1.5, 8.5], [0, 0.8, 0]] }[v];
+  camera.position.set(...V[0]); controls.target.set(...V[1]); });
+camera.position.set(2.5, 7.0, 8.5); controls.target.set(0, 0.6, 0);
+$('showFov').onchange = e => R.fov.visible = e.target.checked;
+$('showEdges').onchange = e => Q.setEdges(e.target.checked);
+$('showSweep').onchange = e => R.sweep.visible = e.target.checked;
+$('showBellows').onchange = e => R.bellows.visible = e.target.checked;
+$('showPeople').onchange = e => people.visible = e.target.checked;
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ('wasd'.includes(k) && k.length === 1) { keys[k] = true; if (S.manual) e.preventDefault(); } });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+$('checks').innerHTML = CALC.checks.map(c => `<tr><td>${c.item}</td><td><span class="tag ${c.ok ? 'ok' : 'ng'}">${c.ok ? 'OK' : 'NG'}</span> ${c.value}</td></tr>`).join('');
+const g = CALC.geometry, ex = CALC.extension, pu = CALC.pusher, tr = CALC.tray, cm = CALC.camera, st = CALC.stability;
+$('spec').innerHTML = [
+  ['트레이면 높이', `${Math.round(sz0)} ~ ${Math.round(sz1)} mm (테이블 ${Math.round(g.table_range_ok[0])}~${Math.round(g.table_range_ok[1])})`],
+  ['페이로드', `트레이 ${TRY.width_y}×${TRY.length_x} 1장, ≤ ${TRY.max_mass} kg, 음식 높이 ≤ ${TRY.food_h_max}`],
+  ['익스텐션', `${EXT.stroke} mm, 측면 ${g.side.E_mm} / 정면 ${g.head.E_mm} mm 사용, 노즈 처짐 ${ex.nose_sag_mm} mm`],
+  ['푸셔', `스트로크 ${pu.stroke_mm}, 필요 ${pu.F_need_table_N} N / 제한 ${pu.force_limit_N} N, 밀기 ${pu.t_push_s} s`],
+  ['립', '세움 = 주행 리테이너 / 눕힘 = 브리지 (테이블과 5 mm)'],
+  ['트레이 → 테이블', `덱 = 테이블 + ${SE.deck_above_table} mm, 기울기 ${tr.transfer_tilt_deg}°, 테이블 안 ${pu.tray_inside_table_mm} mm`],
+  ['주행 (트레이 적재)', `≤ ${SE.travel_speed} m/s, ≤ ${SE.travel_accel} m/s² → 국물 기울기 ${tr.slosh_tilt_travel_deg}°`],
+  ['카메라 시야 (덱면 X)', `${cm.x_range_deck_mm[0]} ~ ${cm.x_range_deck_mm[1]} mm (배치영역 ${cm.placement_far_need_mm}까지)`],
+  ['정면 접근', `차체 ±90° 제자리회전(통로 여유 ${CALC.head_on.turn_clear_mm} mm, 국물 ${CALC.head_on.yaw_slosh_deg}°) → 익스텐션 ${CALC.head_on.E_mm} mm`],
+  ['회전 포락', `r${CALC.rotation.sweep_r} (+50 여유) → 통로 중앙에서 회전 (테이블 끝까지 ${AISLE * 1000} mm), 테이블 옆 회전 금지`],
+  ['상부 질량 (CAD)', `${CALC.deck_load.upper_kg} kg + 트레이 ${TRY.max_mass} kg`],
+  ['전고', `${Math.round(g.overall_height[0])} / ${Math.round(g.overall_height[1])} mm`],
+  ['전도 최소', `${Math.min(...st.map(s => s.sf_estop))}배 (비상정지 대비)`],
+  ['평균 전력', `${CALC.power.P_avg_W} W → 운용 약 ${CALC.power.hours_on_battery_EST} h (EST)`],
+].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+
+// ================================================================ 무게중심
+function computeCG() {
+  const th = S.theta, c = armL * Math.cos(th), h = armL * Math.sin(th), mx = XF + c / 2, mz = zPivB + h / 2, lt = S.liftTop, phi = S.rot * D2R;
+  const rxy = (x, y) => [x * Math.cos(phi) - y * Math.sin(phi), x * Math.sin(phi) + y * Math.cos(phi)];
+  const L = k => MASS[k].cg_local.map(mm), it = [];
+  it.push([MASS.rover_body.mass, ...L('rover_body')], [MASS.lift_fixed.mass, ...L('lift_fixed')]);
+  const sl = L('slider'); it.push([MASS.slider.mass, XF + c + sl[0], sl[1], zPivB + sl[2]]);
+  for (const [k, sg] of [['armA', 1], ['armB', -1]]) { const a = L(k); it.push([MASS[k].mass, mx + a[0] * Math.cos(th), a[1], mz + sg * a[0] * Math.sin(th)]); }
+  const tf = L('top_fixed'); it.push([MASS.top_fixed.mass, tf[0], tf[1], lt + tf[2]]);
+  for (const [k, dx, dz] of [['r_rot', 0, 0], ['r_deck', S.E, 0], ['r_pusher', S.E + S.fence - fOff, 0], ['r_lip', S.E + lipX, lipZ]]) {
+    const q = L(k), [x, y] = rxy(q[0] + dx, q[1]); it.push([MASS[k].mass, x, y, lt + q[2] + dz]); }
+  it.push([MASS.cover.mass, 0, 0, (deckZ + lt) / 2]);
+  if (trayOnRobot()) { const [x, y] = rxy(S.tray.x + S.E, 0); it.push([TRY.max_mass, x, y, lt + serveRel + 0.06]); }
+  let M = 0, x = 0, y = 0, z = 0; for (const [m, a, b, cc] of it) { M += m; x += m * a; y += m * b; z += m * cc; }
+  return { M, x: x / M, y: y / M, z: z / M };
+}
+const stabCv = $('stab'), sx = stabCv.getContext('2d');
+function drawStab() {
+  const cg = computeCG(), zx = cg.x - S.ax * cg.z / G, zy = cg.y - S.ay * cg.z / G;
+  const W = stabCv.width, H = stabCv.height, sc = 300, cx = W / 2 - 40, cy = H / 2, toPx = (x, y) => [cx - y * sc, cy - x * sc];
+  sx.clearRect(0, 0, W, H);
+  const [x0, y0] = toPx(WB / 2, TRK / 2), [x1, y1] = toPx(-WB / 2, -TRK / 2);
+  sx.fillStyle = '#eef7ee'; sx.fillRect(x0, y0, x1 - x0, y1 - y0); sx.strokeStyle = '#94a3b8'; sx.lineWidth = 2; sx.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  sx.fillStyle = '#334155'; for (const w of R.wheels) { const [px, py] = toPx(w.x, w.y); sx.fillRect(px - 8, py - 14, 16, 28); }
+  sx.strokeStyle = '#64748b'; sx.lineWidth = 1; sx.strokeRect(...toPx(mm(RV.body_length) / 2, mm(RV.body_width) / 2), mm(RV.body_width) * sc, mm(RV.body_length) * sc);
+  sx.fillStyle = '#64748b'; sx.font = '20px sans-serif'; sx.fillText('▲ 전방', cx - 30, 22);
+  const [gx, gy] = toPx(cg.x, cg.y), [px, py] = toPx(zx, zy);
+  sx.fillStyle = '#2563eb'; sx.beginPath(); sx.arc(gx, gy, 9, 0, 7); sx.fill();
+  sx.strokeStyle = '#dc2626'; sx.lineWidth = 3; sx.beginPath(); sx.moveTo(gx, gy); sx.lineTo(px, py); sx.stroke();
+  sx.fillStyle = '#dc2626'; sx.beginPath(); sx.arc(px, py, 7, 0, 7); sx.fill();
+  const margin = Math.min(WB / 2 - Math.abs(zx), TRK / 2 - Math.abs(zy));
+  const ax = G * (WB / 2 - Math.abs(cg.x)) / cg.z, ay = G * (TRK / 2 - Math.abs(cg.y)) / cg.z, tx = W - 150;
+  sx.fillStyle = '#1d232a'; sx.font = 'bold 20px sans-serif'; sx.fillText(`총 ${cg.M.toFixed(0)} kg`, tx, 40); sx.fillText(`CG z ${(cg.z * 1000).toFixed(0)}`, tx, 70);
+  sx.font = '18px sans-serif'; sx.fillText(`CG x ${(cg.x * 1000).toFixed(0)}`, tx, 100); sx.fillText(`CG y ${(cg.y * 1000).toFixed(0)}`, tx, 125);
+  sx.fillStyle = '#2563eb'; sx.fillText('● CG', tx, 175); sx.fillStyle = '#dc2626'; sx.fillText('● ZMP', tx, 200);
+  sx.fillStyle = margin > 0.15 ? '#15803d' : margin > 0.05 ? '#b45309' : '#dc2626'; sx.font = 'bold 20px sans-serif'; sx.fillText(`여유 ${(margin * 1000).toFixed(0)} mm`, tx, 240);
+  $('stabTxt').innerHTML = `전도 한계: 전후 <b>${ax.toFixed(2)}</b> / 좌우 <b>${ay.toFixed(2)}</b> m/s² · 비상정지 ${RV.estop_decel} 대비 ${(Math.min(ax, ay) / RV.estop_decel).toFixed(1)}배`;
+}
+
+// ================================================================ HUD / PIP
+const pipW = 368, pipH = Math.round(pipW / R.cam.aspect);
+$('pipWrap').style.width = pipW + 'px'; $('pipWrap').style.height = pipH + 'px';
+const ov = $('pipOv'); ov.width = pipW; ov.height = pipH; ov.style.width = pipW + 'px'; ov.style.height = pipH + 'px'; ov.style.position = 'absolute';
+const ox = ov.getContext('2d');
+function updateHUD() {
+  const M = S.mission, t = M && M.tasks[M.i];
+  $('hTask').textContent = S.manual ? '수동 조작' : (t ? `[${M.i + 1}/${M.tasks.length}] ${t.label}` : '완료');
+  const tg = alignedTable(), sloshOk = S.slosh <= SE.slosh_limit_deg;
+  const tof = tg ? `<div><span class="k">변위센서(${tg.t.id})</span> 높이차 ${tg.dh.toFixed(0)} mm · 모서리 ${tg.edgeErr >= 0 ? '+' : ''}${tg.edgeErr.toFixed(0)} mm · ${tg.angle.toFixed(1)}° ${tg.ok ? '<span class="tag ok">밀기 가능</span>' : '<span class="tag ng">정렬 필요</span>'}</div>` : '';
+  const trayTxt = S.tray ? (trayClamped() ? '고정됨' : S.tray.x > lipEnd ? '테이블로 이동 중' : '덱 위(미고정)') : '없음';
+  $('hBody').innerHTML = `
+    <div><span class="k">주행</span> <b>${MODE_NAME[S.mode]}</b> · ${Math.hypot(S.vx, S.vy).toFixed(2)} m/s · 가속 ${Math.hypot(S.ax, S.ay).toFixed(2)} m/s²</div>
+    <div><span class="k">국물 기울기</span> <b style="color:${sloshOk ? '#15803d' : '#c2410c'}">${S.slosh.toFixed(1)}°</b> / 한계 ${SE.slosh_limit_deg}°<div class="bar"><i style="width:${Math.min(100, S.slosh / SE.slosh_limit_deg * 100)}%;background:${sloshOk ? '#16a34a' : '#ea580c'}"></i></div></div>
+    <div><span class="k">리프트</span> 트레이면 <b>${Math.round(serveZ() * 1000)}</b> mm · θ ${(S.theta / D2R).toFixed(1)}° · 서보 ${Math.round(S.liftRpm)} rpm</div>
+    <div><span class="k">회전</span> <b>${S.rot.toFixed(1)}°</b> · <span class="k">익스텐션</span> ${Math.round(S.E * 1000)} mm</div>
+    <div><span class="k">펜스</span> ${Math.round(S.fence * 1000)} mm · <span class="k">립</span> ${S.lip < 1 ? '세움' : S.lip > 89 ? '눕힘' : '동작 중'}</div>
+    ${tof}
+    <div><span class="k">트레이</span> ${S.tray ? `#${S.tray.id} ` : ''}${trayTxt} · <span class="k">서빙 완료</span> ${S.served}${S.lastCycle ? ` · 사이클 ${S.lastCycle.toFixed(0)} s` : ''}</div>
+    <div><span class="k">접근</span> ${S.approachNow} · <span class="k">주문 대기</span> ${S.queue.map(q => q.id).join(', ') || '— (순환)'}</div>`;
+  $('warn').textContent = S.warnT > 0 ? '⚠ ' + S.warn : '';
+  if (!S.manual) { $('lift').value = Math.round(serveZ() * 1000); $('rot').value = Math.round(((S.rotTarget + 180) % 360) - 180); $('ext').value = Math.round(S.E * 1000); $('fence').value = Math.round(S.fence * 1000); }
+  $('liftV').textContent = Math.round(serveZ() * 1000) + ' mm'; $('rotV').textContent = S.rot.toFixed(0) + '°';
+  $('extV').textContent = Math.round(S.E * 1000) + ' mm'; $('fenceV').textContent = Math.round(S.fence * 1000) + ' mm';
+  $('lipBtn').classList.toggle('on', S.lipTarget > 45);
+}
+function drawPipOverlay() {
+  ox.clearRect(0, 0, pipW, pipH);
+  const proj = v => { const p = v.clone().project(R.cam); return [(p.x + 1) / 2 * pipW, (1 - p.y) / 2 * pipH, p.z]; };
+  const quad = (pts, col, w = 2, fill = null) => { const q = pts.map(proj); if (q.some(p => p[2] > 1)) return; ox.beginPath(); q.forEach(([x, y], i) => i ? ox.lineTo(x, y) : ox.moveTo(x, y)); ox.closePath();
+    if (fill) { ox.fillStyle = fill; ox.fill(); } ox.strokeStyle = col; ox.lineWidth = w; ox.stroke(); return q; };
+  // 덱 윤곽
+  const dk = [[-0.3, 0.26], [0.26, 0.26], [0.26, -0.26], [-0.3, -0.26]].map(([a, b]) => R.deck.localToWorld(new THREE.Vector3(a, serveRel, -b)));
+  ox.setLineDash([4, 4]); quad(dk, 'rgba(126,249,236,0.7)', 1); ox.setLineDash([]);
+  let info = '트레이 없음';
+  if (trayOnRobot()) {
+    const T = S.tray, q = quad([[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => T.mesh.localToWorld(new THREE.Vector3(a * TL / 2, TH, b * TW / 2))), trayClamped() ? '#22c55e' : '#f59e0b', 2.5);
+    if (q) { ox.fillStyle = trayClamped() ? '#22c55e' : '#f59e0b'; ox.font = 'bold 12px sans-serif'; ox.fillText(`TRAY #${T.id} ${trayClamped() ? '고정' : '이동'}`, Math.min(...q.map(p => p[0])) + 3, Math.max(12, Math.min(...q.map(p => p[1])) - 4)); }
+    info = `트레이 감지 · 그릇 위치 정상 · 넘침 없음\n국물 기울기 ${S.slosh.toFixed(1)}° · ${trayClamped() ? '주행 허가' : S.lip > 89 ? '서빙(밀기) 중' : '고정 대기'}`;
+  }
+  const tg = alignedTable();
+  if (tg) {   // 테이블 배치 영역 (모듈 X 방향, 모서리 안 30~390 mm)
+    const a = S.psi + S.rot * D2R, ax = Math.cos(a), ay = Math.sin(a), nx = -ay, ny = ax;
+    const p = (s, l) => new THREE.Vector3(S.x + ax * s + nx * l, tg.t.h + 0.002, -(S.y + ay * s + ny * l));
+    const s0 = tg.d + 0.03, s1 = tg.d + 0.03 + TL, clear = zoneClear(tg.t);
+    const q = quad([p(s0, TW / 2), p(s1, TW / 2), p(s1, -TW / 2), p(s0, -TW / 2)], clear ? '#22c55e' : '#ef4444', 2, clear ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.2)');
+    if (q) { ox.fillStyle = clear ? '#22c55e' : '#ef4444'; ox.font = 'bold 12px sans-serif'; ox.fillText(`${tg.t.id} 배치 영역 ${clear ? '비어 있음' : '점유'}`, Math.min(...q.map(v => v[0])) + 3, Math.max(...q.map(v => v[1])) + 14); }
+    info += `\n${tg.t.id} 높이차 ${tg.dh.toFixed(0)} mm · ${tg.ok ? '밀기 가능' : '정렬 필요'}`;
+  }
+  $('pipInfo').textContent = info;
+}
+
+// ================================================================ 루프
+let last = performance.now(), hudT = 0;
+function step(dt) {
+  S.simT += dt;
+  if (S.mission) stepMission(dt); else if (S.manual) S.cmd = manualCmd();
+  stepRobot(dt); stepActuators(dt); stepTableTrays(dt); applyPose();
+  if (S.warnT > 0) S.warnT -= dt / S.timeScale;
+}
+function frame(now) {
+  if (window.__paused) { last = now; requestAnimationFrame(frame); return; }
+  const real = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = real * S.timeScale, n = Math.max(1, Math.ceil(dt / 0.01));
+  for (let i = 0; i < n; i++) step(dt / n);
+  if (S.follow) { const tgt = new THREE.Vector3(S.x, 0.8, -S.y), d = tgt.clone().sub(controls.target); controls.target.add(d); camera.position.add(d); }
+  controls.update();
+  Q.follow(R.root.position);
+  renderer.setViewport(0, 0, innerWidth, innerHeight); renderer.setScissorTest(false); renderer.render(scene, camera);
+  R.root.updateMatrixWorld(true);
+  renderer.setScissorTest(true); renderer.setScissor(innerWidth - pipW - 14, 14, pipW, pipH); renderer.setViewport(innerWidth - pipW - 14, 14, pipW, pipH);
+  renderer.render(scene, R.cam); renderer.setScissorTest(false);
+  drawPipOverlay();
+  hudT += real; if (hudT > 0.1) { hudT = 0; updateHUD(); drawStab(); }
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+applyPose(); updateHUD(); drawStab();
+requestAnimationFrame(frame);
+window.__S = S; window.__R = R; window.__cam = camera; window.__ctl = controls; window.__T = TABLES; window.__align = alignedTable; window.__step = step; window.__renderer = renderer; window.__scene = scene; window.__Q = Q;  // 디버그·검증용
+</script>
+</body>
+</html>

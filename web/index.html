@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROVER-X 탑재형 AMR — 공장용 / 식당용 시뮬레이션</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px/1.4 "Pretendard", "Malgun Gothic", system-ui, sans-serif; background: #1d232a; }
+  #tabs { position: fixed; top: 0; left: 0; right: 0; height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 12px;
+          background: #1d232a; color: #cfd6dd; z-index: 5; box-shadow: 0 1px 4px #0006; }
+  #tabs .brand { white-space: nowrap; font-weight: 700; color: #fff; margin-right: 14px; letter-spacing: .02em; }
+  #tabs button { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 8px 8px 0 0; border: 1px solid #3a434d; border-bottom: none;
+                 background: #2a3138; color: #cfd6dd; cursor: pointer; height: 34px; margin-top: 6px; white-space: nowrap; flex: none; }
+  #tabs button:hover { background: #343c45; }
+  #tabs button.on { background: #f4f6f8; color: #1d232a; border-color: #f4f6f8; font-weight: 700; }
+  #tabs .note { margin-left: auto; font-size: 11.5px; color: #8b96a1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  @media (max-width: 900px) { #tabs .brand, #tabs .note { display: none; } }
+  iframe { position: fixed; top: 40px; left: 0; width: 100%; height: calc(100% - 40px); border: 0; display: none; background: #e6e9ed; }
+  iframe.on { display: block; }
+</style>
+</head>
+<body>
+<div id="tabs">
+  <span class="brand">ROVER-X 탑재형 AMR</span>
+  <button data-tab="factory">🏭 공장용 · 컨베이어 이송</button>
+  <button data-tab="restaurant">🍽 식당용 · 트레이 서빙</button>
+  <span class="note">하부(ROVER-X)·시저 리프트·회전 모듈 공통 / 상부 모듈만 교체 · ROVER-X 사양은 추정값</span>
+</div>
+<iframe id="f-factory" data-src="factory.html" title="공장용 시뮬레이션"></iframe>
+<iframe id="f-restaurant" data-src="restaurant.html" title="식당용 시뮬레이션"></iframe>
+<script>
+  // 탭 전환: 처음 열 때 로드, 숨긴 탭은 시뮬레이션 루프를 멈춤(window.__paused)
+  const frames = { factory: document.getElementById('f-factory'), restaurant: document.getElementById('f-restaurant') };
+  function show(tab) {
+    if (!frames[tab]) tab = 'factory';
+    for (const [k, f] of Object.entries(frames)) {
+      const on = k === tab;
+      if (on && !f.getAttribute('src')) f.src = f.dataset.src + '?t=' + Date.now();   // 캐시 방지(모델·코드 갱신 즉시 반영)
+      f.classList.toggle('on', on);
+      try { if (f.contentWindow) f.contentWindow.__paused = !on; } catch (e) { /* 다른 출처면 무시 */ }
+      if (on) f.focus();
+    }
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab);
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
+  for (const f of Object.values(frames)) f.addEventListener('load', () => { f.contentWindow.__paused = !f.classList.contains('on'); });
+  show(location.hash.slice(1) || 'factory');
+</script>
+</body>
+</html>

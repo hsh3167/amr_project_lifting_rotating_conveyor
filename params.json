@@ -1,0 +1,604 @@
+{
+ "_note": "단위 mm, kg, s. 로봇 좌표: X 전방, Y 좌측, Z 위, 원점 = 차체 중심 바닥(지면). rover 항목은 공개자료 부재로 추정(EST)한 값이며 클레빌 제공 데이터로 교체해야 함. 질량은 CAD(build_cad.py)가 부품별로 산출해 docs/mass_budget.json 에 기록하고 calc.py 가 그 값을 우선 사용한다.",
+ "revision": "C0.2 (Concept detail)",
+ "rover": {
+  "_source": "ROVER-X 추정 사양 (클레빌 홈페이지 사진 비례 + 보도자료 기능 기준)",
+  "body_length": 1000,
+  "body_width": 680,
+  "body_bottom_z": 130,
+  "deck_z": 400,
+  "deck_t": 30,
+  "wheel_diameter": 260,
+  "wheel_width": 80,
+  "wheelbase": 700,
+  "track": 600,
+  "wheel_arch_x": 340,
+  "wheel_arch_y": 180,
+  "mass": 140,
+  "cg_z": 230,
+  "payload_capacity": 300,
+  "max_speed": 2.0,
+  "factory_speed_limit": 1.2,
+  "accel": 0.5,
+  "estop_decel": 1.5,
+  "yaw_accel": 1.5,
+  "battery_V": 48,
+  "battery_Wh": 1920,
+  "battery": "48V 40Ah LiFePO4 (추정)",
+  "steer_max_deg": 90,
+  "modes": [
+   "FRONT_2WS",
+   "REAR_2WS",
+   "4WS",
+   "DIAGONAL",
+   "CRAB",
+   "ZERO_TURN"
+  ]
+ },
+ "lift": {
+  "type": "단단 시저(좌우 2열, 외측 A암·내측 B암), 수평 볼스크류가 B암 하단 슬라이더 구동",
+  "base_plate": [
+   760,
+   520,
+   15
+  ],
+  "top_plate": [
+   760,
+   520,
+   15
+  ],
+  "track_t": 5,
+  "roller_d": 50,
+  "roller_w": 18,
+  "arm_length": 700,
+  "arm_h": 50,
+  "arm_t": 16,
+  "arm_material": "S45C 평강 50x16 (양끝 R25 라운드)",
+  "armB_y": 175,
+  "armA_y": 199,
+  "rollerB_y": 155,
+  "rollerA_y": 221,
+  "x_fixed": -345,
+  "pin_d": 20,
+  "cross_d": 30,
+  "theta_min_deg": 10,
+  "theta_max_deg": 46,
+  "screw_d": 25,
+  "screw_root_d": 21,
+  "screw_lead": 10,
+  "screw_z": 478,
+  "screw_x0": -48,
+  "screw_x1": 365,
+  "screw_Ca_kN": 27.5,
+  "screw_spec": "MISUMI BSST2510 (전조 Ø25 리드10 C7, 스탠다드 너트, Ca 27.5 kN / C0a 76.3 kN), 고정-자유 지지, 축단 가공 추가",
+  "motor": "Kinco SMC80S-0075-30MBK-3DSU (48V 750W, 정격 2.39 / 피크 7.16 Nm, 3000 rpm, 24V 브레이크, 80□ L158) + 드라이브 FD134S (24–70 VDC)",
+  "motor_rated_Nm": 2.39,
+  "motor_peak_Nm": 7.16,
+  "motor_max_rpm": 3000,
+  "gear_ratio": 10,
+  "eta_gear": 0.92,
+  "eta_screw": 0.9,
+  "roller_friction": 1.05,
+  "dynamic_factor": 1.3,
+  "vertical_speed_max": 80,
+  "motor_len": 158,
+  "gearbox": "80□ 유성 1:10, 백래시 ≤ 15 arcmin — 후보 Apex Dynamics AB090-010 (모터 어댑터 80□ 확인)",
+  "support_unit": "대성정밀 BK20 (MISUMI 판매, 고정측 각형)"
+ },
+ "rotation": {
+  "type": "4점접촉 볼 선회베어링 JB/T 2300 011.20.250 (외치 m4 z86, 내륜 고정·외륜 회전) + 피니언, 슬립링 (360° 연속)",
+  "module": 4,
+  "ring_z": 86,
+  "pinion_z": 15,
+  "pinion_face": 30,
+  "pinion_dir_deg": -150,
+  "inner_ring": [
+   170,
+   249
+  ],
+  "outer_ring_id": 251,
+  "bearing_h": 60,
+  "ring_offset": 5,
+  "turntable_d": 400,
+  "turntable_t": 15,
+  "gearhead_ratio": 20,
+  "eta": 0.8,
+  "motor": "Kinco SMC60S-0020-30MBK-3DSU (48V 200W, 정격 0.64 Nm, 3000 rpm, 브레이크, 60□ L121) + 드라이브 FD124S급",
+  "motor_rated_Nm": 0.64,
+  "motor_max_rpm": 3000,
+  "max_speed_dps": 90,
+  "accel_dps2": 180,
+  "position_accuracy_deg": 0.1,
+  "start_friction_Nm": 10.0,
+  "slip_ring": "후보 Moflon ME2251 (Ø86, 관통 Ø25.4, 1000BASE-T 1ch + 전원·신호 링 10 A) — 전원 48V×2·24V×2 + CAN×2 + E-stop 2ch 회로 구성 확인",
+  "inner_ring_mass": 11.0,
+  "outer_ring_mass": 15.0,
+  "slewing_model": "JB/T 2300 011.20.250 (XZWD·LYC 등 표준품): 외경 330급/내경 170/높이 60, 외치 m4 z86 da352, 기어폭 40 — 질량은 형상 추정(카탈로그 확인)",
+  "motor_len": 121,
+  "gearhead": "60□ 직교 유성 1:20 — 후보 Apex Dynamics ABR060-020"
+ },
+ "conveyor": {
+  "type": "평벨트 컨베이어(슬라이더 베드), 드럼모터 단부구동, 측면 회전식 스토퍼",
+  "frame_length": 700,
+  "frame_width": 520,
+  "height": 100,
+  "bottom_t": 6,
+  "side_t": 10,
+  "belt_width": 440,
+  "belt_t": 2.5,
+  "belt_mass_kg_m2": 3.0,
+  "pulley_d": 80,
+  "pulley_x": 300,
+  "drum_length": 450,
+  "bed_t": 4,
+  "guide_inner_y": 232,
+  "guide_t": 8,
+  "guide_h": 40,
+  "guide_gap": 5,
+  "guide_flare": 35,
+  "speed": 0.3,
+  "accel": 0.5,
+  "mu_bed": 0.35,
+  "mu_drum": 0.35,
+  "motor": "48V BLDC 드럼모터 Ø80, 120W급 — 표준품 미확인(Interroll DM 0080은 AC). 대안: Interroll RollerDrive EC5000 48V 구동 롤러, 제조사 문의",
+  "motor_rated_W": 120,
+  "stopper_x": 325,
+  "stopper_y": 279,
+  "stopper_len": 110,
+  "stopper_z_above_belt": 47,
+  "stopper_actuator": "ROBOTIS DYNAMIXEL XH430-V350-R (24V, RS-485, 28.5×46.5×34) + 기계식 하드스톱",
+  "sensor_x": 285
+ },
+ "camera": {
+  "type": "Orbbec Gemini 335Le (깊이 FOV 90°×65°, 0.25 m~, GbE M12·IP67, 124×29×50 mm, 220 g)",
+  "height_above_belt": 680,
+  "mast_y": 295,
+  "hfov_deg": 90,
+  "vfov_deg": 65,
+  "min_range": 250,
+  "body": [
+   124,
+   29,
+   50
+  ],
+  "mass": 0.22,
+  "mount": {
+   "type": "문형 프레임(포털): 4040 포스트 2 + 4040 크로스빔(카메라 중앙 매달기) + 포스트별 전후 3030 대각 브레이스, 모서리 강판 거셋 t6 양면",
+   "post": "4040",
+   "beam": "4040",
+   "brace": "3030",
+   "brace_top_dz": 420,
+   "brace_foot_x": 220,
+   "_why": "기존 3030 외팔 L형(마스트+수평암)은 주행·정지 가감속에 흔들림 → 좌우는 문형 프레임, 전후는 삼각 브레이스로 지지"
+  },
+  "mount_common": {
+   "k_base_Nmm_rad": 200000000.0,
+   "k_joint_Nmm_rad": 50000000.0,
+   "bracket_kg": 0.15,
+   "cable_kg": 0.1,
+   "f_min_Hz": 30,
+   "estop_tilt_max_deg": 0.05,
+   "_basis": "가진원: 바닥 이음매·휠 5~15 Hz, 서보 위치루프 대역 ≤ 15 Hz → 1차 고유진동수 ≥ 30 Hz(2배 이격). 체결부 강성: 베이스 브래킷(강판 t20+거셋, M8×4) 2e8, 프로파일 거셋 체결 5e7 N·mm/rad (추정, 실측 권장)"
+  }
+ },
+ "payload": {
+  "_basis": "공장 일반 물류: 600×400 표준 토트/박스 1개 (높이 ≤ 320, 카메라 시야 조건)",
+  "max_mass": 50,
+  "max_length": 600,
+  "max_width": 400,
+  "max_height": 320,
+  "demo_box": [
+   600,
+   400,
+   280
+  ],
+  "demo_mass": 25
+ },
+ "stations": {
+  "A_height": 800,
+  "B_height": 1100,
+  "align_tol_height": 15,
+  "align_tol_lateral": 30,
+  "align_tol_angle_deg": 3,
+  "dock_gap": 30
+ },
+ "safety": {
+  "drive_lift_limit_ratio": 0.3,
+  "raised_speed_limit": 0.3,
+  "rotate_standoff": 120
+ },
+ "duty": {
+  "_basis": "2교대 연속 운용 가정",
+  "missions_per_hour": 30,
+  "lifts_per_mission": 2,
+  "hours_per_day": 16,
+  "days_per_year": 250,
+  "design_life_years": 5
+ },
+ "electrical": {
+  "bus_V": 48,
+  "aux_V": 24,
+  "dcdc": "Mean Well DDR-240C-24 (입력 33.6–67.2 VDC → 24V 10A, DIN) — 보유 DDR-240B-24는 입력 16.8–33.6 V라 48V 버스에 사용 불가",
+  "loads": [
+   {
+    "name": "리프트 서보 (구동 중)",
+    "bus": 48,
+    "P_peak": 750,
+    "P_avg_active": 160,
+    "duty_key": "lift"
+   },
+   {
+    "name": "회전 서보 (구동 중)",
+    "bus": 48,
+    "P_peak": 200,
+    "P_avg_active": 60,
+    "duty_key": "rot"
+   },
+   {
+    "name": "컨베이어 드럼모터 (구동 중)",
+    "bus": 48,
+    "P_peak": 120,
+    "P_avg_active": 50,
+    "duty_key": "conv"
+   },
+   {
+    "name": "서보 드라이브 2대 대기",
+    "bus": 48,
+    "P_peak": 16,
+    "P_avg_active": 16,
+    "duty_key": "always"
+   },
+   {
+    "name": "상부 컨트롤러 (소형 IPC)",
+    "bus": 24,
+    "P_peak": 45,
+    "P_avg_active": 25,
+    "duty_key": "always"
+   },
+   {
+    "name": "RGB-D 카메라 + PoE/GbE",
+    "bus": 24,
+    "P_peak": 8,
+    "P_avg_active": 5,
+    "duty_key": "always"
+   },
+   {
+    "name": "스토퍼 서보 4개",
+    "bus": 24,
+    "P_peak": 40,
+    "P_avg_active": 4,
+    "duty_key": "always"
+   },
+   {
+    "name": "센서·I/O·안전릴레이·경광등",
+    "bus": 24,
+    "P_peak": 15,
+    "P_avg_active": 10,
+    "duty_key": "always"
+   }
+  ],
+  "proximity_sensor": "Autonics PRD12-4DP (M12, 4 mm, PNP NO)"
+ },
+ "serving": {
+  "_note": "식당용 변형 (Rev R0.1): ROVER-X·시저 리프트·회전 모듈은 공장용과 동일, 컨베이어 대신 트레이 서빙 모듈. 모듈 좌표 = 회전 프레임(리프트 상판 윗면 원점), +X = 서빙 방향",
+  "revision": "R0.1 (식당용 서빙 컨셉 상세)",
+  "tray": {
+   "_basis": "표준 서빙 트레이 18\"×14\" (460×360), 논슬립 매트 상면 / PP 하면",
+   "length_x": 360,
+   "width_y": 460,
+   "rim_h": 25,
+   "wall_t": 8,
+   "tray_mass": 1.2,
+   "max_mass": 10.0,
+   "demo_mass": 4.5,
+   "food_h_max": 250,
+   "mu_deck": 0.2,
+   "mu_table": 0.4,
+   "mu_dish": 0.5
+  },
+  "base_plate": {
+   "x": [
+    -300,
+    260
+   ],
+   "y": 260,
+   "t": 8,
+   "spec": "A6061-T6 t8, 경량화 포켓 4개, 중앙 케이블 구멍 Ø40"
+  },
+  "ext_rail": {
+   "type": "HIWIN MGN15H (레일 MGNR15R) 2열",
+   "y": 200,
+   "x": [
+    -290,
+    250
+   ],
+   "rail_w": 15,
+   "rail_h": 10,
+   "block_len": 58.8,
+   "block_w": 32,
+   "block_H": 16,
+   "block_x": [
+    -270,
+    -150
+   ],
+   "C0_N": 9110,
+   "M_pitch_static_Nm": 57.8,
+   "C_N": 6370
+  },
+  "deck": {
+   "x": [
+    -300,
+    250
+   ],
+   "t": 8,
+   "nose_x": [
+    250,
+    260
+   ],
+   "strip_t": 3,
+   "strip_y": [
+    60,
+    170
+   ],
+   "strip_w": 30,
+   "spec": "A6061-T6 t8 + UHMW 슬라이드 스트립 t3 ×4, 노즈바 UHMW"
+  },
+  "extension": {
+   "stroke": 300,
+   "speed": 0.15,
+   "final_slow_mm": 30,
+   "final_slow_speed": 0.03,
+   "approach_force_N": 50,
+   "accel": 0.3,
+   "belt_y": -70,
+   "pulley_x": [
+    -280,
+    240
+   ],
+   "pulley_pd": 19.1,
+   "belt": "MISUMI 경제형 S3M 오픈엔드 타이밍벨트 폭9 + 경제형 S3M 타이밍풀리 20T (HTD3M 대체)",
+   "motor": "후보 Nanotec DB42M03 (24V 52W, 정격 약 0.125 Nm, 4000 rpm, Ø42) + GP42 유성 1:15급 (감속비·브레이크 조합 확인)",
+   "motor_rated_Nm": 0.125,
+   "motor_max_rpm": 4000,
+   "gear_ratio": 15,
+   "eta": 0.8
+  },
+  "pusher": {
+   "housing_x": [
+    -305,
+    263
+   ],
+   "housing_y": [
+    241,
+    281
+   ],
+   "housing_h": 30,
+   "carriage_len": 60,
+   "xc": [
+    -245,
+    203
+   ],
+   "fence_offset": 125,
+   "fence_half_w": 228,
+   "fence_z_above_serve": [
+    3,
+    35
+   ],
+   "beam_z_above_serve": [
+    35,
+    47
+   ],
+   "speed": 0.15,
+   "accel": 0.3,
+   "module": "슬림 벨트구동 리니어 모듈 폭40×H30, 리드 60 mm/rev, 스트로크 450, 모터 폴딩형 — 후보 igus drylin ZLN 계열(폭40·높이28) 리드·폴딩 키트 확인",
+   "motor": "후보 Nanotec DB42M03 (24V 52W) + GP42 유성 1:15급, 전류 제한으로 밀기력 ≤ 80 N",
+   "rated_thrust_N": 100,
+   "lead": 60,
+   "gear_ratio": 15,
+   "motor_rated_Nm": 0.125,
+   "force_limit_N": 80,
+   "passive_rail": "HIWIN MGN9H (레일 MGNR9R, −Y측)"
+  },
+  "lip": {
+   "hinge_x": 265,
+   "hinge_dz": -3,
+   "len": 28,
+   "t": 4,
+   "half_w": 230,
+   "shaft_y": [
+    -262,
+    240
+   ],
+   "servo": "ROBOTIS DYNAMIXEL XH430-V350-R (24V, 정지토크 약 4 Nm) + 기계식 하드스톱 (0°/90°)",
+   "_func": "세움 = 주행 중 트레이 전방 리테이너, 눕힘 = 테이블 쪽 브리지 립 (트레이면 −2 mm)"
+  },
+  "guide": {
+   "y_in": 233,
+   "t": 6,
+   "h": 18,
+   "x": [
+    -100,
+    230
+   ]
+  },
+  "camera": {
+   "height_above_deck": 620,
+   "pitch_deg": 20,
+   "mast_x": -60,
+   "mast_y": -315,
+   "type": "Orbbec Gemini 335Le (공장용과 동일)",
+   "mount": {
+    "type": "4080 마스트(80 방향=좌우 Y) + 4040 수평암 + 암 하부 3030 니브레이스 + 전후 3030 대각 브레이스(상단 = 수평암 중간, 마스트 비틀림 차단)",
+    "post": "4080",
+    "arm": "4040",
+    "brace": "3030",
+    "brace_foot_x": [
+     150,
+     -155
+    ],
+    "knee": 130,
+    "_why": "덱 위로 문형 프레임을 세우면 푸셔 모터(+Y, 덱과 함께 이동)와 간섭 → 단일 마스트를 키우고 3방향 브레이스",
+    "node_dy": 55
+   }
+  },
+  "serve": {
+   "deck_above_table": 3,
+   "deck_above_table_tol": [
+    1,
+    6
+   ],
+   "lip_gap": 5,
+   "tray_inside_table": 30,
+   "side_clear": 50,
+   "head_clear": 50,
+   "load_height": 900,
+   "travel_speed": 0.6,
+   "travel_accel": 0.3,
+   "slosh_limit_deg": 3.0,
+   "rot_speed_loaded_dps": 60,
+   "rot_accel_loaded_dps2": 45,
+   "yaw_speed_loaded": 0.5,
+   "yaw_accel_loaded": 0.6,
+   "aisle_w": 1800,
+   "_head_note": "정면 접근 = 통로 중앙에서 차체 제자리회전(모듈 0°) → 전진 → 익스텐션 252 mm. 벽·부스석처럼 측면 진입이 불가한 테이블용"
+  },
+  "tables": [
+   {
+    "id": "T1",
+    "h": 740
+   },
+   {
+    "id": "T2",
+    "h": 720
+   },
+   {
+    "id": "T3",
+    "h": 1050,
+    "kind": "하이테이블"
+   },
+   {
+    "id": "T4",
+    "h": 760
+   },
+   {
+    "id": "T5",
+    "h": 740
+   },
+   {
+    "id": "T6",
+    "h": 1050,
+    "kind": "하이테이블"
+   }
+  ],
+  "duty": {
+   "_basis": "점심·저녁 피크 포함 평균",
+   "missions_per_hour": 20,
+   "lifts_per_mission": 3,
+   "hours_per_day": 12,
+   "days_per_year": 360,
+   "design_life_years": 5
+  },
+  "loads": [
+   {
+    "name": "리프트 서보 (구동 중)",
+    "bus": 48,
+    "P_peak": 750,
+    "P_avg_active": 90,
+    "duty_key": "lift"
+   },
+   {
+    "name": "회전 서보 (구동 중)",
+    "bus": 48,
+    "P_peak": 200,
+    "P_avg_active": 40,
+    "duty_key": "rot"
+   },
+   {
+    "name": "익스텐션 모터 (구동 중)",
+    "bus": 24,
+    "P_peak": 40,
+    "P_avg_active": 15,
+    "duty_key": "serve"
+   },
+   {
+    "name": "푸셔 모터 (구동 중)",
+    "bus": 24,
+    "P_peak": 40,
+    "P_avg_active": 15,
+    "duty_key": "serve"
+   },
+   {
+    "name": "서보 드라이브 2대 대기",
+    "bus": 48,
+    "P_peak": 16,
+    "P_avg_active": 16,
+    "duty_key": "always"
+   },
+   {
+    "name": "상부 컨트롤러 (소형 IPC)",
+    "bus": 24,
+    "P_peak": 45,
+    "P_avg_active": 25,
+    "duty_key": "always"
+   },
+   {
+    "name": "RGB-D 카메라 + ToF 2",
+    "bus": 24,
+    "P_peak": 10,
+    "P_avg_active": 6,
+    "duty_key": "always"
+   },
+   {
+    "name": "립 서보·센서·I/O·안전릴레이·경광등",
+    "bus": 24,
+    "P_peak": 25,
+    "P_avg_active": 11,
+    "duty_key": "always"
+   }
+  ],
+  "table_sensor": {
+   "model": "Panasonic HG-C1100-P (CMOS 레이저 변위, 100±35 mm, 반복 70 µm, PNP/아날로그 0–5V, 20×44×25 mm)",
+   "mount": "덱 노즈 좌우, 하향 15° (빔 원점 = 센서 중심, 덱면 +22 mm) — 익스텐션 전진 중 거리 급변으로 테이블 모서리 검출, 이후 높이차 측정",
+   "_reason": "기존 VL53L1X급 ToF는 정확도 ±수십 mm라 높이차 1~6 mm 판별 불가 → 레이저 변위센서로 변경",
+   "tilt_deg": 15,
+   "x_face": 280,
+   "range_mm": [
+    65,
+    135
+   ],
+   "repeat_um": 70,
+   "z_center_above_serve": 19
+  }
+ },
+ "profiles": {
+  "_note": "알루미늄 프로파일 단면 (MISUMI HFS6/HFS8 계열 카탈로그 근사값, 보수적으로 낮춤 — 발주 전 카탈로그 값 확인). J_factor = 비틀림상수/(Iy+Iz), T슬롯 개단면이라 낮게 잡음",
+  "3030": {
+   "series": 6,
+   "w": 30,
+   "h": 30,
+   "A": 300,
+   "I": 26000,
+   "J_factor": 0.25,
+   "kg_m": 0.82
+  },
+  "4040": {
+   "series": 8,
+   "w": 40,
+   "h": 40,
+   "A": 540,
+   "I": 85000,
+   "J_factor": 0.25,
+   "kg_m": 1.46
+  },
+  "4080": {
+   "series": 8,
+   "w": 40,
+   "h": 80,
+   "A": 1000,
+   "I_strong": 450000,
+   "I_weak": 140000,
+   "J_factor": 0.2,
+   "kg_m": 2.7
+  }
+ }
+}
