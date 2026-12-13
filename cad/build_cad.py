@@ -152,6 +152,34 @@ def tslot(p1, p2, name, xdir=(1, 0, 0)):
     return extrude(pl * tslot_face(name), amount=d.length), d.length
 
 
+def tslot_socket(p1, p2, name, s_start, s_end, wall=6.0, gap=0.2, xdir=(1, 0, 0), bolt_s=(), bolt_sides=(), bolt_d=6.0):
+    """프로파일 축(p1→p2)과 동일한 로컬 좌표계에 4면 폐단면 클램핑 소켓과 수직 T슬롯 체결볼트를 생성."""
+    v1, v2 = Vector(*p1), Vector(*p2)
+    n = (v2 - v1).normalized()
+    xv = Vector(*xdir)
+    xv = (xv - n * xv.dot(n)).normalized()
+    pl = Plane(origin=v1, x_dir=xv, z_dir=n)
+    w, h = PROF[name]["w"], PROF[name]["h"]
+    outer = Rectangle(w + 2 * (gap + wall), h + 2 * (gap + wall))
+    inner = Rectangle(w + 2 * gap, h + 2 * gap)
+    pl_s = Plane(origin=v1 + n * s_start, x_dir=xv, z_dir=n)
+    sleeve = extrude(pl_s * (outer - inner), amount=s_end - s_start)
+    key = (round(bolt_d, 2), 0.05)
+    b = _SHCS_CACHE.get(key)
+    if b is None:
+        shcs(0, 0, 0, "+Z", d=bolt_d, gap=0.05)
+        b = _SHCS_CACHE[key]
+    loc = pl.location
+    side_tf = {
+        "+x": lambda sb: loc * Pos(w / 2 + gap + wall, 0, sb) * Rot(0, 90, 0) * b,
+        "-x": lambda sb: loc * Pos(-(w / 2 + gap + wall), 0, sb) * Rot(0, -90, 0) * b,
+        "+y": lambda sb: loc * Pos(0, h / 2 + gap + wall, sb) * Rot(-90, 0, 0) * b,
+        "-y": lambda sb: loc * Pos(0, -(h / 2 + gap + wall), sb) * Rot(90, 0, 0) * b,
+    }
+    bolts = [side_tf[sd](sb) for sb in bolt_s for sd in bolt_sides]
+    return sleeve, bolts
+
+
 def prof_kg(name, L):
     return PROF[name]["kg_m"] * L / 1000
 
@@ -574,34 +602,41 @@ def g_rot():
         yn_out = "+Y" if s > 0 else "-Y"
         yn_in = "-Y" if s > 0 else "+Y"
 
-        # 1) 포스트 베이스 브래킷: 컨베이어 사이드판 체결판 + 수평 선반 + 양측 삼각 보강 거셋 리브 + 포스트 고정 슈/앵글
-        base = (bx(-46, 46, *sorted((s * Wc / 2, s * (Wc / 2 + 12))), z_c0 + 7, side_top - 4)
-                + bx(-46, 46, *sorted((s * Wc / 2, y_out + s * 8)), z_c0 + 7, zp0)
-                + bx(-18, 18, *sorted((s * (Wc / 2 + 12), s * (ps - pw / 2 - 0.1))), zp0, zp0 + 36)
-                + bx(-18, 18, *sorted((s * (ps + pw / 2 + 0.1), y_out + s * 6)), zp0, zp0 + 36))
+        # 1) 포스트 베이스 브래킷: 컨베이어 사이드판 체결판 + 수평 선반 + 양측 삼각 보강 거셋 리브 + 4면 포스트 클램핑 소켓
+        post_sock, post_sbolts = tslot_socket(
+            (0, y, zp0), (0, y, z_top), MT["post"], 0.0, 38.0, wall=6.0, gap=0.2,
+            bolt_s=(20.0,), bolt_sides=("+x", "-x", "+y" if s > 0 else "-y"), bolt_d=8.0,
+        )
+        base = (bx(-48, 48, *sorted((s * Wc / 2, s * (Wc / 2 + 12))), z_c0 + 7, side_top - 4)
+                + bx(-48, 48, *sorted((s * Wc / 2, y_out + s * 8)), z_c0 + 7, zp0)
+                + post_sock)
         rib_pts = [(s * (Wc / 2 + 12), zp0), (s * (Wc / 2 + 12), side_top - 10),
                    (s * (Wc / 2 + 22), side_top - 10), (y_out + s * 6, zp0 + 8), (y_out + s * 6, zp0)]
-        base = base + plate_yz(rib_pts, -46, -38) + plate_yz(rib_pts, 38, 46)
-        parts.append(Part(base, f"mast_base_bracket_{t}", "steel", "steel", ko="포스트 베이스 브래킷",
-                          spec="SS400 t18 L형 선반 + 양측 삼각 보강리브 t8 + 포스트 클램프, M8×6"))
-        for bx_p in (-28, 28):
-            for bz_p in (118, 156):
-                fasteners.append(shcs(bx_p, s * (Wc / 2 + 12), bz_p, yn_out, d=8))
-        fasteners.append(shcs(0, y_out + s * 6, zp0 + 20, yn_out, d=8))
+        base = base + plate_yz(rib_pts, -48, -40) + plate_yz(rib_pts, 40, 48)
+        parts.append(Part(base, f"mast_base_bracket_{t}", "steel", "al", ko="포스트 베이스 브래킷",
+                          spec="A6061-T6 일체형 L선반(t18) + 양측 삼각 보강리브(t8) + 4면 클램핑 소켓(H38), M8×5·M6×2"))
+        for bx_p in (-29, 29):
+            fasteners.append(shcs(bx_p, s * (Wc / 2 + 12), 156, yn_out, d=8))
+        for bx_p in (-33, 33):
+            fasteners.append(shcs(bx_p, s * (Wc / 2 + 12), 118, yn_out, d=6))
+        fasteners.extend(post_sbolts)
 
         # 2) 수직 4040 포스트
         post, Lp = tslot((0, y, zp0), (0, y, z_top), MT["post"])
         parts.append(Part(post, f"camera_post_{MT['post']}_{t}", "alu", mass=prof_kg(MT["post"], Lp), ko="카메라 포스트",
                           spec=f"알루미늄 프로파일 {MT['post']} L{Lp:.0f}", src="구매(재단)"))
 
-        # 3) 전후 삼각 브레이스 발 브래킷(양면 클레비스 거셋 + 전단 스톱 립) 및 마이터 밀착 3030 대각 브레이스
+        # 3) 전후 삼각 브레이스 발 브래킷(4면 경사 클램핑 소켓 + 전단 웹 + M8/M6 T슬롯 볼트) 및 마이터 밀착 3030 대각 브레이스
         for sx in (1, -1):
             ptg = f"{t}{'p' if sx > 0 else 'n'}"
             # 대각 브레이스 중심선(P_top → P_pin)을 충분히 연장한 뒤 포스트 측면(|X|=20)과 하부 선반 상면(Z=zp0)에 완전 밀착 절단
             p_top_v = Vector(0.0, y, zbt)
             p_pin_v = Vector(sx * xf, y, zf)
             u_br = (p_pin_v - p_top_v).normalized()
-            br, _ = tslot(tuple(p_top_v - 45.0 * u_br), tuple(p_pin_v + 55.0 * u_br), MT["brace"], xdir=(0, 1, 0))
+            p_s_v = p_top_v - 45.0 * u_br
+            p_e_v = p_pin_v + 55.0 * u_br
+            L_ext = (p_e_v - p_s_v).length
+            br, _ = tslot(tuple(p_s_v), tuple(p_e_v), MT["brace"], xdir=(0, 1, 0))
             x_cut = (-80.0, pw / 2) if sx > 0 else (-pw / 2, 80.0)
             br = (br
                   - bx(x_cut[0], x_cut[1], y - pw, y + pw, zbt - 160, zbt + 70)
@@ -609,28 +644,34 @@ def g_rot():
             Lb_true = math.hypot(420.0 * xf / (zbt - zf) - pw / 2, (zbt - (pw / 2) * (zbt - zf) / xf) - zp0)
             parts.append(Part(br, f"camera_brace_{ptg}", "alu", mass=prof_kg(MT["brace"], Lb_true),
                               ko="카메라 포스트 삼각 대각 브레이스",
-                              spec=f"알루미늄 프로파일 {MT['brace']} L{Lb_true:.0f}, 상·하 마이터 밀착 가공 + 양면 거셋 M6 체결", src="구매(재단)"))
+                              spec=f"알루미늄 프로파일 {MT['brace']} L{Lb_true:.0f}, 상·하 마이터 밀착 가공 + 4면 소켓 M6 체결", src="구매(재단)"))
 
-            # 하부 발 브래킷: 선반(Z 82..100) + 사이드판 플랜지(Z 82..130, t8) + 내·외측 양면 클레비스 거셋 볼 + 전단 방지 토 스톱
-            y_br_in = s * (ps - bw_br / 2)
-            y_br_out = s * (ps + bw_br / 2)
-            foot = (bx(*sorted((sx * 174, sx * 260)), *sorted((s * Wc / 2, s * 322)), z_c0 + 7, zp0)
-                    + bx(*sorted((sx * 174, sx * 260)), *sorted((s * Wc / 2, s * (Wc / 2 + 8))), z_c0 + 7, z_c0 + 55)
-                    + bx(*sorted((sx * 192, sx * 198)), *sorted((s * (Wc / 2 + 8), y_br_in - s * 6.0)), zp0, z_c0 + 55)
-                    + plate_xz([(sx * 192, zp0), (sx * 243, zp0), (sx * 216, zp0 + 56), (sx * 192, zp0 + 56)],
-                               y_br_in - s * 6.0, y_br_in - s * 0.1)
-                    + plate_xz([(sx * 192, zp0), (sx * 248, zp0), (sx * 218, zp0 + 56), (sx * 192, zp0 + 56)],
-                               y_br_out + s * 0.1, y_br_out + s * 6.0)
-                    + bx(*sorted((sx * 192, sx * 198)), *sorted((y_br_out + s * 6.0, s * 322)), zp0, zp0 + 22)
-                    + bx(*sorted((sx * 243, sx * 249)), *sorted((y_br_out + s * 6.0, s * 322)), zp0, zp0 + 18)
-                    + bx(*sorted((sx * 245.4, sx * 256)), *sorted((y_br_in - s * 0.1, y_br_out + s * 0.1)), zp0, zp0 + 9))
-            parts.append(Part(foot, f"brace_foot_{ptg}", "steel", "al", ko="삼각 브레이스 하부 클레비스 발 브래킷",
-                              spec="A6061-T6 일체형 L선반(t18) + 양면 클레비스 거셋(t6) + 전단 스톱립, 사이드판 M8×2 + 브레이스 M6×4"))
-            for fx_b in (182, 252):
+            # 하부 발 브래킷: 브레이스 축 정렬 4면 경사 클램핑 소켓 + L선반 + 사이드판 플랜지 + 보강 웹
+            pl_br = Plane(origin=p_s_v, x_dir=(Vector(0, 1, 0) - u_br * Vector(0, 1, 0).dot(u_br)).normalized(), z_dir=u_br)
+            out_x_side = "+x" if s > 0 else "-x"
+            out_y_side = "+y" if pl_br.y_dir.X * sx > 0 else "-y"
+            in_y_side = "-y" if out_y_side == "+y" else "+y"
+            sock_f, f_sbolts_hi = tslot_socket(
+                tuple(p_s_v), tuple(p_e_v), MT["brace"], s_start=L_ext - 98.0, s_end=L_ext - 10.0,
+                wall=6.0, gap=0.2, xdir=(0, 1, 0),
+                bolt_s=(L_ext - 84.0,), bolt_sides=(out_x_side, out_y_side, in_y_side), bolt_d=6.0,
+            )
+            _, f_sbolts_lo = tslot_socket(
+                tuple(p_s_v), tuple(p_e_v), MT["brace"], s_start=L_ext - 98.0, s_end=L_ext - 10.0,
+                wall=6.0, gap=0.2, xdir=(0, 1, 0),
+                bolt_s=(L_ext - 62.0,), bolt_sides=(out_x_side, out_y_side), bolt_d=6.0,
+            )
+            sock_f = sock_f - bx(sx * xf - 95, sx * xf + 95, y - 40, y + 40, z_c0 - 30, zp0)
+            foot = (bx(*sorted((sx * 170, sx * 262)), *sorted((s * Wc / 2, s * 324)), z_c0 + 7, zp0)
+                    + bx(*sorted((sx * 170, sx * 262)), *sorted((s * Wc / 2, s * (Wc / 2 + 8))), z_c0 + 7, z_c0 + 55)
+                    + bx(*sorted((sx * 188, sx * 244)), *sorted((s * (Wc / 2 + 8), s * (ps - bw_br / 2 - 5.5))), zp0, z_c0 + 45)
+                    + sock_f)
+            parts.append(Part(foot, f"brace_foot_{ptg}", "steel", "al", ko="삼각 브레이스 하부 4면 소켓 발 브래킷",
+                              spec="A6061-T6 일체형 L선반(t18) + 경사 4면 클램핑 소켓(H45) + 전단 웹, 사이드판 M8×2 + 브레이스 M6×5"))
+            for fx_b in (178, 255):
                 fasteners.append(shcs(sx * fx_b, s * (Wc / 2 + 8), z_c0 + 38, yn_out, d=8))
-            for bx_c, bz_c in ((220.0, 115.0), (205.0, 142.6)):
-                fasteners.append(shcs(sx * bx_c, y_br_out + s * 6.0, bz_c, yn_out, d=6))
-                fasteners.append(shcs(sx * bx_c, y_br_in - s * 6.0, bz_c, yn_in, d=6))
+            fasteners.extend(f_sbolts_hi)
+            fasteners.extend(f_sbolts_lo)
 
         # 4) 상부 브레이스-포스트 일체형 K-거셋 플레이트 (내·외측 양면, 4040↔3030 5 mm 단차 패드 일체형)
         k_pts = [(-20, 526), (20, 526), (58, 444), (58, 384), (20, 442), (-20, 442), (-58, 384), (-58, 444)]

@@ -72,20 +72,20 @@
     "loading_gap_mm": 24
   },
   "scissor": {
-    "W_top_kg": 98.3,
+    "W_top_kg": 99.2,
     "worst": {
       "theta": 10,
       "case": "정면 서빙 최대 연장(트레이 CG=립 끝)",
-      "sigma_MPa": 37.6,
-      "SF_yield": 9.2,
-      "W_side_N": 818,
-      "pin_center_N": 4645
+      "sigma_MPa": 38.3,
+      "SF_yield": 9.0,
+      "W_side_N": 835,
+      "pin_center_N": 4738
     },
     "note": "공장용(최대 124 kg 상부하중) 대비 하중이 작아 같은 암·핀 사용"
   },
   "lift_drive": {
-    "screw_F_max_N": 8291,
-    "motor_T_peak_Nm": 1.59,
+    "screw_F_max_N": 8365,
+    "motor_T_peak_Nm": 1.61,
     "motor_T_ratio_rated": 0.67,
     "time_full_s": 5.3,
     "time_to_load_s": 2.2,
@@ -97,13 +97,13 @@
       0.3,
       4.3
     ],
-    "screw_life_years": 69.7,
-    "Fm_N": 2540,
+    "screw_life_years": 67.8,
+    "Fm_N": 2564,
     "basis": "전 스트로크 왕복 × 3회/미션 (보수적)"
   },
   "rotation": {
-    "J_kgm2": 3.28,
-    "T_out_Nm": 20.3,
+    "J_kgm2": 3.38,
+    "T_out_Nm": 20.6,
     "T_motor_ratio_rated": 0.35,
     "sweep_r": 428,
     "rotate_clear_needed_mm": 478,
@@ -259,60 +259,60 @@
   "stability": [
     {
       "case": "주행 (최저, 트레이)",
-      "mass": 308,
+      "mass": 309,
       "cg": [
         -5,
         -11,
-        433
+        434
       ],
-      "tip_ax": 7.81,
-      "tip_ay": 6.56,
-      "sf_estop": 4.4,
+      "tip_ax": 7.79,
+      "tip_ay": 6.52,
+      "sf_estop": 4.3,
       "static_margin_mm": 289
     },
     {
       "case": "적재 높이 900 (정지)",
-      "mass": 308,
+      "mass": 309,
       "cg": [
         -8,
         -11,
-        497
+        498
       ],
-      "tip_ax": 6.75,
-      "tip_ay": 5.71,
+      "tip_ax": 6.74,
+      "tip_ay": 5.68,
       "sf_estop": 3.8,
       "static_margin_mm": 289
     },
     {
       "case": "하이테이블 정면 서빙, 최대 연장",
-      "mass": 308,
+      "mass": 309,
       "cg": [
         17,
         -11,
-        552
+        553
       ],
-      "tip_ax": 5.92,
-      "tip_ay": 5.15,
+      "tip_ax": 5.9,
+      "tip_ay": 5.12,
       "sf_estop": 3.4,
       "static_margin_mm": 289
     },
     {
       "case": "하이테이블 측면(90°) 서빙",
-      "mass": 308,
+      "mass": 309,
       "cg": [
-        -1,
+        0,
         11,
-        552
+        553
       ],
-      "tip_ax": 6.21,
-      "tip_ay": 5.14,
+      "tip_ax": 6.2,
+      "tip_ay": 5.13,
       "sf_estop": 3.4,
       "static_margin_mm": 289
     }
   ],
   "deck_load": {
-    "upper_kg": 158.2,
-    "with_payload_kg": 168.2,
+    "upper_kg": 159.2,
+    "with_payload_kg": 169.2,
     "capacity_kg_EST": 300
   },
   "power": {
@@ -339,12 +339,12 @@
     {
       "item": "시저 암 응력 SF ≥ 2 (편하중 포함)",
       "ok": true,
-      "value": "SF 9.2"
+      "value": "SF 9.0"
     },
     {
       "item": "볼스크류 수명 ≥ 5년",
       "ok": true,
-      "value": "69.7년"
+      "value": "67.8년"
     },
     {
       "item": "리프트 모터 피크 ≤ 정격",

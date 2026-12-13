@@ -39,108 +39,108 @@
   },
   "scissor": {
     "load_factor": 1.3,
-    "W_top_kg": 152.9,
+    "W_top_kg": 151.1,
     "arm_section": "50x16 중앙구멍 Ø20.4",
     "Z_net_mm3": 6214,
     "A_net_mm2": 474,
     "rows": [
       {
         "theta": 10,
-        "Hx_side_N": 5529,
-        "M_center_Nm": 171.5,
-        "N_arm_N": 5532,
-        "sigma_MPa": 39.3
+        "Hx_side_N": 5464,
+        "M_center_Nm": 169.5,
+        "N_arm_N": 5467,
+        "sigma_MPa": 38.8
       },
       {
         "theta": 14,
-        "Hx_side_N": 3910,
-        "M_center_Nm": 171.5,
-        "N_arm_N": 3916,
-        "sigma_MPa": 35.9
+        "Hx_side_N": 3864,
+        "M_center_Nm": 169.5,
+        "N_arm_N": 3870,
+        "sigma_MPa": 35.5
       },
       {
         "theta": 18,
-        "Hx_side_N": 3001,
-        "M_center_Nm": 171.5,
-        "N_arm_N": 3013,
-        "sigma_MPa": 34.0
+        "Hx_side_N": 2965,
+        "M_center_Nm": 169.5,
+        "N_arm_N": 2978,
+        "sigma_MPa": 33.6
       },
       {
         "theta": 22,
-        "Hx_side_N": 2413,
-        "M_center_Nm": 171.5,
-        "N_arm_N": 2435,
-        "sigma_MPa": 32.7
+        "Hx_side_N": 2385,
+        "M_center_Nm": 169.5,
+        "N_arm_N": 2407,
+        "sigma_MPa": 32.4
       },
       {
         "theta": 26,
-        "Hx_side_N": 1999,
-        "M_center_Nm": 171.5,
-        "N_arm_N": 2036,
-        "sigma_MPa": 31.9
+        "Hx_side_N": 1975,
+        "M_center_Nm": 169.5,
+        "N_arm_N": 2012,
+        "sigma_MPa": 31.5
       },
       {
         "theta": 30,
-        "Hx_side_N": 1689,
-        "M_center_Nm": 171.5,
-        "N_arm_N": 1745,
-        "sigma_MPa": 31.3
+        "Hx_side_N": 1669,
+        "M_center_Nm": 169.5,
+        "N_arm_N": 1725,
+        "sigma_MPa": 30.9
       },
       {
         "theta": 34,
-        "Hx_side_N": 1445,
-        "M_center_Nm": 171.5,
-        "N_arm_N": 1529,
-        "sigma_MPa": 30.8
-      },
-      {
-        "theta": 38,
-        "Hx_side_N": 1248,
-        "M_center_Nm": 171.5,
-        "N_arm_N": 1366,
+        "Hx_side_N": 1428,
+        "M_center_Nm": 169.5,
+        "N_arm_N": 1511,
         "sigma_MPa": 30.5
       },
       {
+        "theta": 38,
+        "Hx_side_N": 1233,
+        "M_center_Nm": 169.5,
+        "N_arm_N": 1350,
+        "sigma_MPa": 30.1
+      },
+      {
         "theta": 42,
-        "Hx_side_N": 1083,
-        "M_center_Nm": 171.5,
-        "N_arm_N": 1246,
-        "sigma_MPa": 30.2
+        "Hx_side_N": 1070,
+        "M_center_Nm": 169.5,
+        "N_arm_N": 1231,
+        "sigma_MPa": 29.9
       },
       {
         "theta": 46,
-        "Hx_side_N": 942,
-        "M_center_Nm": 171.5,
-        "N_arm_N": 1162,
-        "sigma_MPa": 30.1
+        "Hx_side_N": 930,
+        "M_center_Nm": 169.5,
+        "N_arm_N": 1148,
+        "sigma_MPa": 29.7
       }
     ],
     "worst": {
       "theta": 10,
       "case": "이송 끝단(+)",
-      "sigma_MPa": 44.4,
-      "SF_yield": 7.76,
-      "M_Nm": 203.4,
-      "N_N": 5548
+      "sigma_MPa": 44.0,
+      "SF_yield": 7.84,
+      "M_Nm": 201.4,
+      "N_N": 5483
     },
     "pins": {
-      "center_F_N": 5533,
-      "center_tau_MPa": 17.6,
-      "center_bearing_MPa": 17.3,
-      "bottom_F_N": 5543,
-      "bottom_tau_MPa": 8.8,
-      "bottom_bearing_MPa": 17.3,
-      "SF_center_shear": 21.0,
+      "center_F_N": 5468,
+      "center_tau_MPa": 17.4,
+      "center_bearing_MPa": 17.1,
+      "bottom_F_N": 5477,
+      "bottom_tau_MPa": 8.7,
+      "bottom_bearing_MPa": 17.1,
+      "SF_center_shear": 21.2,
       "bushing_limit_MPa": 50
     },
     "buckling": {
       "P_cr_weak_kN": 70.5,
       "N_max_kN": 5.5,
-      "SF": 12.7
+      "SF": 12.9
     },
     "rollers": {
-      "top_A_max_N": 590,
-      "bottom_B_max_N": 590,
+      "top_A_max_N": 584,
+      "bottom_B_max_N": 584,
       "note": "트랙롤러 OD50 C0 ≈ 20 kN급 대비 충분"
     }
   },
@@ -149,112 +149,112 @@
       {
         "theta": 10,
         "belt_z": 787,
-        "F_N": 12440,
-        "T_motor_Nm": 2.39,
+        "F_N": 12304,
+        "T_motor_Nm": 2.36,
         "vz_mm_s": 80,
         "motor_rpm": 846,
-        "P_mech_W": 129
+        "P_mech_W": 127
       },
       {
         "theta": 14,
         "belt_z": 834,
-        "F_N": 8798,
-        "T_motor_Nm": 1.69,
+        "F_N": 8701,
+        "T_motor_Nm": 1.67,
         "vz_mm_s": 80,
         "motor_rpm": 1197,
-        "P_mech_W": 129
+        "P_mech_W": 127
       },
       {
         "theta": 18,
         "belt_z": 881,
-        "F_N": 6751,
-        "T_motor_Nm": 1.3,
+        "F_N": 6677,
+        "T_motor_Nm": 1.28,
         "vz_mm_s": 80,
         "motor_rpm": 1560,
-        "P_mech_W": 129
+        "P_mech_W": 127
       },
       {
         "theta": 22,
         "belt_z": 927,
-        "F_N": 5429,
-        "T_motor_Nm": 1.04,
+        "F_N": 5370,
+        "T_motor_Nm": 1.03,
         "vz_mm_s": 80,
         "motor_rpm": 1939,
-        "P_mech_W": 129
+        "P_mech_W": 127
       },
       {
         "theta": 26,
         "belt_z": 972,
-        "F_N": 4497,
-        "T_motor_Nm": 0.86,
+        "F_N": 4448,
+        "T_motor_Nm": 0.85,
         "vz_mm_s": 80,
         "motor_rpm": 2341,
-        "P_mech_W": 129
+        "P_mech_W": 127
       },
       {
         "theta": 30,
         "belt_z": 1015,
-        "F_N": 3799,
-        "T_motor_Nm": 0.73,
+        "F_N": 3758,
+        "T_motor_Nm": 0.72,
         "vz_mm_s": 80,
         "motor_rpm": 2771,
-        "P_mech_W": 129
+        "P_mech_W": 127
       },
       {
         "theta": 34,
         "belt_z": 1056,
-        "F_N": 3252,
-        "T_motor_Nm": 0.63,
+        "F_N": 3216,
+        "T_motor_Nm": 0.62,
         "vz_mm_s": 74.1,
         "motor_rpm": 3000,
-        "P_mech_W": 119
+        "P_mech_W": 118
       },
       {
         "theta": 38,
         "belt_z": 1096,
-        "F_N": 2808,
-        "T_motor_Nm": 0.54,
+        "F_N": 2777,
+        "T_motor_Nm": 0.53,
         "vz_mm_s": 64.0,
         "motor_rpm": 3000,
-        "P_mech_W": 103
+        "P_mech_W": 102
       },
       {
         "theta": 42,
         "belt_z": 1133,
-        "F_N": 2436,
-        "T_motor_Nm": 0.47,
+        "F_N": 2409,
+        "T_motor_Nm": 0.46,
         "vz_mm_s": 55.5,
         "motor_rpm": 3000,
-        "P_mech_W": 89
+        "P_mech_W": 88
       },
       {
         "theta": 46,
         "belt_z": 1169,
-        "F_N": 2118,
-        "T_motor_Nm": 0.41,
+        "F_N": 2095,
+        "T_motor_Nm": 0.4,
         "vz_mm_s": 48.3,
         "motor_rpm": 3000,
-        "P_mech_W": 78
+        "P_mech_W": 77
       }
     ],
     "v_slider_max_mm_s": 50.0,
     "time_full_s": 5.3,
     "time_to_A_s": 0.2,
     "time_to_B_s": 4.0,
-    "motor_T_peak_Nm": 2.39,
-    "motor_T_ratio_rated": 1.0,
+    "motor_T_peak_Nm": 2.36,
+    "motor_T_ratio_rated": 0.99,
     "motor_rpm_max": 3000,
-    "brake_hold_req_Nm": 1.12,
+    "brake_hold_req_Nm": 1.11,
     "screw": {
-      "F_max_N": 12440,
-      "Fm_N": 3483,
+      "F_max_N": 12304,
+      "Fm_N": 3441,
       "fw": 1.2,
       "Ca_kN": 27.5,
-      "Ca_required_kN": 15.3,
-      "L10_rev_M": 284.8,
+      "Ca_required_kN": 15.1,
+      "L10_rev_M": 295.5,
       "rev_per_lift": 40.6,
       "lifts_per_year": 240000,
-      "life_years": 29.2,
+      "life_years": 30.3,
       "target_years": 5,
       "critical_rpm": 3722,
       "max_rpm": 300,
@@ -263,20 +263,20 @@
     }
   },
   "rotation": {
-    "J_kgm2": 6.72,
-    "J_rot_only": 4.56,
-    "T_out_Nm": 31.1,
-    "T_motor_Nm": 0.339,
-    "T_motor_ratio_rated": 0.53,
+    "J_kgm2": 6.6,
+    "J_rot_only": 4.43,
+    "T_out_Nm": 30.7,
+    "T_motor_Nm": 0.335,
+    "T_motor_ratio_rated": 0.52,
     "motor_rpm": 1720,
-    "inertia_ratio_est": 13.8,
+    "inertia_ratio_est": 13.6,
     "t_90deg_s": 1.5,
-    "gear_Ft_N": 181,
-    "gear_sigma_MPa": 7.3,
-    "gear_SF": 27.4,
-    "bearing_Fa_N": 1450,
+    "gear_Ft_N": 179,
+    "gear_sigma_MPa": 7.2,
+    "gear_SF": 27.8,
+    "bearing_Fa_N": 1428,
     "bearing_Mk_Nm": 188,
-    "yaw_hold_Nm": 10.1,
+    "yaw_hold_Nm": 9.9,
     "sweep_r": 450,
     "sweep_r_frame": 436,
     "dock_clear_mm": 380,
@@ -378,60 +378,60 @@
   "stability": [
     {
       "case": "공차, 최저",
-      "mass": 313,
+      "mass": 311,
       "cg": [
         2,
         -3,
-        450
+        448
       ],
-      "tip_ax": 7.59,
-      "tip_ay": 6.49,
+      "tip_ax": 7.62,
+      "tip_ay": 6.51,
       "sf_estop": 4.3,
       "static_margin_mm": 297
     },
     {
       "case": "최대적재, 최저",
-      "mass": 363,
+      "mass": 361,
       "cg": [
         2,
         -2,
-        518
+        517
       ],
-      "tip_ax": 6.59,
-      "tip_ay": 5.64,
+      "tip_ax": 6.6,
+      "tip_ay": 5.65,
       "sf_estop": 3.8,
       "static_margin_mm": 298
     },
     {
       "case": "최대적재, 최고",
-      "mass": 363,
+      "mass": 361,
       "cg": [
         -7,
         -2,
-        692
+        690
       ],
-      "tip_ax": 4.87,
-      "tip_ay": 4.22,
+      "tip_ax": 4.88,
+      "tip_ay": 4.24,
       "sf_estop": 2.8,
       "static_margin_mm": 298
     },
     {
       "case": "최대적재, 최고, 90° 회전 이송 중(끝단)",
-      "mass": 363,
+      "mass": 361,
       "cg": [
         -9,
         30,
-        692
+        690
       ],
-      "tip_ax": 4.83,
-      "tip_ay": 3.83,
+      "tip_ax": 4.85,
+      "tip_ay": 3.84,
       "sf_estop": 2.6,
       "static_margin_mm": 270
     }
   ],
   "deck_load": {
-    "upper_kg": 172.9,
-    "with_payload_kg": 222.9,
+    "upper_kg": 171.1,
+    "with_payload_kg": 221.1,
     "capacity_kg_EST": 300,
     "ratio": 0.74
   },
@@ -510,22 +510,22 @@
     {
       "item": "시저 암 응력 SF ≥ 2",
       "ok": true,
-      "value": "SF 7.76"
+      "value": "SF 7.84"
     },
     {
       "item": "중앙핀 부시 면압 ≤ 50 MPa",
       "ok": true,
-      "value": "17.3 MPa"
+      "value": "17.1 MPa"
     },
     {
       "item": "볼스크류 수명 ≥ 목표",
       "ok": true,
-      "value": "29.2년"
+      "value": "30.3년"
     },
     {
       "item": "리프트 모터 피크 ≤ 정격 ×1.0",
       "ok": true,
-      "value": "1.0"
+      "value": "0.99"
     },
     {
       "item": "리프트 모터 회전수 ≤ 최고",
@@ -535,7 +535,7 @@
     {
       "item": "회전 모터 토크 여유",
       "ok": true,
-      "value": "정격의 0.53"
+      "value": "정격의 0.52"
     },
     {
       "item": "컨베이어 모터 출력",
@@ -565,7 +565,7 @@
     {
       "item": "데크 하중 ≤ ROVER-X 적재능력(EST)",
       "ok": true,
-      "value": "222.9 / 300 kg"
+      "value": "221.1 / 300 kg"
     },
     {
       "item": "스테이션 앞 회전 금지(포락 > 도킹 간격)",

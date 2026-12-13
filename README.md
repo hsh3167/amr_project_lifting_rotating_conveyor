@@ -13,22 +13,23 @@
 
 ## 웹 시뮬레이션
 
-상단 탭으로 **공장용(시저) / 공장용(중앙 리니어 + 4코너 LM) / 공장용(4축 리니어 초기안) / 식당용**을 전환합니다(숨은 탭은 일시정지). 형상은 CAD에서 내보낸 glTF를 그대로 씁니다.
+상단 탭으로 **공장용(시저) / 공장용(중앙 리니어 + 4코너 LM) / 공장용(4축 리니어 초기안) / 식당용 / 🧩 3D 분해도**를 전환합니다(숨은 탭은 일시정지, 캐시 무효화용 `↻ 새로고침` 포함). 형상은 CAD에서 내보낸 glTF를 그대로 씁니다.
 
 - **공장용 (시저 `C0.2` / 중앙 리니어+4코너 LM `C0.2-LM` / 4축 리니어 `C0.2-LA`)**: 스테이션 A 수령 → 카메라 검사 → 스테이션 B 배출 자동 미션, 크랩 도킹, 정렬 불일치 시 이송 거부 (리니어 버전 2종은 전 구간 80 mm/s 등속 다단 승강)
 - **식당용**: 주방 패스에서 트레이 적재 → 테이블 6개(일반 720~760 / 하이 1050 mm)로 서빙
   - 측면 접근: 모듈 ±90° 회전 → 크랩 접근 → 익스텐션 92 mm → 푸셔로 밀어 놓기
   - 정면 접근: 통로 중앙 제자리회전 → 전진 → 익스텐션 252 mm
   - 레이저 변위센서·카메라로 테이블 높이(+1~+6 mm)·모서리 확인 전에는 밀기 금지, 트레이 적재 시 0.6 m/s·0.3 m/s² 제한(국물 기울기 ≤ 3°)
+- **🧩 3D 분해도 (`#exploded`, `web/exploded.html`)**: 4개 버전 전환, 7계층 축·방사 2단계 분해(`모듈 50%` / `상세 100%`), 계층별 단독/투명(X-ray), 조립 가이드선, BOM 검색 및 부품 클릭 상세 인스펙터
 - 공통: ROVER-X 6모드 수동 주행, 리프트·회전·모듈 수동 조작, 상부 카메라 PIP, 실시간 무게중심·ZMP·전도 여유, 설계 검토표
 
-- **GitHub Pages 웹 배포**: https://hsh3167.github.io/amr_project_lifting_rotating_conveyor/
+- **GitHub Pages 웹 배포**: https://hsh3167.github.io/amr_project_lifting_rotating_conveyor/ (분해도: `#exploded`)
 
 실행(로컬, three.js는 CDN에서 불러오므로 인터넷 필요):
 ```powershell
 python -m http.server 8771
 ```
-→ 저장소 폴더에서 실행한 뒤 http://localhost:8771/web/index.html (중앙 리니어+4코너 LM: `#factory_linear_central`, 4축 리니어: `#factory_linear`, 식당용: `#restaurant`)
+→ 저장소 폴더에서 실행한 뒤 http://localhost:8771/web/index.html (중앙 리니어+4코너 LM: `#factory_linear_central`, 4축 리니어: `#factory_linear`, 식당용: `#restaurant`, 3D 분해도: `#exploded`)
 
 ## 파일
 
@@ -41,7 +42,7 @@ python -m http.server 8771
 | [cad/build_restaurant.py](cad/build_restaurant.py) | 식당용 조립체(리프트 등은 공용 재사용) → STEP·glTF·간섭 검사(41개 자세) → `calc_restaurant.py` 실행 |
 | [cad/calc.py](cad/calc.py), [cad/calc_linear_central.py](cad/calc_linear_central.py), [cad/calc_linear.py](cad/calc_linear.py), [cad/calc_restaurant.py](cad/calc_restaurant.py) | 설계 계산·검토 → `docs/calc_results*.json`, `web/params*.js` |
 | `cad-output/` | 조립체·모듈 STEP, `validation.json` (중앙 리니어+LM `linear_central/`, 4축 리니어 `linear/`, 식당용 `restaurant/`) |
-| [web/index.html](web/index.html) | 탭 셸 → [factory.html](web/factory.html) / [factory_linear_central.html](web/factory_linear_central.html) / [factory_linear.html](web/factory_linear.html) / [restaurant.html](web/restaurant.html) |
+| [web/index.html](web/index.html) | 탭 셸 → [factory.html](web/factory.html) / [factory_linear_central.html](web/factory_linear_central.html) / [factory_linear.html](web/factory_linear.html) / [restaurant.html](web/restaurant.html) / [exploded.html](web/exploded.html) ([quality.js](web/quality.js)) |
 | [docs/](docs/) | ROVER-X 공개자료 조사, 컨셉 설계서, **중앙 리니어+4코너 LM·시저·4축 리니어 비교분석**, 계산 결과·질량 |
 | [bom/](bom/) | 공장용 시저(`bom_detail.csv`) / 중앙 리니어+4코너 LM(`bom_detail_linear_central.csv`) / 4축 리니어(`bom_detail_linear.csv`) BOM |
 
@@ -81,7 +82,7 @@ python cad\build_restaurant.py
 
 | | 공장용 | 식당용 |
 |---|---|---|
-| 구조 | 4040 문형 프레임 + 포스트별 전후 3030 대각 브레이스 + 모서리 거셋 | 4080 마스트(80=좌우) + 4040 수평암 + 니브레이스 + 전후 브레이스(상단 = 수평암 중간) |
+| 구조 | 4040 문형 프레임 + 포스트별 전후 3030 대각 브레이스 + 모서리 거셋 + **로컬 3D 4면 클램핑 소켓(M6/M8 볼트 체결)** | 4080 마스트(80=좌우) + 4040 수평암 + 니브레이스 + 전후 브레이스 + **로컬 3D 4면 클램핑 소켓(M6/M8 볼트 체결)** |
 | 1차 고유진동수 | 9.4 → **34.8 Hz** | 9.9 → **36.3 Hz** |
 | 비상정지 시 카메라 기울기 | 0.060° → 0.0015° | 0.058° → 0.0052° |
 
@@ -92,6 +93,6 @@ python cad\build_restaurant.py
 - GLB마다 같은 재질끼리 형상을 병합해 드로콜을 줄임(식당용 렌더 1회 43 → 7 ms). 피니언은 링기어 회전에 맞춰 역회전
 
 ## 검증 상태
-- 계산: 1차 정적·개념 검토(구조 해석 아님). 공장용 시저 14항목, **중앙 리니어+4코너 LM 16항목**, 4축 리니어 15항목, 식당용 26항목 모두 OK
-- CAD: 네 버전 모두 최저/최고 자세 + 리프트 전 구간·회전·동작 자세에서 부품 간 간섭 0
-- 웹: 공장용 3종(시저·중앙 리니어+4코너 LM·4축 리니어) 미션 반복, 식당용 6개 테이블 측면·정면 서빙 반복 동작 확인
+- 계산: 1차 정적·개념 검토(구조 해석 아님). 공장용 시저(`C0.2`) 14항목, **중앙 리니어+4코너 LM(`C0.2-LM`) 16항목**, 4축 리니어(`C0.2-LA`) 15항목, 식당용(`R0.1`) 26항목 — **총 71/71 항목 모두 OK**
+- CAD: 네 버전 모두 무효 솔리드 `0`, 최저/최고 자세 및 전 구간 스윕 간섭 `0` (`C0.2`: 171솔리드·31자세, `C0.2-LM`: 207솔리드·30자세, `C0.2-LA`: 168솔리드·27자세, `R0.1`: 161솔리드·41자세)
+- 웹: 공장용 3종(시저·중앙 리니어+4코너 LM·4축 리니어), 식당용(`#restaurant`), **3D 분해도(`#exploded`, 콘솔·네트워크 에러 0건)** 브라우저 시각·동작 검증 완료

@@ -72,13 +72,13 @@
    "Izz_kgm2": 1.7532
   },
   "r_rot": {
-   "mass": 41.463,
+   "mass": 42.441,
    "cg_local": [
-    -29.8,
-    -86.0,
-    135.2
+    -29.1,
+    -90.4,
+    134.3
    ],
-   "Izz_kgm2": 2.1122
+   "Izz_kgm2": 2.2128
   },
   "r_deck": {
    "mass": 10.529,
@@ -845,7 +845,7 @@
    "spec": "SCM435 M3×10 렌치볼트",
    "src": "구매",
    "material": "steel",
-   "mass_kg": 0.0
+   "mass_kg": 0.012
   },
   {
    "group": "r_rot",
@@ -914,10 +914,10 @@
    "group": "r_rot",
    "label": "mast_base_bracket",
    "ko": "마스트 베이스 브래킷",
-   "spec": "SS400 t18 하부 랩 플랜지 + 양측 삼각 거셋 리브 + 포스트 클램프, M8×6",
+   "spec": "SS400 t18 하부 랩 플랜지 + 양측 삼각 거셋 리브 + 4면 클램핑 소켓(H38), M8×6",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 3.086
+   "mass_kg": 3.368
   },
   {
    "group": "r_rot",
@@ -941,10 +941,28 @@
    "group": "r_rot",
    "label": "camera_knee_brace",
    "ko": "수평암 니브레이스",
-   "spec": "알루미늄 프로파일 3030 L254, 양단 45° 밀착 마이터 + 양면 거셋 체결",
+   "spec": "알루미늄 프로파일 3030 L254, 양단 45° 밀착 마이터 + 4면 클램핑 소켓",
    "src": "구매(재단)",
    "material": "카탈로그",
    "mass_kg": 0.208
+  },
+  {
+   "group": "r_rot",
+   "label": "knee_brace_socket_low",
+   "ko": "니브레이스 하부 클램핑 소켓",
+   "spec": "A6061-T6 4면 소켓 + 마스트 M6·브레이스 M6",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.106
+  },
+  {
+   "group": "r_rot",
+   "label": "knee_brace_socket_high",
+   "ko": "니브레이스 상부 클램핑 소켓",
+   "spec": "A6061-T6 4면 소켓 + 수평암 M6·브레이스 M6",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.08
   },
   {
    "group": "r_rot",
@@ -953,22 +971,13 @@
    "spec": "SS400 t5 양면 5각형 거셋, M8 T너트 체결",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 0.953
-  },
-  {
-   "group": "r_rot",
-   "label": "brace_node_block",
-   "ko": "삼각 브레이스 상부 연결 클램프 블록",
-   "spec": "A6061-T6 70×44×26 + 수평암 양면 T슬롯 클램프 일체형, M8×4 + 브레이스 M6×4",
-   "src": "가공",
-   "material": "al",
-   "mass_kg": 0.258
+   "mass_kg": 0.513
   },
   {
    "group": "r_rot",
    "label": "camera_brace_f",
    "ko": "마스트 전후 삼각 대각 브레이스(→ 수평암)",
-   "spec": "알루미늄 프로파일 3030 L809, 상·하 3D 마이터 밀착 가공 + 클레비스 체결",
+   "spec": "알루미늄 프로파일 3030 L809, 상·하 3D 마이터 밀착 + 4면 경사 소켓 체결",
    "src": "구매(재단)",
    "material": "카탈로그",
    "mass_kg": 0.663
@@ -976,17 +985,17 @@
   {
    "group": "r_rot",
    "label": "brace_foot_f",
-   "ko": "삼각 브레이스 하부 클레비스 발 브래킷",
-   "spec": "SS400 t18 하부 랩 플랜지 + 후면 스톱월 + 양측 거셋 새들, 베이스판 M8×2 + 브레이스 M6×2",
+   "ko": "삼각 브레이스 하부 3D 소켓 발 브래킷",
+   "spec": "SS400 일체형 하부 랩 플랜지·t18 선반 + 3D 경사 4면 클램핑 소켓, 베이스판 M8×2 + 브레이스 M6",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 1.353
+   "mass_kg": 1.744
   },
   {
    "group": "r_rot",
    "label": "camera_brace_r",
    "ko": "마스트 전후 삼각 대각 브레이스(→ 수평암)",
-   "spec": "알루미늄 프로파일 3030 L790, 상·하 3D 마이터 밀착 가공 + 클레비스 체결",
+   "spec": "알루미늄 프로파일 3030 L790, 상·하 3D 마이터 밀착 + 4면 경사 소켓 체결",
    "src": "구매(재단)",
    "material": "카탈로그",
    "mass_kg": 0.647
@@ -994,11 +1003,20 @@
   {
    "group": "r_rot",
    "label": "brace_foot_r",
-   "ko": "삼각 브레이스 하부 클레비스 발 브래킷",
-   "spec": "SS400 t18 하부 랩 플랜지 + 후면 스톱월 + 양측 거셋 새들, 베이스판 M8×2 + 브레이스 M6×2",
+   "ko": "삼각 브레이스 하부 3D 소켓 발 브래킷",
+   "spec": "SS400 일체형 하부 랩 플랜지·t18 선반 + 3D 경사 4면 클램핑 소켓, 베이스판 M8×2 + 브레이스 M6",
    "src": "가공",
    "material": "steel",
-   "mass_kg": 1.353
+   "mass_kg": 1.613
+  },
+  {
+   "group": "r_rot",
+   "label": "brace_node_block",
+   "ko": "삼각 브레이스 상부 3D 소켓 클램프 블록",
+   "spec": "A6061-T6 70×44×26 + 수평암 양면 클램프 + 좌우 브레이스 3D 4면 소켓 일체형, M8×4 + M6",
+   "src": "가공",
+   "material": "al",
+   "mass_kg": 0.466
   },
   {
    "group": "r_rot",
@@ -1034,7 +1052,7 @@
    "spec": "SCM435 흑착색 렌치볼트(M8/M6) + 평와셔·T너트",
    "src": "구매",
    "material": "steel",
-   "mass_kg": 0.184
+   "mass_kg": 0.263
   },
   {
    "group": "r_rot",

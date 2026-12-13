@@ -16,14 +16,14 @@ import time
 from collections import OrderedDict
 from pathlib import Path
 
-from build123d import Axis, Box, Compound, Cylinder, Pos, Rot, Vector, chamfer, export_gltf, export_step
+from build123d import Axis, Box, Compound, Cylinder, Plane, Pos, Rectangle, Rot, Vector, chamfer, export_gltf, export_step, extrude
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_cad as B  # noqa: E402
 import geom as G  # noqa: E402
 import geom_r as R  # noqa: E402
 from build_cad import (CAM_LENSES, PROF, Part, bx, cx, cy, cz, plate_xz, plate_yz, prof_kg, rgbd_body, ring_z,  # noqa: E402,F401
-                       shcs, slewing_outer, status_tower, tslot, yr)
+                       shcs, slewing_outer, status_tower, tslot, tslot_socket, yr)
 
 ROOT = G.ROOT
 OUT = ROOT / "cad-output" / "restaurant"
@@ -139,18 +139,21 @@ def g_r_rot():
     arm_env = bx(mx - ah / 2, mx + ah / 2, y_in, 20, R.ARM_Z0, ztop)
     r_fasteners = []
 
-    # 1) 마스트 베이스 브래킷: 베이스판 하부 랩 플랜지(Z 65..74.9) + 외측 선반(Z 65..93) + 양측 삼각 보강리브 + 포스트 칼라
+    # 1) 마스트 베이스 브래킷: 베이스판 하부 랩 플랜지(Z 65..74.9) + 외측 선반(Z 65..93) + 양측 삼각 보강리브 + 4면 4080 클램핑 소켓
+    m_sock, m_sbolts = tslot_socket(
+        (mx, my, zp0), (mx, my, ztop), MT["post"], 0.0, 38.0, wall=6.0, gap=0.2,
+        bolt_s=(20.0,), bolt_sides=("+x", "-x", "-y"), bolt_d=8.0,
+    )
     m_base = (bx(mx - 50, mx + 50, my - pd / 2 - 8, -yb - 0.1, z0 - 10, zp0)
               + bx(mx - 50, mx + 50, -yb - 2.0, -yb + 28.0, z0 - 10, z0 - 0.1)
-              + bx(mx - 18, mx + 18, my - pd / 2 - 6, my - pd / 2 - 0.1, zp0, zp0 + 36)
-              + bx(mx - 18, mx + 18, y_in + 0.1, -yb - 0.2, zp0, zp0 + 32))
+              + m_sock)
     m_rib_pts = [(-yb - 0.2, zp0), (-yb - 0.2, zp0 + 52), (-yb - 12.0, zp0 + 52), (my - pd / 2 - 6, zp0 + 8), (my - pd / 2 - 6, zp0)]
     m_base = m_base + plate_yz(m_rib_pts, mx - 50, mx - 42) + plate_yz(m_rib_pts, mx + 42, mx + 50)
     parts.append(Part(m_base, "mast_base_bracket", "steel", "steel",
-                      ko="마스트 베이스 브래킷", spec="SS400 t18 하부 랩 플랜지 + 양측 삼각 거셋 리브 + 포스트 클램프, M8×6"))
+                      ko="마스트 베이스 브래킷", spec="SS400 t18 하부 랩 플랜지 + 양측 삼각 거셋 리브 + 4면 클램핑 소켓(H38), M8×6"))
     for bx_m in (mx - 34, mx, mx + 34):
         r_fasteners.append(shcs(bx_m, -yb + 14.0, z1, "+Z", d=8))
-    r_fasteners.append(shcs(mx, my - pd / 2 - 6, zp0 + 20, "-Y", d=8))
+    r_fasteners.extend(m_sbolts)
 
     post, Lp = tslot((mx, my, zp0), (mx, my, ztop), MT["post"])
     parts.append(Part(post, f"camera_mast_{MT['post']}", "alu", mass=prof_kg(MT["post"], Lp), ko="카메라 마스트",
@@ -159,32 +162,45 @@ def g_r_rot():
     parts.append(Part(arm, f"camera_arm_{MT['arm']}", "alu", mass=prof_kg(MT["arm"], La), ko="카메라 수평암",
                       spec=f"알루미늄 프로파일 {MT['arm']} L{La:.0f}", src="구매(재단)"))
 
-    # 2) 45° 니브레이스 (마스트 내면·수평암 하면 완전 밀착 마이터 절단) + 양면 코너/니 거셋 플레이트
+    # 2) 45° 니브레이스 (양단 4면 클램핑 소켓 + 마이터 밀착 + 양면 코너 거셋 플레이트)
     p_kn0, p_kn1 = Vector(mx, my, za - MT["knee"]), Vector(mx, yk, za)
     u_kn = (p_kn1 - p_kn0).normalized()
-    kn, Lk = tslot(tuple(p_kn0 - 35.0 * u_kn), tuple(p_kn1 + 35.0 * u_kn), MT["brace"])
+    p_kns, p_kne = tuple(p_kn0 - 35.0 * u_kn), tuple(p_kn1 + 35.0 * u_kn)
+    kn, Lk = tslot(p_kns, p_kne, MT["brace"])
     kn = (kn
           - bx(mx - 30, mx + 30, my - 60, y_in, za - MT["knee"] - 60, ztop + 20)
           - bx(mx - 30, mx + 30, y_in - 10, 40, R.ARM_Z0, ztop + 30))
     parts.append(Part(kn, "camera_knee_brace", "alu", mass=prof_kg(MT["brace"], Lk), ko="수평암 니브레이스",
-                      spec=f"알루미늄 프로파일 {MT['brace']} L{Lk:.0f}, 양단 45° 밀착 마이터 + 양면 거셋 체결", src="구매(재단)"))
-    kn_gus_pts = [(my - 15, ztop), (my - 15, R.ARM_Z0 - 75), (y_in, R.ARM_Z0 - 75), (y_in + 75, R.ARM_Z0), (y_in + 75, ztop)]
+                      spec=f"알루미늄 프로파일 {MT['brace']} L{Lk:.0f}, 양단 45° 밀착 마이터 + 4면 클램핑 소켓", src="구매(재단)"))
+    kn_clear = extrude(Plane(origin=Vector(*p_kns), x_dir=Vector(1, 0, 0), z_dir=u_kn) * Rectangle(30.4, 30.4),
+                       amount=(Vector(*p_kne) - Vector(*p_kns)).length)
+    ks0, kb0 = tslot_socket(p_kns, p_kne, MT["brace"], 76.0, 132.0, wall=5.0, gap=0.2, bolt_s=(120.0,), bolt_sides=("+x", "-x"), bolt_d=6.0)
+    ks1, kb1 = tslot_socket(p_kns, p_kne, MT["brace"], 152.0, 208.0, wall=5.0, gap=0.2, bolt_s=(164.0,), bolt_sides=("+x", "-x"), bolt_d=6.0)
+    ks0_fl = bx(mx - 20.2, mx + 20.2, y_in, y_in + 5.0, 645.0, 705.0) - kn_clear
+    ks1_fl = bx(mx - 20.2, mx + 20.2, -230.0, -168.0, R.ARM_Z0 - 5.0, R.ARM_Z0 - 0.1) - kn_clear
+    ks0 = (ks0 - post_env) + ks0_fl
+    ks1 = (ks1 - arm_env) + ks1_fl
+    parts.append(Part(ks0, "knee_brace_socket_low", "steel", "al", ko="니브레이스 하부 클램핑 소켓", spec="A6061-T6 4면 소켓 + 마스트 M6·브레이스 M6"))
+    parts.append(Part(ks1, "knee_brace_socket_high", "steel", "al", ko="니브레이스 상부 클램핑 소켓", spec="A6061-T6 4면 소켓 + 수평암 M6·브레이스 M6"))
+    r_fasteners.extend(kb0 + kb1)
+    r_fasteners.append(shcs(mx, y_in + 5.0, 654.0, "+Y", d=6))
+    r_fasteners.append(shcs(mx, -175.0, R.ARM_Z0 - 5.0, "-Z", d=6))
+
+    kn_gus_pts = [(my - 15, ztop), (my - 15, R.ARM_Z0 - 38), (y_in, R.ARM_Z0 - 38), (y_in + 38, R.ARM_Z0), (y_in + 38, ztop)]
     kn_gus = plate_yz(kn_gus_pts, mx - pw / 2 - 5.1, mx - pw / 2 - 0.1) + plate_yz(kn_gus_pts, mx + pw / 2 + 0.1, mx + pw / 2 + 5.1)
     parts.append(Part(kn_gus, "camera_mast_arm_gusset", "steel", "steel",
                       ko="마스트-수평암 양면 코너 거셋", spec="SS400 t5 양면 5각형 거셋, M8 T너트 체결"))
     for sx_g in (-1, 1):
         xf_g = mx + sx_g * (pw / 2 + 5.1)
         nd_g = "+X" if sx_g > 0 else "-X"
-        for gy_g, gz_g in ((my + 20, ztop - 20), (y_in - 18, R.ARM_Z0 - 25), (y_in - 18, R.ARM_Z0 - 58), (y_in + 28, ztop - 20), (y_in + 58, ztop - 20)):
+        for gy_g, gz_g in ((my + 20, ztop - 20), (y_in - 15, ztop - 20), (y_in - 15, R.ARM_Z0 - 20), (y_in + 18, ztop - 20)):
             r_fasteners.append(shcs(xf_g, gy_g, gz_g, nd_g, d=8))
 
-    # 3) 전후 삼각 대각 브레이스 상부 연결 블록 + 하부 밀착 발 브래킷(하부 랩 플랜지 + 클레비스 새들 리브)
+    # 3) 전후 삼각 대각 브레이스: 상부 3D 클램핑 소켓 일체형 노드 블록 + 하부 3D 경사 4면 클램핑 소켓 발 브래킷
     yn = yk + MT["node_dy"]
     node = (bx(mx - 35, mx + 35, yn - 22, yn + 22, R.ARM_Z0 - 26, R.ARM_Z0 - 0.1)
             + bx(mx - pw / 2 - 5.1, mx - pw / 2 - 0.1, yn - 22, yn + 22, R.ARM_Z0 - 26, ztop - 4)
             + bx(mx + pw / 2 + 0.1, mx + pw / 2 + 5.1, yn - 22, yn + 22, R.ARM_Z0 - 26, ztop - 4))
-    parts.append(Part(node, "brace_node_block", "steel", "al", ko="삼각 브레이스 상부 연결 클램프 블록",
-                      spec="A6061-T6 70×44×26 + 수평암 양면 T슬롯 클램프 일체형, M8×4 + 브레이스 M6×4"))
     for sx_g in (-1, 1):
         for ny_b in (yn - 12, yn + 12):
             r_fasteners.append(shcs(mx + sx_g * (pw / 2 + 5.1), ny_b, za, "+X" if sx_g > 0 else "-X", d=8))
@@ -194,7 +210,9 @@ def g_r_rot():
         p_bot_v = Vector(xf, my, zp0 + 15)
         p_top_v = Vector(xe, yn, R.ARM_Z0 - 13)
         u_br = (p_top_v - p_bot_v).normalized()
-        br, Lb = tslot(tuple(p_bot_v - 45.0 * u_br), tuple(p_top_v + 45.0 * u_br), MT["brace"])
+        p_s_v, p_e_v = p_bot_v - 45.0 * u_br, p_top_v + 45.0 * u_br
+        L_ext = (p_e_v - p_s_v).length
+        br, Lb = tslot(tuple(p_s_v), tuple(p_e_v), MT["brace"])
         top_x_cut = bx(mx - 80, xe, yn - 75, yn + 75, R.ARM_Z0 - 85, ztop + 30) if xf > mx else bx(xe, mx + 80, yn - 75, yn + 75, R.ARM_Z0 - 85, ztop + 30)
         br = (br
               - post_env
@@ -204,19 +222,41 @@ def g_r_rot():
               - bx(mx - 90, mx + 90, yn - 75, yn + 75, R.ARM_Z0 - 0.1, ztop + 40))
         parts.append(Part(br, f"camera_brace_{tg}", "alu", mass=prof_kg(MT["brace"], Lb),
                           ko="마스트 전후 삼각 대각 브레이스(→ 수평암)",
-                          spec=f"알루미늄 프로파일 {MT['brace']} L{Lb:.0f}, 상·하 3D 마이터 밀착 가공 + 클레비스 체결", src="구매(재단)"))
+                          spec=f"알루미늄 프로파일 {MT['brace']} L{Lb:.0f}, 상·하 3D 마이터 밀착 + 4면 경사 소켓 체결", src="구매(재단)"))
 
-        f_rib_pts = [(-yb - 2.0, zp0), (-338.0, zp0), (-338.0, zp0 + 34.0), (-345.0, zp0 + 34.0), (-345.0, zp0)]
-        foot = (bx(xf - 30, xf + 30, -345.0, -yb - 0.1, z0 - 10, zp0)
-                + bx(xf - 30, xf + 30, -yb - 2.0, -yb + 26.0, z0 - 10, z0 - 0.1)
-                + bx(xf - 30, xf + 30, -345.0, -338.0, zp0, zp0 + 34.0)
-                + plate_yz(f_rib_pts, xf - 30.0, xf - 24.5)
-                + plate_yz(f_rib_pts, xf + 24.5, xf + 30.0))
-        parts.append(Part(foot, f"brace_foot_{tg}", "steel", "steel", ko="삼각 브레이스 하부 클레비스 발 브래킷",
-                          spec="SS400 t18 하부 랩 플랜지 + 후면 스톱월 + 양측 거셋 새들, 베이스판 M8×2 + 브레이스 M6×2"))
+        # 상부 3D 소켓을 node 블록에 일체화 + 수직 T슬롯 볼트 필터링
+        sock_top, b_top = tslot_socket(
+            tuple(p_s_v), tuple(p_e_v), MT["brace"], s_start=L_ext - 88.0, s_end=L_ext - 15.0,
+            wall=6.0, gap=0.2, bolt_s=(L_ext - 74.0,), bolt_sides=("+x", "-x", "+y", "-y"), bolt_d=6.0,
+        )
+        sock_top = sock_top - post_env - arm_env - bx(mx - 90, mx + 90, yn - 75, yn + 75, R.ARM_Z0 - 0.1, ztop + 40)
+        node = node + sock_top
+        for blt in b_top:
+            bc = blt.bounding_box().center()
+            if not (mx - 36 <= bc.X <= mx + 36 and yn - 23 <= bc.Y <= yn + 23 and R.ARM_Z0 - 27 <= bc.Z <= ztop + 2) and bc.Z < R.ARM_Z0 - 5.0:
+                r_fasteners.append(blt)
+
+        # 하부 3D 경사 4면 클램핑 소켓 발 브래킷 (L선반 + 하부 랩 플랜지 + 경사 4면 소켓)
+        sock_bot, b_bot = tslot_socket(
+            tuple(p_s_v), tuple(p_e_v), MT["brace"], s_start=5.0, s_end=84.0,
+            wall=6.0, gap=0.2, bolt_s=(52.0, 72.0), bolt_sides=("+x", "-x", "+y", "-y"), bolt_d=6.0,
+        )
+        sock_bot = sock_bot - bx(xf - 95, xf + 95, -400, -yb + 40, z0 - 40, zp0) - bx(xf - 95, xf + 95, -yb - 0.1, 0, z0 - 40, zp0 + 90)
+        fx0, fx1 = (xf - 32, xf + 32) if xf > mx else (-183, -125)
+        foot = (bx(fx0, fx1, -348.0, -yb - 0.1, z0 - 10, zp0)
+                + bx(fx0, fx1, -yb - 2.0, -yb + 26.0, z0 - 10, z0 - 0.1)
+                + sock_bot)
+        parts.append(Part(foot, f"brace_foot_{tg}", "steel", "steel", ko="삼각 브레이스 하부 3D 소켓 발 브래킷",
+                          spec="SS400 일체형 하부 랩 플랜지·t18 선반 + 3D 경사 4면 클램핑 소켓, 베이스판 M8×2 + 브레이스 M6"))
         for fx_b in (xf - 16, xf + 16):
             r_fasteners.append(shcs(fx_b, -yb + 13.0, z1, "+Z", d=8))
-        r_fasteners.append(shcs(xf, -345.0, zp0 + 18.0, "-Y", d=6))
+        for blt in b_bot:
+            bc = blt.bounding_box().center()
+            if bc.X > -189.0 and bc.Y < -261.0 and bc.Z > zp0 + 6.0:
+                r_fasteners.append(blt)
+
+    parts.append(Part(node, "brace_node_block", "steel", "al", ko="삼각 브레이스 상부 3D 소켓 클램프 블록",
+                      spec="A6061-T6 70×44×26 + 수평암 양면 클램프 + 좌우 브레이스 3D 4면 소켓 일체형, M8×4 + M6"))
 
     # 4) 전방 20° 틸트 다중 부품 카메라 거치 브래킷 (수평암 새들 클램프 + 20° 틸트 요크·백플레이트)
     cxm, _, czm = R.CAM_CENTER

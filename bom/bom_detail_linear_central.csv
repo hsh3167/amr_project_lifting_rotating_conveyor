@@ -15,10 +15,10 @@
 14,회전부·컨베이어·비전,스토퍼 로터리 액추에이터,"ROBOTIS DYNAMIXEL XH430-V350-R (24V, RS-485, 28.5×46.5×34) + 기계식 하드스톱",구매,카탈로그,4,0.12,0.48,stopper_actuator_nL stopper_actuator_nR stopper_actuator_pL stopper_actuator_pR
 15,회전부·컨베이어·비전,스토퍼 연장축,Ø8 SUS303,가공,강,4,0.018,0.07,stopper_shaft_nL stopper_shaft_nR stopper_shaft_pL stopper_shaft_pR
 16,회전부·컨베이어·비전,광전센서(끝단 도착),"소형 확산반사형, 가이드 관통 Ø8",구매,카탈로그,2,0.05,0.1,photo_sensor_n photo_sensor_p
-17,회전부·컨베이어·비전,포스트 베이스 브래킷,"SS400 t18 L형 선반 + 양측 삼각 보강리브 t8 + 포스트 클램프, M8×6",가공,강,2,1.846,3.69,mast_base_bracket_L mast_base_bracket_R
+17,회전부·컨베이어·비전,포스트 베이스 브래킷,"A6061-T6 일체형 L선반(t18) + 양측 삼각 보강리브(t8) + 4면 클램핑 소켓(H38), M8×5·M6×2",가공,알루미늄,2,0.723,1.45,mast_base_bracket_L mast_base_bracket_R
 18,회전부·컨베이어·비전,카메라 포스트,알루미늄 프로파일 4040 L855,구매(재단),카탈로그,2,1.248,2.5,camera_post_4040_L camera_post_4040_R
-19,회전부·컨베이어·비전,카메라 포스트 삼각 대각 브레이스,"알루미늄 프로파일 3030 L436, 상·하 마이터 밀착 가공 + 양면 거셋 M6 체결",구매(재단),카탈로그,4,0.358,1.43,camera_brace_Ln camera_brace_Lp camera_brace_Rn camera_brace_Rp
-20,회전부·컨베이어·비전,삼각 브레이스 하부 클레비스 발 브래킷,"A6061-T6 일체형 L선반(t18) + 양면 클레비스 거셋(t6) + 전단 스톱립, 사이드판 M8×2 + 브레이스 M6×4",가공,알루미늄,4,0.399,1.6,brace_foot_Ln brace_foot_Lp brace_foot_Rn brace_foot_Rp
+19,회전부·컨베이어·비전,카메라 포스트 삼각 대각 브레이스,"알루미늄 프로파일 3030 L436, 상·하 마이터 밀착 가공 + 4면 소켓 M6 체결",구매(재단),카탈로그,4,0.358,1.43,camera_brace_Ln camera_brace_Lp camera_brace_Rn camera_brace_Rp
+20,회전부·컨베이어·비전,삼각 브레이스 하부 4면 소켓 발 브래킷,"A6061-T6 일체형 L선반(t18) + 경사 4면 클램핑 소켓(H45) + 전단 웹, 사이드판 M8×2 + 브레이스 M6×5",가공,알루미늄,4,0.505,2.02,brace_foot_Ln brace_foot_Lp brace_foot_Rn brace_foot_Rp
 21,회전부·컨베이어·비전,삼각 브레이스 상부 K-거셋 플레이트,"SS400 t6 + 5 mm 단차 보스 일체형, 포스트 M8×3 + 전후 브레이스 M6×4",가공,강,4,0.584,2.34,brace_top_gusset_L_in brace_top_gusset_L_out brace_top_gusset_R_in brace_top_gusset_R_out
 22,회전부·컨베이어·비전,문형 모서리 거셋,"SS400 t6 5각형 거셋, 포스트·크로스빔 M8×5 T너트 체결",가공,강,4,0.688,2.75,portal_gusset_Ln portal_gusset_Lp portal_gusset_Rn portal_gusset_Rp
 23,회전부·컨베이어·비전,문형 내측 90° 코너 브래킷,"다이캐스트 알루미늄 4040 전용 거셋 브래킷 40×40, M8×2",구매,알루미늄,2,0.054,0.11,portal_inner_bracket_L portal_inner_bracket_R
@@ -30,7 +30,7 @@
 29,회전부·컨베이어·비전,회전부 I/O 박스 거치 브래킷,"SS400 t8 상하 브래킷, M6 T너트 체결",가공,강,1,0.244,0.24,rot_io_bracket
 30,회전부·컨베이어·비전,회전부 I/O 박스,"CAN I/O, 드럼모터 드라이버, 스토퍼 버스, 단자 (−Y 포스트 외측)",구매/조립,카탈로그,1,1.2,1.2,rot_io_box
 31,회전부·컨베이어·비전,상태 표시등 거치 브래킷,"A6061 L형 리브 브래킷, 포스트 T슬롯 체결",가공,알루미늄,1,0.031,0.03,status_light_bracket
-32,회전부·컨베이어·비전,카메라 거치대·삼각 브레이스 체결 볼트 세트,SCM435 흑착색 렌치볼트(M8/M6/M5/M4) + 평와셔·T너트 일체,구매,강,1,0.476,0.48,camera_mount_fasteners
+32,회전부·컨베이어·비전,카메라 거치대·삼각 브레이스 체결 볼트 세트,SCM435 흑착색 렌치볼트(M8/M6/M5/M4) + 평와셔·T너트 일체,구매,강,1,0.499,0.5,camera_mount_fasteners
 33,회전부·컨베이어·비전,상태 표시등(3색 적층),24V LED 3색 + 부저,구매,카탈로그,5,0.05,0.25,status_light_base status_light_cap status_light_green status_light_red status_light_yellow
 34,컨베이어,평벨트,"PU 폭440 t2.5, 무단 이음",구매,우레탄/PU,1,1.926,1.93,conv_belt_PU
 35,컨베이어(스토퍼),스토퍼 허브,S45C,가공,강,4,0.03,0.12,finger_hub
@@ -45,7 +45,7 @@
 44,중앙리니어·LM(고정),고정 포스트 보강 거셋,A6061-T6 t12,가공,알루미늄,4,0.034,0.14,lm_fixed_rib_FL lm_fixed_rib_FR lm_fixed_rib_RL lm_fixed_rib_RR
 45,중앙리니어·LM(고정),1단 LM 레일(프로파일),HIWIN HGR15R L254 (양측 볼전동홈·M4 카운터보어 5개소),구매,강,4,0.389,1.56,lm_rail1_FL lm_rail1_FR lm_rail1_RL lm_rail1_RR
 46,중앙리니어·LM(고정),2:1 마스트 벨트 하부 텐셔너 앵커,"S45C 톱니 클램프 블록 + 장력조절 볼트, M6 체결",가공,강,4,0.092,0.37,lm_strap_anchor_base_FL lm_strap_anchor_base_FR lm_strap_anchor_base_RL lm_strap_anchor_base_RR
-47,중앙리니어·LM(고정),1단 LM 레일·고정 포스트 체결볼트 세트,SCM435 M4 카운터보어 렌치볼트 ×20 + M6/M5 볼트,구매,강,1,0.02,0.02,lm_stage0_fasteners
+47,중앙리니어·LM(고정),1단 LM 레일·고정 포스트 체결볼트 세트,SCM435 M4 카운터보어 렌치볼트 ×20 + M6/M5 볼트,구매,강,1,0.036,0.04,lm_stage0_fasteners
 48,중앙리니어·LM(고정),리프트 하한 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,lm_limit_low
 49,중앙리니어·LM(고정),리프트 상한 근접센서,"Autonics PRD12-4DP (M12, 4 mm, PNP NO)",구매,카탈로그,1,0.05,0.05,lm_limit_high
 50,중앙리니어·LM(고정),수직 케이블 체인 하부 브래킷,SS400 t5,가공,강,1,0.177,0.18,lm_cable_bracket
@@ -67,7 +67,7 @@
 66,1단 H프레임·마스트,1단 LM 블록 순환 엔드캡 세트,HIWIN HGH15CA 녹색 순환 캡 ×16,구매,카탈로그,1,0.05,0.05,lm_block1_endcaps
 67,1단 H프레임·마스트,1단 LM 블록 엔드 와이퍼 씰,HIWIN HGH15CA 더블립 방진 씰 ×16,구매,카탈로그,1,0.02,0.02,lm_block1_seals
 68,1단 H프레임·마스트,1단 LM 블록 그리스 니플,황동 M6 그리스 니플 ×4,구매,카탈로그,1,0.02,0.02,lm_block1_nipples
-69,1단 H프레임·마스트,2단 LM 레일·H프레임 체결볼트 세트,SCM435 M4 카운터보어 렌치볼트 ×20 + M6 볼트,구매,강,1,0.004,0.0,lm_stage1_fasteners
+69,1단 H프레임·마스트,2단 LM 레일·H프레임 체결볼트 세트,SCM435 M4 카운터보어 렌치볼트 ×20 + M6 볼트,구매,강,1,0.02,0.02,lm_stage1_fasteners
 70,상판·2단LM·회전고정,리프트 상판(코너 LM 마스트 관통),"A6061-T6 760x520x15, 선회베어링 탭 + 중앙 스크류 여유홀 Ø32 + 코너 마스트 포켓 4개",가공,알루미늄,1,14.494,14.49,lm_top_plate
 71,상판·2단LM·회전고정,상판 LM 마스트 보호 후드(탑햇),A6061-T6 121x90x66 (방진·끼임 방지 및 상부 캐리지 고정),가공,알루미늄,4,0.586,2.34,lm_hood_FL lm_hood_FR lm_hood_RL lm_hood_RR
 72,상판·2단LM·회전고정,2단 상부 LM 캐리지 플레이트,"S45C 12x44x259, 블록 체결홀 M4×8",가공,강,4,1.074,4.3,lm_carriage2_FL lm_carriage2_FR lm_carriage2_RL lm_carriage2_RR

@@ -140,3 +140,42 @@ export function makeGearPivot(root, name) {
   obj.position.sub(c); pivot.add(obj);
   return pivot;            // pivot.rotation.z = 피니언 각
 }
+
+// 분해도(exploded view)용: 부품별 개별 Mesh·Material을 병합하지 않고 보존하여 방사·축방향 분리와 클릭 하이라이트 지원
+export function finishModelExploded(root, { edges = true, edgeAngle = 30 } = {}) {
+  root.updateMatrixWorld(true);
+  const top = root.children.length === 1 && !root.children[0].isMesh && root.children[0].children.length ? root.children[0] : root;
+  const parts = [];
+  for (const partObj of [...top.children]) {
+    const partName = partObj.name || 'part';
+    const meshes = [];
+    const box = new THREE.Box3();
+    partObj.traverse(o => {
+      if (!o.isMesh) return;
+      o.castShadow = o.receiveShadow = true;
+      o.userData.partName = partName;
+      const nm = o.name || partName;
+      const f = finishFor(nm);
+      const col = o.material.color.getHex();
+      const mat = new THREE.MeshStandardMaterial({ color: col, metalness: f.m, roughness: f.r, envMapIntensity: f.env || 1.0 });
+      if (f.e) { mat.emissive = new THREE.Color(col); mat.emissiveIntensity = f.e; }
+      o.userData.origColor = col;
+      o.userData.origEmissive = mat.emissive.getHex();
+      o.userData.origEmissiveInt = mat.emissiveIntensity;
+      o.userData.origMat = mat;
+      o.material = mat;
+      if (edges) {
+        const l = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, edgeAngle), EDGE_MAT);
+        l.userData.edge = true; l.raycast = () => {};
+        o.add(l);
+        EDGE_LINES.push(l);
+      }
+      meshes.push(o);
+      box.expandByObject(o);
+    });
+    const center = new THREE.Vector3();
+    if (!box.isEmpty()) box.getCenter(center);
+    parts.push({ name: partName, obj: partObj, meshes, basePos: partObj.position.clone(), center });
+  }
+  return parts;
+}

@@ -21,7 +21,7 @@
       "belt_z_geom": 786.55,
       "belt_matches": true,
       "solids": 171,
-      "boolean_checks": 197,
+      "boolean_checks": 221,
       "bbox": {
         "x": [
           -540,
@@ -97,20 +97,20 @@
     "la_stage1": 177,
     "la_top_fixed": 451,
     "lift_fixed": 257,
-    "lm_lift_fixed": 193,
-    "lm_stage1": 174,
-    "lm_top_fixed": 362,
-    "r_deck": 118,
+    "lm_lift_fixed": 875,
+    "lm_stage1": 1734,
+    "lm_top_fixed": 1102,
+    "r_deck": 551,
     "r_lip": 12,
-    "r_pusher": 34,
-    "r_rot": 1236,
-    "rot": 1824,
+    "r_pusher": 68,
+    "r_rot": 1980,
+    "rot": 1810,
     "rover_body": 71,
     "slider": 70,
     "top_fixed": 356,
     "wheel": 256
   },
   "bom_lines": 80,
-  "upper_mass_kg": 172.9,
-  "elapsed_s": 392
+  "upper_mass_kg": 171.1,
+  "elapsed_s": 420
 }

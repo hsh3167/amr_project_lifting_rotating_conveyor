@@ -19,7 +19,7 @@
       "belt_z_geom": 795.0,
       "belt_matches": true,
       "solids": 168,
-      "boolean_checks": 259,
+      "boolean_checks": 283,
       "bbox": {
         "x": [
           -540,
@@ -89,6 +89,6 @@
     "la_top_fixed": 451
   },
   "bom_lines": 65,
-  "upper_mass_kg": 170.0,
-  "elapsed_s": 478
+  "upper_mass_kg": 168.2,
+  "elapsed_s": 101
 }

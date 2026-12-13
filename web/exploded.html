@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROVER-X 차상부 유닛 3D 분해도</title>
+<style>
+  :root { --bg:#edf1f5; --panel:#ffffffef; --ink:#1d232a; --mute:#64707d; --line:#d6dce2; --acc:#0f8f86; --blue:#1d4ed8; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; font:13px/1.45 "Pretendard","Malgun Gothic",system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  #view { position:fixed; inset:0; }
+  #panel { position:fixed; top:10px; left:10px; bottom:10px; width:348px; overflow-y:auto; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; backdrop-filter:blur(6px); box-shadow:0 4px 18px #0001; }
+  h1 { font-size:15px; margin:0 0 2px; }
+  .sub { color:var(--mute); font-size:11.5px; margin-bottom:8px; }
+  h2 { font-size:12px; margin:11px 0 6px; padding-top:9px; border-top:1px solid var(--line); color:#2f3a45; letter-spacing:.02em; display:flex; justify-content:space-between; align-items:center; }
+  .row { display:flex; gap:5px; flex-wrap:wrap; align-items:center; margin:4px 0; }
+  button { font:inherit; font-size:12px; padding:4px 8px; border:1px solid #c5ccd4; background:#fff; border-radius:6px; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:var(--acc); }
+  button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  button.xs { font-size:11px; padding:2px 6px; }
+  select, input[type=text] { font:inherit; font-size:12px; padding:4px 6px; border:1px solid #c5ccd4; border-radius:6px; background:#fff; }
+  input[type=range] { flex:1; accent-color:var(--acc); }
+  .val { min-width:54px; text-align:right; font-variant-numeric:tabular-nums; font-weight:700; }
+  .hint { color:var(--mute); font-size:11.5px; }
+  label { display:inline-flex; gap:4px; align-items:center; cursor:pointer; }
+  .layer-row { display:flex; align-items:center; gap:6px; padding:4px 6px; border:1px solid #e6ebf0; border-radius:7px; margin:4px 0; background:#fafbfc; font-size:12px; }
+  .dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .layer-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+  .layer-cnt { font-size:11px; color:var(--mute); font-variant-numeric:tabular-nums; }
+  #bomList { max-height:200px; overflow-y:auto; border:1px solid #e2e7ec; border-radius:7px; background:#fff; }
+  .bom-item { display:flex; justify-content:space-between; gap:6px; padding:4px 7px; border-bottom:1px solid #f0f3f6; cursor:pointer; font-size:11.5px; }
+  .bom-item:hover { background:#f0fdfa; }
+  .bom-item.sel { background:#dbeafe; font-weight:700; }
+  .bom-item .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bom-item .wt { color:var(--mute); font-variant-numeric:tabular-nums; flex:none; }
+  #hud { position:fixed; top:10px; right:10px; width:336px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:11px 13px; box-shadow:0 4px 18px #0001; }
+  #hud .big { font-size:14px; font-weight:700; color:var(--blue); margin-bottom:4px; }
+  #hud .k { color:var(--mute); }
+  #hud table { width:100%; border-collapse:collapse; font-size:12px; margin-top:4px; }
+  #hud td { padding:2px 3px; border-bottom:1px solid #eef1f4; vertical-align:top; }
+  #hud td:first-child { width:68px; color:var(--mute); }
+  #legend { position:fixed; right:10px; bottom:10px; background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:8px 11px; font-size:11.5px; color:#334; max-width:340px; }
+  .lbl3d { position:fixed; pointer-events:none; transform:translate(-50%, -50%); background:#1d232acc; color:#fff; padding:2px 7px; border-radius:5px; font-size:11px; font-weight:600; white-space:nowrap; border:1px solid #ffffff33; }
+  #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px; color:#334; background:#e6e9ed; z-index:9; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="labels"></div>
+<div id="loading">차상부 CAD 모델(glTF) 불러오는 중…</div>
+
+<div id="panel">
+  <h1>차상부 유닛 3D 분해도</h1>
+  <div class="sub">CAD 원본 부품별 축·방사 분해 및 체결 구조 확인</div>
+
+  <div class="row">
+    <select id="verSel" style="width:100%;font-weight:700">
+      <option value="linear_central" selected>🎯 중앙 리니어 + 4코너 LM (C0.2-LM · 권장)</option>
+      <option value="scissor">🏭 공장용 시저 리프트 (C0.2)</option>
+      <option value="linear">🔩 공장용 4축 리니어 (C0.2-LA)</option>
+      <option value="restaurant">🍽 식당용 트레이 서빙 (R0.1)</option>
+    </select>
+  </div>
+
+  <h2>분해도 제어</h2>
+  <div class="row"><input type="range" id="expSlider" min="0" max="100" step="1" value="65"><span class="val" id="expVal">65%</span></div>
+  <div class="row">
+    <button id="exp0">조립 (0%)</button>
+    <button id="exp50">모듈 (50%)</button>
+    <button id="exp100">상세 (100%)</button>
+    <button id="expAuto" class="primary">▶ 자동 왕복</button>
+  </div>
+  <div class="row"><span style="width:86px;font-size:11.5px;color:var(--mute)">수직 계층 배율</span><input type="range" id="axialScale" min="0" max="180" step="5" value="100"><span class="val" id="axialVal">1.0×</span></div>
+  <div class="row"><span style="width:86px;font-size:11.5px;color:var(--mute)">부품 방사 배율</span><input type="range" id="radialScale" min="0" max="180" step="5" value="100"><span class="val" id="radialVal">1.0×</span></div>
+  <div class="row">
+    <label><input type="checkbox" id="showGuides" checked> 조립 가이드선</label>
+    <label><input type="checkbox" id="showLabels" checked> 계층 라벨</label>
+    <label><input type="checkbox" id="showEdges" checked> 외곽선</label>
+    <label><input type="checkbox" id="hideRover"> 하부 숨김</label>
+  </div>
+
+  <h2>집중 보기 (부위별 줌)</h2>
+  <div class="row">
+    <button data-focus="all">전체</button>
+    <button data-focus="lift">리프트·LM</button>
+    <button data-focus="rot">선회베어링·구동</button>
+    <button data-focus="work">컨베이어/서빙</button>
+    <button data-focus="cam">카메라·삼각소켓</button>
+  </div>
+
+  <h2>조립 계층 (단독·투명·표시) <button id="showAllLayers" class="xs">모두 표시</button></h2>
+  <div id="layerBox"></div>
+
+  <h2>부품 목록 (<span id="partCnt">0</span>종 · 클릭 시 강조)</h2>
+  <div class="row"><input type="text" id="bomFilter" placeholder="품명/라벨 검색 (예: LM, 브레이스, 소켓, 스크류)" style="width:100%"></div>
+  <div id="bomList"></div>
+</div>
+
+<div id="hud">
+  <div class="big" id="selTitle">부품 클릭 인스펙터</div>
+  <div class="hint" id="selSub">3D 모델의 부품을 클릭하거나 좌측 목록에서 선택하면 조립 계층·규격·질량을 표시합니다.</div>
+  <table id="selTbl"></table>
+</div>
+
+<div id="legend">
+  <b>조작 안내</b>: 좌클릭 회전 · 우클릭 이동 · 휠 줌 · 부품 클릭 선택<br>
+  <span style="color:#64707d">분해도 0% → 조립품, 50% → 모듈 계층 분리, 100% → 볼트·소켓·LM블록·내외륜 세부 분리</span>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { setupQuality, finishModelExploded, registerEdges } from './quality.js';
+
+const mm = v => v / 1000, D2R = Math.PI / 180;
+const $ = id => document.getElementById(id);
+
+const LAYERS = [
+  { id: 'L0_rover', name: '0. ROVER-X 하부 차체·휠', color: '#475569', baseY: -0.22 },
+  { id: 'L1_ebox', name: '1. 전·후방 전장박스·비상정지', color: '#64748b', baseY: 0.06 },
+  { id: 'L2_lift_base', name: '2. 리프트 하부·구동 모터·스크류', color: '#0284c7', baseY: 0.14 },
+  { id: 'L3_lift_mid', name: '3. 리프트 중간단 (1단/H프레임/시저)', color: '#0d9488', baseY: 0.56 },
+  { id: 'L4_top_rot', name: '4. 상판·2단 LM·회전 고정부', color: '#2563eb', baseY: 0.98 },
+  { id: 'L5_work', name: '5. 선회외륜·턴테이블·작업모듈', color: '#d97706', baseY: 1.46 },
+  { id: 'L6_cam', name: '6. 카메라 포털·삼각 브레이스·소켓', color: '#7c3aed', baseY: 1.98 },
+];
+const LAYER_MAP = Object.fromEntries(LAYERS.map(l => [l.id, l]));
+
+const VERSIONS = {
+  linear_central: {
+    title: '중앙 리니어 + 4코너 LM (C0.2-LM)',
+    budget: '../docs/mass_budget_linear_central.json',
+    groups: ['rover_body', 'wheel', 'lm_lift_fixed', 'lm_stage1', 'lm_top_fixed', 'rot', 'finger'],
+    hasBelt: true, hasStraps: true,
+  },
+  scissor: {
+    title: '공장용 시저 리프트 (C0.2)',
+    budget: '../docs/mass_budget.json',
+    groups: ['rover_body', 'wheel', 'lift_fixed', 'slider', 'armA', 'armB', 'top_fixed', 'rot', 'finger'],
+    hasBelt: true,
+  },
+  linear: {
+    title: '공장용 4축 리니어 (C0.2-LA)',
+    budget: '../docs/mass_budget_linear.json',
+    groups: ['rover_body', 'wheel', 'la_lift_fixed', 'la_stage1', 'la_top_fixed', 'rot', 'finger'],
+    hasBelt: true,
+  },
+  restaurant: {
+    title: '식당용 트레이 서빙 (R0.1)',
+    budget: '../docs/mass_budget_restaurant.json',
+    groups: ['rover_body', 'wheel', 'lift_fixed', 'slider', 'armA', 'armB', 'top_fixed', 'r_rot', 'r_deck', 'r_pusher', 'r_lip'],
+    hasBelt: false,
+  },
+};
+
+function classifyLayer(partName, grpName) {
+  if (grpName === 'rover_body' || grpName === 'wheel') return 'L0_rover';
+  if (/^(ebox_|estop_)/.test(partName)) return 'L1_ebox';
+  if (grpName === 'lift_fixed' || grpName === 'la_lift_fixed' || grpName === 'lm_lift_fixed') return 'L2_lift_base';
+  if (grpName === 'slider' || grpName === 'armA' || grpName === 'armB' || grpName === 'la_stage1' || grpName === 'lm_stage1' || grpName === 'strap') return 'L3_lift_mid';
+  if (grpName === 'top_fixed' || grpName === 'la_top_fixed' || grpName === 'lm_top_fixed') return 'L4_top_rot';
+  if (grpName === 'r_rot') {
+    if (/(mast_|brace_|camera_|knee_brace|rot_io_box|status_light)/.test(partName)) return 'L6_cam';
+    return 'L5_work';
+  }
+  if (grpName === 'rot') {
+    if (/(mast_|brace_|portal_|camera_|rot_io_|status_light)/.test(partName)) return 'L6_cam';
+    return 'L5_work';
+  }
+  if (['belt', 'finger', 'r_deck', 'r_pusher', 'r_lip'].includes(grpName)) return 'L5_work';
+  return 'L5_work';
+}
+
+// 부품 이름 → (dxW, dyW, dzW) 세부 방사/축 분해 벡터 (Three.js 월드 좌표, 미터, 100% 기준)
+function detailOffset(name, grpName, centerWorld) {
+  const sgn = v => (v > 0.03 ? 1 : v < -0.03 ? -1 : 0);
+  const sx = sgn(centerWorld.x), sz = sgn(centerWorld.z);
+
+  if (grpName === 'wheel') return [sx * 0.14, -0.04, sz * 0.14];
+  if (grpName === 'rover_body') {
+    if (name.includes('deck')) return [0, 0.05, 0];
+    if (name.includes('strip')) return [0, 0.02, 0];
+    if (name.includes('lidar_F')) return [0.10, 0, 0];
+    if (name.includes('lidar_R')) return [-0.10, 0, 0];
+    return [0, 0, 0];
+  }
+  if (/^ebox_front/.test(name)) return [0.28, 0.04, 0];
+  if (/^ebox_rear/.test(name)) return [-0.28, 0.04, 0];
+  if (/^estop_/.test(name)) return [-0.30, 0.14, sz * 0.05];
+
+  // 리프트 고정부 (L2)
+  if (/base_plate$/.test(name)) return [0, -0.04, 0];
+  if (/lm_bevel_gearbox/.test(name)) return [0.08, 0.03, 0];
+  if (/lm_servo_750W/.test(name)) return [0.24, 0.03, 0];
+  if (/lm_servo_foot/.test(name)) return [0.24, -0.04, 0];
+  if (/lm_ball_screw/.test(name)) return [0, 0.14, 0];
+  if (/lm_fixed_post_/.test(name)) return [sx * 0.16, 0.02, sz * 0.12];
+  if (/lm_fixed_rib_/.test(name)) return [sx * 0.22, 0.02, sz * 0.12];
+  if (/lm_rail1_/.test(name)) return [sx * 0.10, 0.06, sz * 0.12];
+  if (/lm_strap_anchor_base_/.test(name)) return [sx * 0.16, 0.02, sz * 0.19];
+  if (/lm_stage0_fasteners/.test(name)) return [0, 0.08, 0.18];
+  if (/(la_gearbox|la_stage0_tube|la_stage0_collar)/.test(name)) return [sx * 0.15, 0.03, sz * 0.12];
+  if (/la_servo_/.test(name)) return [sx * 0.06, 0.10, sz * 0.12];
+  if (/la_ball_screw_/.test(name)) return [sx * 0.15, 0.14, sz * 0.12];
+  if (/(lift_servo|lift_gearbox)/.test(name)) return [-0.18, 0.02, 0];
+  if (/(ball_screw|bk20|track_B|clevis_A)/.test(name)) return [0, 0.04, sz * 0.08];
+
+  // 리프트 중간단 (L3)
+  if (/lm_ball_nut/.test(name)) return [0, -0.09, 0];
+  if (/lm_nut_collar/.test(name)) return [0, -0.04, 0];
+  if (/lm_hframe_cross/.test(name)) return [0, 0.0, 0];
+  if (/lm_hframe_side_/.test(name)) return [0, 0.0, sz * 0.06];
+  if (/lm_hframe_gusset_/.test(name)) return [sx * 0.06, 0.0, sz * 0.10];
+  if (/lm_mid_mast_/.test(name)) return [sx * 0.15, 0.03, sz * 0.14];
+  if (/lm_block1_/.test(name)) return [sx * 0.21, -0.04, sz * 0.14];
+  if (/lm_rail2_/.test(name)) return [sx * 0.09, 0.05, sz * 0.14];
+  if (/lm_sheave_clevis_/.test(name)) return [sx * 0.15, 0.05, sz * 0.21];
+  if (/(lm_sync_roller|lm_roller_pin|lm_strap_wrap)/.test(name)) return [sx * 0.15, 0.08, sz * 0.25];
+  if (/(lm_block1_endcaps|lm_block1_seals|lm_block1_nipples|lm_stage1_fasteners)/.test(name)) return [sx * 0.22, 0.02, sz * 0.18];
+  if (grpName === 'strap') return [0, 0.06, 0];
+  if (/la_stage1_/.test(name)) return [sx * 0.15, 0.03, sz * 0.12];
+  if (grpName === 'armA') return [0, 0.05, sz * 0.12];
+  if (grpName === 'armB') return [0, -0.05, sz * 0.04];
+  if (grpName === 'slider') return [0.14, 0, sz * 0.04];
+
+  // 상판 + 회전 고정부 (L4)
+  if (/(top_plate|track_A|channel_|clevis_B|pin_B)/.test(name)) return [0, -0.02, 0];
+  if (/lm_hood_/.test(name)) return [sx * 0.14, 0.14, sz * 0.13];
+  if (/lm_carriage2_/.test(name)) return [sx * 0.10, -0.06, sz * 0.13];
+  if (/lm_block2_/.test(name)) return [sx * 0.16, -0.09, sz * 0.13];
+  if (/lm_strap_anchor_top_/.test(name)) return [sx * 0.14, -0.11, sz * 0.19];
+  if (/(lm_block2_endcaps|lm_block2_seals|lm_block2_nipples|lm_stage2_fasteners)/.test(name)) return [sx * 0.16, -0.08, sz * 0.18];
+  if (/la_turret_cap_/.test(name)) return [sx * 0.15, 0.16, sz * 0.13];
+  if (/la_turret_wall_/.test(name)) return [sx * 0.15, 0.10, sz * 0.13];
+  if (/la_stage2_tube_/.test(name)) return [sx * 0.15, -0.10, sz * 0.13];
+  if (/rot_gearhead/.test(name)) return [-0.04, -0.12, 0.06];
+  if (/rot_servo/.test(name)) return [0.12, -0.12, 0.06];
+  if (/rot_output_shaft/.test(name)) return [-0.04, 0.04, 0.06];
+  if (/pinion_gear/.test(name)) return [-0.04, 0.12, 0.06];
+  if (/pinion_guard/.test(name)) return [-0.14, 0.14, 0.10];
+  if (/slewing_inner_ring/.test(name)) return [0, 0.11, 0];
+  if (/slip_ring_stator/.test(name)) return [0, 0.21, 0];
+  if (/home_sensor/.test(name)) return [0, 0.14, -0.14];
+
+  // 작업 모듈 (L5)
+  if (/slewing_outer_ring/.test(name)) return [0, -0.16, 0];
+  if (/turntable/.test(name)) return [0, -0.08, 0];
+  if (/slip_ring_rotor/.test(name)) return [0, -0.12, 0];
+  if (/home_dog/.test(name)) return [0.06, -0.08, 0];
+  if (/(conv_bottom_plate|serve_base_plate)/.test(name)) return [0, 0.0, 0];
+  if (/bed_support/.test(name)) return [sx * 0.05, 0.07, 0];
+  if (/slider_bed/.test(name)) return [0, 0.13, 0];
+  if (/conv_belt_PU/.test(name)) return [0, 0.20, 0];
+  if (/drum_motor/.test(name)) return [0.18, 0.09, 0];
+  if (/idler_pulley/.test(name)) return [-0.18, 0.09, 0];
+  if (/conv_side_plate/.test(name)) return [0, 0.06, sz * 0.15];
+  if (/(side_guide|guide_bracket|photo_sensor)/.test(name)) return [0, 0.16, sz * 0.18];
+  if (/stopper_/.test(name)) return [sx * 0.10, 0.06, sz * 0.20];
+  if (grpName === 'finger') return [sx * 0.16, 0.14, sz * 0.22];
+  if (/ext_rail/.test(name)) return [0, 0.06, sz * 0.06];
+  if (/(ext_drive|ext_idler|ext_belt|flat_cable)/.test(name)) return [sx * 0.08, 0.06, sz * 0.04];
+  if (/ext_motor/.test(name)) return [-0.10, -0.09, 0.04];
+  if (grpName === 'r_deck') {
+    if (/ext_block|ext_belt_clamp/.test(name)) return [0, 0.08, sz * 0.08];
+    if (/pusher_linear|pusher_motor|pusher_passive_rail/.test(name)) return [0, 0.22, sz * 0.08];
+    if (/(table_sensor|lip_servo|lip_bearing)/.test(name)) return [0.10, 0.18, sz * 0.08];
+    if (/uhmw|nose_bar|tray_side_guide/.test(name)) return [0, 0.22, sz * 0.04];
+    return [0, 0.15, 0];
+  }
+  if (grpName === 'r_pusher') return [0.06, 0.32, 0];
+  if (grpName === 'r_lip') return [0.22, 0.16, 0];
+
+  // 상부 카메라 문형 + 삼각 지지대 (L6)
+  if (/mast_base_bracket/.test(name)) return [0, -0.10, sz * 0.10];
+  if (/brace_foot/.test(name)) return [sx * 0.08, -0.10, sz * 0.10];
+  if (/camera_brace/.test(name)) return [sx * 0.14, 0.02, sz * 0.10];
+  if (/(camera_knee_brace|knee_brace_socket)/.test(name)) return [0, -0.02, 0.06];
+  if (/brace_top_gusset_/.test(name)) return [0, 0.04, sz * 0.16];
+  if (/brace_node_block/.test(name)) return [0, -0.06, -0.08];
+  if (/camera_(post|mast)/.test(name)) return [0, 0.04, sz * 0.06];
+  if (/camera_arm(?!_saddle)/.test(name)) return [0, 0.10, 0];
+  if (/(portal_gusset|camera_mast_arm_gusset)/.test(name)) return [sx * 0.12, 0.12, sz * 0.06];
+  if (/portal_inner_bracket/.test(name)) return [0, 0.08, sz * 0.02];
+  if (/camera_crossbeam/.test(name)) return [0, 0.16, 0];
+  if (/(camera_beam_saddle|camera_arm_saddle)/.test(name)) return [0, 0.08, 0];
+  if (/camera_bracket/.test(name)) return [0, -0.02, 0];
+  if (/(rgbd_camera|camera_lens)/.test(name)) return [0, -0.10, 0];
+  if (/camera_visor_guard/.test(name)) return [0, -0.18, 0];
+  if (/(status_light|rot_io)/.test(name)) return [0, 0.04, sz * 0.14];
+  if (/camera_mount_fasteners/.test(name)) return [0, 0.0, sz * 0.18];
+  return [sx * 0.06, 0, sz * 0.06];
+}
+
+// ================================================================ 씬
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xedf1f5);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('view').appendChild(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.04, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const hemi = new THREE.HemisphereLight(0xffffff, 0x8b95a1, 1.3); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfffcf5, 1.7); sun.position.set(4.5, 8.0, 5.5); sun.castShadow = true; scene.add(sun);
+const Q = setupQuality(renderer, scene, sun, { hemi });
+
+const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.ShadowMaterial({ opacity: 0.18 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.25; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(6, 24, 0xc3cbd4, 0xdce2e8);
+grid.position.y = -0.251; scene.add(grid);
+
+const rootGroup = new THREE.Group(); scene.add(rootGroup);
+const guidesGroup = new THREE.Group(); scene.add(guidesGroup);
+
+const loader = new GLTFLoader();
+const GLB_CACHE = {};
+async function getGLB(name) {
+  if (!GLB_CACHE[name]) {
+    const g = await loader.loadAsync(`models/${name}.glb?t=${Date.now()}`);
+    GLB_CACHE[name] = g.scene;
+  }
+  return GLB_CACHE[name].clone(true);
+}
+
+const PARAMS_PROMISE = fetch(`../params.json?t=${Date.now()}`).then(r => r.json());
+const BUDGET_CACHE = {};
+async function getBudget(path) {
+  if (!BUDGET_CACHE[path]) BUDGET_CACHE[path] = await fetch(`${path}?t=${Date.now()}`).then(r => r.json());
+  return BUDGET_CACHE[path];
+}
+
+// ================================================================ 상태 & 모델 로드
+const state = {
+  ver: 'linear_central',
+  exp: 0.65,
+  axialScale: 1.0,
+  radialScale: 1.0,
+  auto: false, autoDir: 1,
+  hideRover: false,
+  selected: null,
+  layerVis: Object.fromEntries(LAYERS.map(l => [l.id, true])),
+  layerXray: Object.fromEntries(LAYERS.map(l => [l.id, false])),
+};
+let ALL_PARTS = [];
+let LAYER_GUIDES = [];
+let LABEL_ELS = {};
+let ACTIVE_BUDGET = null;
+
+function clearGroup(gr) {
+  while (gr.children.length) gr.remove(gr.children[0]);
+}
+
+function addPartRecord(rec, grpName, instTag) {
+  rec.layer = classifyLayer(rec.name, grpName);
+  rec.instTag = instTag;
+  const wp = new THREE.Vector3();
+  rec.obj.updateMatrixWorld(true);
+  // 부품 메쉬 중심의 조립 상태 월드 좌표 계산
+  const b = new THREE.Box3();
+  for (const m of rec.meshes) b.expandByObject(m);
+  if (!b.isEmpty()) b.getCenter(wp);
+  rec.worldCenter0 = wp.clone();
+  rec.detailW = detailOffset(rec.name, grpName, wp);
+  ALL_PARTS.push(rec);
+}
+
+function makeProceduralPart(mesh, name, grpName) {
+  const mat = mesh.material;
+  mesh.castShadow = mesh.receiveShadow = true;
+  mesh.userData.partName = name;
+  mesh.userData.origColor = mat.color.getHex();
+  mesh.userData.origEmissive = mat.emissive ? mat.emissive.getHex() : 0;
+  mesh.userData.origEmissiveInt = mat.emissiveIntensity || 0;
+  mesh.userData.origMat = mat;
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), new THREE.LineBasicMaterial({ color: 0x0b0d10, transparent: true, opacity: 0.3, depthWrite: false }));
+  edge.userData.edge = true; edge.raycast = () => {};
+  mesh.add(edge); registerEdges(mesh);
+  return { name, obj: mesh, meshes: [mesh], basePos: mesh.position.clone(), center: new THREE.Vector3() };
+}
+
+async function loadVersion(verKey) {
+  $('loading').style.display = 'flex';
+  state.ver = verKey;
+  state.selected = null;
+  clearGroup(rootGroup); clearGroup(guidesGroup);
+  ALL_PARTS = []; LAYER_GUIDES = [];
+  const P = await PARAMS_PROMISE;
+  const cfg = VERSIONS[verKey];
+  ACTIVE_BUDGET = await getBudget(cfg.budget);
+  const loaded = {};
+  await Promise.all(cfg.groups.map(async n => { loaded[n] = await getGLB(n); }));
+
+  const RV = P.rover, RT = P.rotation, CV = P.conveyor, LF = P.lift, LM = P.linear_central_lift, LA = P.linear_lift, SV = P.serving;
+  const WB = mm(RV.wheelbase), TR = mm(RV.track), WR = mm(RV.wheel_diameter) / 2;
+  const rotH = mm(RT.bearing_h + RT.turntable_t);
+  const beltRel = rotH + mm(CV.height);
+
+  // Scissor 10° 기본 좌표 계산
+  const zPivB = mm(RV.deck_z + LF.base_plate[2] + LF.track_t + LF.roller_d / 2);
+  const armL = mm(LF.arm_length), XF = mm(LF.x_fixed), th0 = LF.theta_min_deg * D2R;
+  const liftBase = zPivB + mm(LF.track_t + LF.roller_d / 2 + LF.top_plate[2]);
+  const liftTopScissor = liftBase + armL * Math.sin(th0);
+  const liftTopZ = verKey === 'linear_central' ? mm(LM.lift_top_min) : verKey === 'linear' ? mm(LA.lift_top_min) : liftTopScissor;
+
+  const mountGLB = (glbName, parent, pos, rotEuler, tag = '') => {
+    const g = loaded[glbName].clone(true);
+    if (pos) g.position.set(...pos);
+    if (rotEuler) g.rotation.set(...rotEuler);
+    parent.add(g);
+    g.updateMatrixWorld(true);
+    for (const rec of finishModelExploded(g)) addPartRecord(rec, glbName, tag);
+    return g;
+  };
+
+  mountGLB('rover_body', rootGroup, [0, 0, 0]);
+  for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    mountGLB('wheel', rootGroup, [sx * WB / 2, WR, -sy * TR / 2], null, `wh_${sx}_${sy}`);
+  }
+
+  if (verKey === 'linear_central') {
+    mountGLB('lm_lift_fixed', rootGroup, [0, 0, 0]);
+    mountGLB('lm_stage1', rootGroup, [0, 0, 0]);
+    const top = mountGLB('lm_top_fixed', rootGroup, [0, liftTopZ, 0]);
+    const rot = mountGLB('rot', rootGroup, [0, liftTopZ, 0]);
+    const strapMat = new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.72, metalness: 0.06 });
+    const strapWrap = new THREE.Group(); rootGroup.add(strapWrap);
+    for (const sx of [1, -1]) for (const sy of [1, -1]) {
+      const mOut = new THREE.Mesh(new THREE.BoxGeometry(0.0022, 0.218, 0.012), strapMat.clone());
+      mOut.position.set(sx * 0.3199, 0.545, -sy * 0.229); strapWrap.add(mOut);
+      addPartRecord(makeProceduralPart(mOut, 'lm_mast_straps', 'strap'), 'strap', `so_${sx}_${sy}`);
+      const mIn = new THREE.Mesh(new THREE.BoxGeometry(0.0022, 0.213, 0.012), strapMat.clone());
+      mIn.position.set(sx * 0.2881, 0.547, -sy * 0.229); strapWrap.add(mIn);
+      addPartRecord(makeProceduralPart(mIn, 'lm_mast_straps', 'strap'), 'strap', `si_${sx}_${sy}`);
+    }
+    void top; void rot;
+  } else if (verKey === 'linear') {
+    mountGLB('la_lift_fixed', rootGroup, [0, 0, 0]);
+    mountGLB('la_stage1', rootGroup, [0, 0, 0]);
+    mountGLB('la_top_fixed', rootGroup, [0, liftTopZ, 0]);
+    mountGLB('rot', rootGroup, [0, liftTopZ, 0]);
+  } else {
+    const c = armL * Math.cos(th0), h = armL * Math.sin(th0), mx = XF + c / 2, mz = zPivB + h / 2;
+    mountGLB('lift_fixed', rootGroup, [0, 0, 0]);
+    mountGLB('slider', rootGroup, [XF + c, zPivB, 0]);
+    mountGLB('armA', rootGroup, [mx, mz, 0], [0, 0, th0]);
+    mountGLB('armB', rootGroup, [mx, mz, 0], [0, 0, -th0]);
+    mountGLB('top_fixed', rootGroup, [0, liftTopZ, 0]);
+    if (verKey === 'scissor') {
+      mountGLB('rot', rootGroup, [0, liftTopZ, 0]);
+    } else {
+      mountGLB('r_rot', rootGroup, [0, liftTopZ, 0]);
+      mountGLB('r_deck', rootGroup, [0, liftTopZ, 0]);
+      const xcCarry = mm(SV.lip.hinge_x - 1 - SV.tray.length_x - SV.pusher.fence_offset);
+      mountGLB('r_pusher', rootGroup, [xcCarry, liftTopZ, 0]);
+      const lipZ = rotH + mm(SV.base_plate.t + SV.ext_rail.block_H + SV.deck.t + SV.deck.strip_t + SV.lip.hinge_dz);
+      mountGLB('r_lip', rootGroup, [mm(SV.lip.hinge_x), liftTopZ + lipZ, 0]);
+    }
+  }
+
+  if (cfg.hasBelt) {
+    const bl = mm(CV.pulley_x) * 2 + mm(CV.pulley_d) / 2 + 0.004;
+    const beltM = new THREE.Mesh(
+      new THREE.BoxGeometry(bl, mm(CV.belt_t), mm(CV.belt_width)),
+      new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.78, metalness: 0.04 }),
+    );
+    beltM.position.set(0, liftTopZ + beltRel - mm(CV.belt_t) / 2, 0);
+    rootGroup.add(beltM);
+    addPartRecord(makeProceduralPart(beltM, 'conv_belt_PU', 'belt'), 'belt', 'belt');
+    for (const sx of [1, -1]) for (const s of [1, -1]) {
+      const ang = sx > 0 ? (s > 0 ? 270 : 90) : (s > 0 ? -90 : 90);
+      mountGLB('finger', rootGroup, [sx * mm(CV.stopper_x), liftTopZ + beltRel + mm(CV.stopper_z_above_belt), -s * mm(CV.stopper_y)], [0, ang * D2R, 0], `fg_${sx}_${s}`);
+    }
+  }
+
+  // 중앙·4코너 수직 조립 가이드 점선 생성
+  const guideMat = new THREE.LineDashedMaterial({ color: 0x0f8f86, dashSize: 0.04, gapSize: 0.03, transparent: true, opacity: 0.65 });
+  const corners = [[0, 0], [0.305, 0.195], [0.305, -0.195], [-0.305, 0.195], [-0.305, -0.195]];
+  for (const [gx, gz] of corners) {
+    const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(gx, 0.35, gz), new THREE.Vector3(gx, 3.3, gz)]);
+    const ln = new THREE.Line(g, guideMat); ln.computeLineDistances();
+    guidesGroup.add(ln);
+    LAYER_GUIDES.push(ln);
+  }
+
+  buildLayerUI();
+  buildBOMUI();
+  updateExplosion();
+  $('loading').style.display = 'none';
+}
+
+// ================================================================ 분해 오프셋 적용 & 하이라이트
+function updateExplosion() {
+  const t = state.exp, tLayer = t * state.axialScale, tDet = Math.max(0, (t - 0.18) / 0.82) * state.radialScale;
+  const qInv = new THREE.Quaternion();
+  const deltaW = new THREE.Vector3();
+
+  for (const rec of ALL_PARTS) {
+    const L = LAYER_MAP[rec.layer];
+    const [dx, dy, dz] = rec.detailW;
+    deltaW.set(dx * tDet, L.baseY * tLayer + dy * tDet, dz * tDet);
+    rec.obj.parent.getWorldQuaternion(qInv);
+    qInv.invert();
+    deltaW.applyQuaternion(qInv);
+    rec.obj.position.copy(rec.basePos).add(deltaW);
+
+    const isRoverHidden = state.hideRover && rec.layer === 'L0_rover';
+    const vis = state.layerVis[rec.layer] && !isRoverHidden;
+    rec.obj.visible = vis;
+    const xray = state.layerXray[rec.layer];
+    for (const m of rec.meshes) {
+      const mat = m.material;
+      mat.transparent = xray;
+      mat.opacity = xray ? 0.25 : 1.0;
+      mat.depthWrite = !xray;
+    }
+  }
+  guidesGroup.visible = $('showGuides').checked && t > 0.02;
+  floor.position.y = state.hideRover ? 0.35 - 0.18 * tLayer : Math.min(-0.22 * tLayer, 0) - 0.01;
+  grid.position.y = floor.position.y - 0.002;
+}
+
+function selectPart(rec, focusCam = false) {
+  if (state.selected) {
+    for (const m of state.selected.meshes) {
+      m.material.emissive.setHex(m.userData.origEmissive);
+      m.material.emissiveIntensity = m.userData.origEmissiveInt;
+    }
+  }
+  state.selected = rec;
+  document.querySelectorAll('.bom-item').forEach(el => el.classList.toggle('sel', rec && el.dataset.name === rec.name));
+  if (!rec) {
+    $('selTitle').textContent = '부품 클릭 인스펙터';
+    $('selSub').textContent = '3D 모델의 부품을 클릭하거나 좌측 목록에서 선택하면 조립 계층·규격·질량을 표시합니다.';
+    $('selTbl').innerHTML = '';
+    return;
+  }
+  for (const m of rec.meshes) {
+    m.material.emissive.setHex(0x0ea5e9);
+    m.material.emissiveIntensity = 0.65;
+  }
+  const meta = (ACTIVE_BUDGET?.parts || []).find(p => p.label === rec.name);
+  const lay = LAYER_MAP[rec.layer];
+  $('selTitle').textContent = meta ? meta.ko : rec.name;
+  $('selSub').textContent = lay.name;
+  $('selTbl').innerHTML = `
+    <tr><td>CAD 라벨</td><td><code>${rec.name}</code></td></tr>
+    <tr><td>규격·구조</td><td>${meta?.spec || 'CAD 조립품 / 상세 형상'}</td></tr>
+    <tr><td>구분 / 재질</td><td>${meta?.src || '—'} · ${meta?.material || '—'}</td></tr>
+    <tr><td>단중(CAD)</td><td><b>${meta ? meta.mass_kg.toFixed(3) + ' kg' : '—'}</b></td></tr>`;
+
+  if (focusCam) {
+    rootGroup.updateMatrixWorld(true);
+    const b = new THREE.Box3();
+    for (const m of rec.meshes) b.expandByObject(m);
+    if (!b.isEmpty()) {
+      const c = new THREE.Vector3(); b.getCenter(c);
+      controls.target.copy(c);
+      camera.position.copy(c).add(new THREE.Vector3(0.55, 0.38, 0.62));
+    }
+  }
+}
+
+// ================================================================ UI 생성
+function buildLayerUI() {
+  const counts = {};
+  for (const r of ALL_PARTS) counts[r.layer] = (counts[r.layer] || 0) + 1;
+  const box = $('layerBox');
+  box.innerHTML = '';
+  for (const L of LAYERS) {
+    const row = document.createElement('div'); row.className = 'layer-row';
+    row.innerHTML = `<input type="checkbox" data-vis="${L.id}" ${state.layerVis[L.id] ? 'checked' : ''}>
+      <span class="dot" style="background:${L.color}"></span>
+      <span class="layer-name" title="${L.name}">${L.name}</span>
+      <span class="layer-cnt">${counts[L.id] || 0}</span>
+      <button class="xs ${state.layerXray[L.id] ? 'on' : ''}" data-xray="${L.id}">투명</button>
+      <button class="xs" data-iso="${L.id}">단독</button>`;
+    box.appendChild(row);
+  }
+  box.querySelectorAll('[data-vis]').forEach(el => el.onchange = e => { state.layerVis[e.target.dataset.vis] = e.target.checked; updateExplosion(); });
+  box.querySelectorAll('[data-xray]').forEach(el => el.onclick = e => {
+    const k = e.target.dataset.xray; state.layerXray[k] = !state.layerXray[k]; e.target.classList.toggle('on', state.layerXray[k]); updateExplosion();
+  });
+  box.querySelectorAll('[data-iso]').forEach(el => el.onclick = e => {
+    const k = e.target.dataset.iso;
+    for (const l of LAYERS) { state.layerVis[l.id] = l.id === k; state.layerXray[l.id] = false; }
+    buildLayerUI(); updateExplosion();
+  });
+
+  // 3D 계층 라벨 DOM 준비
+  const labHost = $('labels'); labHost.innerHTML = ''; LABEL_ELS = {};
+  for (const L of LAYERS) {
+    const d = document.createElement('div'); d.className = 'lbl3d'; d.textContent = L.name;
+    d.style.borderLeft = `4px solid ${L.color}`;
+    labHost.appendChild(d); LABEL_ELS[L.id] = d;
+  }
+}
+
+function buildBOMUI() {
+  const q = ($('bomFilter').value || '').trim().toLowerCase();
+  const seen = new Set();
+  const items = [];
+  for (const rec of ALL_PARTS) {
+    if (seen.has(rec.name)) continue;
+    seen.add(rec.name);
+    const meta = (ACTIVE_BUDGET?.parts || []).find(p => p.label === rec.name);
+    const ko = meta?.ko || rec.name;
+    const text = `${rec.name} ${ko} ${meta?.spec || ''}`.toLowerCase();
+    if (q && !text.includes(q)) continue;
+    items.push({ rec, ko, mass: meta ? meta.mass_kg : null });
+  }
+  $('partCnt').textContent = items.length;
+  const host = $('bomList'); host.innerHTML = '';
+  for (const it of items) {
+    const d = document.createElement('div');
+    d.className = 'bom-item' + (state.selected?.name === it.rec.name ? ' sel' : '');
+    d.dataset.name = it.rec.name;
+    d.innerHTML = `<span class="nm" title="${it.rec.name}">${it.ko}</span><span class="wt">${it.mass != null ? it.mass.toFixed(2) + ' kg' : ''}</span>`;
+    d.onclick = () => selectPart(it.rec, true);
+    host.appendChild(d);
+  }
+}
+
+function updateLabels() {
+  const show = $('showLabels').checked && state.exp > 0.12;
+  rootGroup.updateMatrixWorld(true);
+  const wv = new THREE.Vector3();
+  for (const L of LAYERS) {
+    const el = LABEL_ELS[L.id];
+    if (!el) continue;
+    if (!show || !state.layerVis[L.id] || (state.hideRover && L.id === 'L0_rover')) { el.style.display = 'none'; continue; }
+    const recs = ALL_PARTS.filter(r => r.layer === L.id);
+    if (!recs.length) { el.style.display = 'none'; continue; }
+    let sumY = 0, maxX = -9;
+    const b = new THREE.Box3();
+    for (const r of recs) for (const m of r.meshes) b.expandByObject(m);
+    if (b.isEmpty()) { el.style.display = 'none'; continue; }
+    b.getCenter(wv); sumY = wv.y; maxX = b.max.x + 0.14;
+    wv.set(maxX, sumY, 0).project(camera);
+    if (wv.z > 1) { el.style.display = 'none'; continue; }
+    el.style.display = 'block';
+    el.style.left = ((wv.x + 1) / 2 * innerWidth) + 'px';
+    el.style.top = ((1 - wv.y) / 2 * innerHeight) + 'px';
+  }
+}
+
+// ================================================================ 이벤트
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let downPos = null;
+renderer.domElement.addEventListener('pointerdown', e => { downPos = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downPos || Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]) > 5) return;
+  ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(rootGroup.children, true).find(h => h.object.isMesh && h.object.userData.partName && h.object.visible);
+  if (!hit) { selectPart(null); return; }
+  const rec = ALL_PARTS.find(r => r.meshes.includes(hit.object));
+  if (rec) selectPart(rec, false);
+});
+
+const setExp = p => { state.exp = p / 100; $('expSlider').value = p; $('expVal').textContent = p + '%'; updateExplosion(); };
+$('expSlider').oninput = e => { state.auto = false; $('expAuto').classList.remove('on'); setExp(+e.target.value); };
+$('exp0').onclick = () => { state.auto = false; $('expAuto').classList.remove('on'); setExp(0); };
+$('exp50').onclick = () => { state.auto = false; $('expAuto').classList.remove('on'); setExp(50); };
+$('exp100').onclick = () => { state.auto = false; $('expAuto').classList.remove('on'); setExp(100); };
+$('expAuto').onclick = () => { state.auto = !state.auto; $('expAuto').classList.toggle('on', state.auto); };
+$('axialScale').oninput = e => { state.axialScale = +e.target.value / 100; $('axialVal').textContent = state.axialScale.toFixed(1) + '×'; updateExplosion(); };
+$('radialScale').oninput = e => { state.radialScale = +e.target.value / 100; $('radialVal').textContent = state.radialScale.toFixed(1) + '×'; updateExplosion(); };
+$('showGuides').onchange = updateExplosion;
+$('showEdges').onchange = e => Q.setEdges(e.target.checked);
+$('hideRover').onchange = e => { state.hideRover = e.target.checked; updateExplosion(); };
+$('showAllLayers').onclick = () => {
+  for (const l of LAYERS) { state.layerVis[l.id] = true; state.layerXray[l.id] = false; }
+  state.hideRover = false; $('hideRover').checked = false;
+  buildLayerUI(); updateExplosion();
+};
+$('bomFilter').oninput = buildBOMUI;
+$('verSel').onchange = e => loadVersion(e.target.value);
+
+const focusY = (k) => {
+  const t = state.exp * state.axialScale;
+  const map = {
+    all: [[2.1, 1.85 + 0.7 * t, 2.3], [0, 0.75 + 0.7 * t, 0]],
+    lift: [[1.15, 0.65 + 0.38 * t, 1.05], [0, 0.50 + 0.35 * t, 0]],
+    rot: [[1.0, 0.88 + 0.90 * t, 1.0], [0, 0.68 + 0.90 * t, 0]],
+    work: [[1.25, 1.05 + 1.42 * t, 1.25], [0, 0.75 + 1.38 * t, 0]],
+    cam: [[1.15, 1.32 + 1.92 * t, -1.05], [0, 0.98 + 1.88 * t, -0.15]],
+  };
+  const [cp, tp] = map[k] || map.all;
+  camera.position.set(...cp); controls.target.set(...tp);
+};
+document.querySelectorAll('[data-focus]').forEach(b => b.onclick = () => focusY(b.dataset.focus));
+
+camera.position.set(2.1, 2.25, 2.3); controls.target.set(0, 1.15, 0);
+let lastT = performance.now();
+function frame(now) {
+  if (window.__paused) { lastT = now; requestAnimationFrame(frame); return; }
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (state.auto) {
+    let p = Math.round(state.exp * 100) + state.autoDir * dt * 28;
+    if (p >= 100) { p = 100; state.autoDir = -1; }
+    if (p <= 0) { p = 0; state.autoDir = 1; }
+    state.exp = p / 100;
+    $('expSlider').value = Math.round(p); $('expVal').textContent = Math.round(p) + '%';
+    updateExplosion();
+  }
+  controls.update();
+  Q.follow(new THREE.Vector3(0, 0, 0));
+  renderer.render(scene, camera);
+  updateLabels();
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+await loadVersion('linear_central');
+focusY('all');
+requestAnimationFrame(frame);
+window.__expState = state; window.__PARTS = () => ALL_PARTS; window.__loadVersion = loadVersion;
+</script>
+</body>
+</html>
